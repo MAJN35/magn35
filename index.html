@@ -63,6 +63,7 @@
   #shareBox,#gotBox{width:min(470px,calc(100vw - 32px))}#shNote,#gotText{font-size:14px;line-height:1.45;color:#574d43;margin:0 0 16px}
   #coach{gap:8px 16px;padding:12px 18px;font-size:16px;line-height:1.35;z-index:2}#coachText small{display:block;font-size:13px;color:#574d43}#coach .pad button{white-space:nowrap}#coach .dots{display:flex;gap:5px;margin-bottom:6px}#coach .dots i{width:9px;height:9px;border-radius:50%;background:rgba(70,50,30,.22)}#coach .dots .on{background:#1f7a3d}#coach .dots .now{background:#dd9b12}
   #hand{position:fixed;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;box-sizing:border-box;border:3px solid #fff;background:rgba(31,122,61,.55);box-shadow:0 2px 12px rgba(0,0,0,.4);pointer-events:none;z-index:2}#hand.press{background:#1f7a3d;box-shadow:0 0 0 9px rgba(31,122,61,.28)}body:not([data-screen=game]) #hand{display:none}
+  #guideDot{position:fixed;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;box-sizing:border-box;border:4px solid #dd9b12;box-shadow:0 0 0 2px rgba(255,255,255,.85),inset 0 0 0 2px rgba(255,255,255,.85);pointer-events:none;z-index:1}body:not([data-screen=game]) #guideDot{display:none}
   .glowing{outline:3px solid #dd9b12!important;outline-offset:3px;border-radius:10px}body:not([data-screen=game]) .glowing{outline:0!important}
   body[data-fun=tower] :is(#test,#undo,#reset,#palette),body[data-fun=cut] :is(#test,#undo,#reset,#palette){display:none}#funList svg{height:88px;width:100%;margin-bottom:4px;fill:#4a3626;stroke:#4a3626;stroke-width:.15;stroke-linecap:round}#funList svg circle{stroke:none}
   #sign{margin:6px 0 0!important;font-size:13px!important}#sign a{color:#1f7a3d;font-weight:600}
@@ -259,6 +260,7 @@
   <button id="undo">↶ Undo</button>
   <button id="test" class="primary">▶ Test</button>
   <button id="reset" class="danger">Clear</button>
+  <button id="guideBtn" hidden>Show me how</button>
   <button id="save">Save</button>
   <button id="shareBtn">Share</button>
   <button id="stress" aria-pressed="false">Stress</button>
@@ -290,6 +292,7 @@
 <div id="hotTag" hidden></div><div id="selRect" hidden></div>
 <dialog id="shareBox" aria-labelledby="shHead"><h1 id="shHead"></h1><label for="shLink">Link</label><input type="text" id="shLink" readonly><p id="shNote"></p><div class="row"><button id="shClose">Close</button><button id="shFile">Save as file</button><button id="shSend">Send…</button><button id="shCopy" class="primary">Copy link</button></div></dialog>
 <dialog id="gotBox" aria-labelledby="gotHead"><h1 id="gotHead"></h1><p id="gotText"></p><div class="row"><button id="gotNo">Not now</button><button id="gotOpen">Open and change</button><button id="gotWatch" class="primary">Watch it build</button></div></dialog>
+<div id="guideDot" hidden aria-hidden="true"></div>
 <div id="coach" class="panel tray2" hidden role="status"><span id="coachText"></span><span id="coachGo" class="pad"></span></div>
 <div id="hand" hidden></div>
 <div id="recPill" hidden><i></i><span id="recTime" role="timer">0:00</span><button id="recStop">Stop</button></div>
@@ -1324,7 +1327,7 @@ function setLook(o, look){
 
 // ---------- levels & worlds ----------
 function clearScene(){
-  stopLab(); endFun(); replay = null; clip = null; clipHold = null; boxFrom = null; $('clipPanel').hidden = $('selRect').hidden = true; selPool.forEach(m => { m.visible = false; }); sel.clear(); symAt = null; symPick = false; if (carry) endCarry(true); if (rec) recStop(); camMove = 'off'; camBase = null; press2('moveSeg', 'off'); flying = [];
+  stopLab(); endGuide(); endFun(); replay = null; clip = null; clipHold = null; boxFrom = null; $('clipPanel').hidden = $('selRect').hidden = true; selPool.forEach(m => { m.visible = false; }); sel.clear(); symAt = null; symPick = false; if (carry) endCarry(true); if (rec) recStop(); camMove = 'off'; camBase = null; press2('moveSeg', 'off'); flying = [];
   if (level?.land) { stopHelper(); if (sweep) endSweep(); saveLand(); } hideHints();
   if (drag) endDrag(); cancelPending();
   for (const h of history) { h.delR.forEach(freeRod); h.delN.forEach(freeNode); }
@@ -1357,7 +1360,7 @@ function setupLevel(def){
   $('labBtn').hidden = !def.free && !def.land; $('shareBtn').hidden = def.kind === 'time' || !!def.fun; if ($('labBtn').hidden) openTray($('camPanel').hidden ? '' : 'camPanel'); else syncLab(); press2('landHoles', holeStyle);
   syncPalette(); aimCamera(); updateUI(); hideMsg();
 }
-function playLevel(i){ li = i; demo = false; setupLevel(LEVELS[i]); show('game'); }
+function playLevel(i){ li = i; demo = false; setupLevel(LEVELS[i]); show('game'); if (GUIDES[i]) { if (guidesDone[i] || best[i]) $('guideBtn').hidden = false; else startGuide(); } }
 
 const GW = 24, GH = 20;                       // base grid, in cells of one unit
 const cellX = i => i - GW/2, cellZ = j => j - GH/2;
@@ -1739,7 +1742,7 @@ function placePending(){
 
 const spans = d => anyLen() ? d >= LEN_MIN && d <= LEN_MAX : allowed(fitSize(d));   // can a rod bridge this distance?
 function spotsFor(s){
-  const out = [], S = SIZES[tool.size], flat = surfOn(); if (!tool.grid) return out;
+  const out = [], S = SIZES[tool.size], flat = surfOn(), led = guideAim(s); if (led) return led.node ? [] : [{ ...led.to, links:2 }]; if (!tool.grid) return out;
   const add = (x,y,z) => {
     const p = { x, y, z };
     if (flat && !onSurf(p)) return;
@@ -1793,6 +1796,7 @@ function updateGhost(e){
     }
     if (Math.abs(dist(s,end)-S) > 0.03 || crowded(end) || end.y < -3) { valid = false; why = why || 'No room for a ball there'; }
   }
+  if (valid && !target && !spot && guideAim(s)) { valid = false; why = 'Drop it on the ring'; }
   if (valid && ((!target && ballClash(end)) || rodClash(s, target || end, tool))) { valid = false; why = 'Something is in the way there'; }
   Object.assign(drag, { target, end, valid, why, len, event:{ clientX:e.clientX, clientY:e.clientY } });
   ghostMat.color.set(valid ? 0x7ee787 : 0xff6b6b); ghostMat.emissive.set(valid ? 0x2ea043 : 0xa32020);
@@ -2087,7 +2091,7 @@ function goMenu(){
 }
 function goLevels(){
   if (!demo) goMenu();
-  $('cards').innerHTML = TIERS.map((t,k) => `<h2>${t}</h2><div class="grid">${LEVELS.map((l,i) => l.tier !== k ? '' : `<button data-i="${i}"><span class="no">${i+1}</span><b>${l.name}</b><small>${best[i] ? `Best ${best[i]} · par ${l.par}` : `Par ${l.par} rods`}</small><span class="tags">${tags(l)}</span><span class="st" role="img" aria-label="${starsFor(i)} of 3 stars">${starHTML(starsFor(i))}</span></button>`).join('')}</div>`).join('');
+  $('cards').innerHTML = TIERS.map((t,k) => `<h2>${t}</h2><div class="grid">${LEVELS.map((l,i) => l.tier !== k ? '' : `<button data-i="${i}"><span class="no">${i+1}</span><b>${l.name}</b><small>${GUIDES[i] && !best[i] ? 'With tutorial' : best[i] ? `Best ${best[i]} · par ${l.par}` : `Par ${l.par} rods`}</small><span class="tags">${tags(l)}</span><span class="st" role="img" aria-label="${starsFor(i)} of 3 stars">${starHTML(starsFor(i))}</span></button>`).join('')}</div>`).join('');
   for (const b of $('cards').querySelectorAll('button')) b.onclick = () => playLevel(+b.dataset.i);
   backTo = 'menu'; show('levels');
 }
@@ -2541,9 +2545,10 @@ $('rStay').onclick = () => show('game');
 // Space must always mean Test, never "press the last button again".
 $('hud').addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); }); $('bar').addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); });
 function showResult(used){
+  const led = guide; if (led) { guidesDone[li] = 1; store('magnetica-guides', guidesDone); endGuide(); $('guideBtn').hidden = false; }
   resultButtons(false); $('rTitle').textContent = 'Level complete';
   $('rStars').innerHTML = starHTML(used <= level.par ? 3 : used <= level.par+3 ? 2 : 1);
-  $('rText').textContent = `${used} rods used. Par is ${level.par}.`; $('rNext').textContent = li+1 < LEVELS.length ? 'Next level' : 'All levels'; $('rNext').onclick = () => li+1 < LEVELS.length ? playLevel(li+1) : goLevels(); show('result');
+  $('rText').textContent = `${used} rods used. Par is ${level.par}.${led ? ' '+GUIDES[li].after : ''}`; $('rNext').textContent = li+1 < LEVELS.length ? 'Next level' : 'All levels'; $('rNext').onclick = () => li+1 < LEVELS.length ? playLevel(li+1) : goLevels(); show('result');
 }
 
 // ---------- physics (Verlet + distance constraints) ----------
@@ -3503,10 +3508,11 @@ function nextLesson(){
   const f = fun; f.step++; f.t = 0; const s = LESSON[f.step]; if (!s) { store('magnetica-lesson', 1); count('lesson'); coach('<b>You know enough to build anything.</b> Where to?', [['Open World', () => goDesigner(false)], ['Fun games', goFun], ['Level 1', () => playLevel(0), true]]); hand.hidden = true; sfx('win'); setTimeout(() => sfx('win2'), 120); return; }
   s.start?.(); coach(`<span class="dots">${LESSON.map((_,i) => `<i class="${i < f.step ? 'on' : i === f.step ? 'now' : ''}"></i>`).join('')}</span>${s.t}`, [['Skip this step', nextLesson], ['Leave', () => { store('magnetica-lesson', 1); goMenu(); }]]);
 }
+function moveHand(p, q, t){ const c = t%2.4, k = calm ? 1 : Math.min(1, Math.max(0, (c-0.4)/1.2)), e = k*k*(3-2*k); hand.style.transform = `translate(${p.x+(q.x-p.x)*e}px,${p.y+(q.y-p.y)*e}px)`; hand.style.opacity = c > 2 ? (2.4-c)/0.4 : Math.min(1, c*4); hand.classList.toggle('press', c > 0.3 && c < 1.8); }
 function runLesson(dt){
   const f = fun, s = LESSON[f.step]; if (!s) return; f.t += dt; if (f.t > 0.5 && !drag && s.done()) { sfx('win'); nextLesson(); return; }
   document.querySelectorAll('.glowing').forEach(e => e.classList.remove('glowing')); if (s.point) { hand.hidden = true; $(typeof s.point === 'function' ? s.point() : s.point)?.classList.add('glowing'); return; }
-  const a = s.from?.(), b = a && s.to?.(); hand.hidden = !b || !!drag || f.t < 0.6; if (hand.hidden) return; const p = toScreen(a), q = toScreen(b), c = f.t%2.4, k = calm ? 1 : Math.min(1, Math.max(0, (c-0.4)/1.2)), e = k*k*(3-2*k); hand.style.transform = `translate(${p.x+(q.x-p.x)*e}px,${p.y+(q.y-p.y)*e}px)`; hand.style.opacity = c > 2 ? (2.4-c)/0.4 : Math.min(1, c*4); hand.classList.toggle('press', c > 0.3 && c < 1.8);
+  const a = s.from?.(), b = a && s.to?.(); hand.hidden = !b || !!drag || f.t < 0.6; if (!hand.hidden) moveHand(toScreen(a), toScreen(b), f.t);
 }
 
 // ---- hooks
@@ -3518,6 +3524,55 @@ function funStats(){
   const f = fun; if (!f) return; const left = `<b>Rods</b> ${usedRods()} of ${level.rods}`; $('stats').innerHTML = level.fun === 'weight' ? `${left}<br><b>Best</b> ${weightBest[level.id] ?? '–'}<br>🥉 ${level.medals[0]} 🥈 ${level.medals[1]} 🥇 ${level.medals[2]}${mode === 'test' ? `<br><b>Weights</b> ${f.w}` : ''}` : level.fun === 'tower' ? `<b>Rods left</b> ${rods.length}<br><b>Pulled</b> ${f.pulled}` : level.fun === 'shadow' ? `${left}<br><b>Match</b> ${Math.round(f.match*100)}%` : level.fun === 'duel' ? `${left}<br><b>Height</b> ${(nodes.length ? Math.max(...nodes.map(n => n.y))+R : 0).toFixed(1)}` : `<b>Rods</b> ${rods.length}`;
 }
 $('mFun').onclick = goFun; $('mLesson').onclick = startLesson;
+
+// ---------- the first three levels show you how, rod by rod ----------
+// `balls` is one solution that was checked in the real physics: where each ball goes (in half units) and the balls it hangs on (the base magnets come first).
+// The hint is always the first missing piece of it, so undoing or adding rods of your own never confuses it.
+const GUIDES = [
+  { balls:[[[0,2,0],1,0,2],[[0,2,-2],4,0,2],[[-2,2,0],0,1,4],[[0,4,0],6,4,5]],
+    say:['<b>Get a ball up to the star.</b> Start at a gold magnet: drag to the ring', '<b>Now a second ball</b> behind the first one', '<b>A third ball,</b> to the side. These three carry the top', '<b>Now the top one.</b> Drag up to the star'],
+    test:'<b>Press Test.</b> The ball must stay on the star for 3 seconds', after:'Next: a bridge.' },
+  { balls:[[[-3,2,-1],2,0,3],[[-1,1,0],8,3,2],[[1,0,1],4,9,5]],
+    say:['<b>Join the left side to the right side.</b> Build up first, so the bridge can hang from this ball', '<b>Now reach out over the gap.</b> The high ball will hold this one up', '<b>Last ball.</b> This one meets the other side'],
+    test:'<b>Both sides are joined.</b> Press Test', after:'Next: building out over an edge.' },
+  { balls:[[[0,2,-1],0,2,3],[[0,2,1],1,3,4],[[2,2,-1],4,2,5],[[2,2,1],5,3,6],[[2,4,-1],6,7,4],[[4,3,0],8,7,6]],
+    say:['<b>The star hangs past the edge,</b> with nothing under it. Begin above the base magnets', '<b>A partner next to it.</b> Two balls side by side make a firm start', '<b>Step out over the edge.</b> Rods that lean back to the base hold the weight', '<b>A partner here too,</b> so the arm cannot twist', '<b>One ball higher.</b> It will hold the tip up', '<b>Now the tip:</b> drag out to the star'],
+    test:'<b>Press Test.</b> The base magnets hold on while the arm hangs over the drop', after:'That was the last lesson. From here on you find your own way.' },
+];
+const BRACE = ['', '<b>One rod just tips over.</b> Drag a second one to the ring', '<b>Three rods hold a ball still.</b> Drag the third to the ring'];
+let guide = null; const guidesDone = load('magnetica-guides', {});
+function startGuide(){
+  guide = { key:'', text:'', hint:null, t:0 }; $('guideBtn').hidden = true; if (mode === 'test') toggleTest();
+  Object.assign(tool, { mode:'build', surf:'off', curved:false, any:false, grid:true }); syncPalette(); foldPalette(innerWidth < 720); $('help').open = false; updateUI();
+}
+function endGuide(){ $('guideBtn').hidden = true; if (!guide) return; guide = null; coach(''); hand.hidden = $('guideDot').hidden = true; glow(''); }
+function glow(id){ document.querySelectorAll('.glowing').forEach(e => { if (e.id !== id) e.classList.remove('glowing'); }); if (id) $(id).classList.add('glowing'); }
+function findHint(){
+  const G = GUIDES[li], base = nodes.filter(n => n.base), pos = G.balls.map(([p]) => ({ x:p[0]/2, y:p[1]/2+R, z:p[2]/2 })), ball = i => i < base.length ? base[i] : nodes.find(n => dist(n, pos[i-base.length]) < 0.06); let hint = null, left = 0;
+  G.balls.forEach(([, ...links], k) => { const b = ball(base.length+k); links.forEach((l, j) => {
+    const from = ball(l); if (b && from && connected(from, b)) return; left++; if (hint || !from) return;
+    hint = { from, to:b || pos[k], node:b, k, n:b ? links.filter(q => { const o = ball(q); return o && connected(o, b); }).length : 0 }; }); });
+  if (hint) { hint.left = left; hint.size = fitSize(dist(hint.from, hint.to)); hint.why = rodsLeft() < left ? 'rods' : blocked(hint.from, hint.to, hint.node, dist(hint.from, hint.to)); }
+  return hint;
+}
+// Dragging from the ball the hand shows leads to the ring only; every other ball works as usual.
+function guideAim(s){ const h = mode === 'build' && guide?.hint; if (!h || h.why) return null; return h.from === s ? h : h.node === s ? { ...h, node:h.from, to:h.from } : null; }
+function guideFrame(dt){
+  const g = guide; if (!g) return; const dot = $('guideDot'); if (document.body.dataset.screen !== 'game') { hand.hidden = dot.hidden = true; return; }
+  g.t += dt; const G = GUIDES[li], key = `${mode} ${rodNo} ${nodes.length} ${rods.length} ${panes.length}`;
+  if (key !== g.key && !drag) { g.key = key; g.t = 0; g.hint = mode === 'build' ? findHint() : g.hint; const h = g.hint; if (mode === 'build' && h && !h.why && tool.mode === 'build' && !h.node && tool.size !== h.size) { tool.size = h.size; syncPalette(); } }
+  const h = g.hint, built = G.balls.length; let text, light = '', step = h ? h.k : built;
+  if (mode === 'test') { const bad = simT > 5 && !holdT; text = !bad ? holdT > 0 ? `<b>Holding…</b> ${Math.min(HOLD, Math.floor(holdT)+1)} of ${HOLD}` : '<b>Gravity is on.</b> Watch what moves' : h ? '<b>It needs more rods first.</b> Press Stop and carry on' : '<b>That did not hold.</b> Press Stop, then undo the rods you added yourself'; if (bad) light = 'test'; }
+  else if (!h) { text = G.test; light = 'test'; }
+  else if (h.why) { text = h.why === 'rods' ? '<b>Not enough rods left for this way.</b> Undo a few, or finish it your own way' : '<b>Something is in the way.</b> Undo it, or finish it your own way'; light = 'undo'; }
+  else if (tool.mode !== 'build') { text = '<b>Choose Build</b> to add the next rod'; light = 'toolSeg'; }
+  else text = (h.n ? BRACE[Math.min(2, h.n)] : G.say[h.k])+(h.n ? '' : `<small>Rod size ${SIZE_NAMES[h.size]}, picked for you</small>`);
+  if (text !== g.text) { g.text = text; coach(`<span class="dots">${[...G.balls, 0].map((_,i) => `<i class="${i < step ? 'on' : i === step ? 'now' : ''}"></i>`).join('')}</span>${text}`, [['Hide tutorial', () => { guidesDone[li] = 1; store('magnetica-guides', guidesDone); endGuide(); $('guideBtn').hidden = false; }]]); }
+  glow(light); const on = mode === 'build' && h && !h.why && tool.mode === 'build'; dot.hidden = !on; hand.hidden = !on || !!drag || g.t < 0.5; if (!on) return;
+  const p = toScreen(h.from), q = toScreen(h.to), puls = calm ? 1 : 1+0.12*Math.sin(performance.now()/220); dot.style.transform = `translate(${q.x}px,${q.y}px) scale(${puls})`;
+  if (!hand.hidden) moveHand(p, q, g.t);
+}
+$('guideBtn').onclick = startGuide;
 
 // ---------- online: world lists, and progress on another device ----------
 // Only the public build carries <meta name="online">. The offline file never contacts a server. Nothing is sent about a player until they join.
@@ -3630,7 +3685,7 @@ function frame(now){
   }
   if (!still) for (const n of nodes) placeBlob(n.blob, n.v.x, n.v.y, n.v.z);
   for (const s of stars) { s.children[0].rotation.y = now/1400; s.children[1].rotation.y = Math.atan2(camera.position.x-s.position.x, camera.position.z-s.position.z); }
-  runStress(now); runMood(); drawFlying(dt); drawGlass(dt); if (!still) drawBatches(); runWatch(dt); runSwing(dt); placeSheet(); drawWind(dt); drawLab(dt, now); funFrame(dt, now); drawSym(); drawSel(); runReplay(dt); runCamera(dt); runRec(dt);
+  runStress(now); runMood(); drawFlying(dt); drawGlass(dt); if (!still) drawBatches(); runWatch(dt); runSwing(dt); placeSheet(); drawWind(dt); drawLab(dt, now); funFrame(dt, now); guideFrame(dt); drawSym(); drawSel(); runReplay(dt); runCamera(dt); runRec(dt);
   controls.update(); { const k = roomFor(); if (k > roomK*1.2) setRoom(k/1.1); }
   updateReflections();
   const jolt = quakeMove.lengthSq() > 0 && !calm; if (jolt) { camera.position.add(quakeMove); backdrop.position.add(quakeMove); }
