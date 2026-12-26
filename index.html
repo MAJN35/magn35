@@ -185,7 +185,7 @@
     #tray{bottom:112px}#landToggle{display:block}#landHow button{padding:7px 3px;font-size:12px}#landPanel{padding:10px}#landPanel.shut>:not(#landToggle,#landHow,#stepPic){display:none}#landPanel.shut>#landHow{margin:0}
     #recPill{top:auto;bottom:70px}#camPanel{bottom:70px}#camPanel .seg button{padding:8px 9px}
     .tray2{bottom:70px}#tray{bottom:70px}body.more .tray2,body.more #tray,body.more #camPanel{bottom:176px}
-    #stats{font-size:13px;padding:9px 12px}body:not(.land) #stats br{display:none}#stats b:not(:first-child){margin-left:7px}
+    #stats{font-size:13px;padding:9px 12px}body:not(.land) #stats br:only-of-type{display:none}#stats:not(:has(br~br)) b:not(:first-child){margin-left:7px}
     #coach{width:calc(100vw - 16px);max-width:none;padding:12px 14px;gap:8px}#coachText{flex:1 0 100%}#coachGo button{padding:11px 13px}
     body:has(#camPanel:not([hidden])) #tray,body:has(#labPanel:not([hidden])) #tray{display:none}
     #aimBar{width:calc(100vw - 16px)}#aimBar .seg{flex:1 0 100%;box-sizing:border-box}#aimBar .seg button{min-height:42px;padding:8px 2px;font-size:13.5px}
@@ -195,7 +195,7 @@
     body.coached :is(#goal,#help){display:none}
   }
   @media (max-height:500px){
-    #hud{top:6px}#info{max-width:270px;padding:7px 12px}#side{width:190px;max-height:calc(100dvh - 70px)}#stats{padding:7px 12px}body:not(.land) #stats br{display:none}#stats b:not(:first-child){margin-left:7px}#bar{bottom:6px}
+    #hud{top:6px}#info{max-width:270px;padding:7px 12px}#side{width:190px;max-height:calc(100dvh - 70px)}#stats{padding:7px 12px}body:not(.land) #stats br:only-of-type{display:none}#stats:not(:has(br~br)) b:not(:first-child){margin-left:7px}#bar{bottom:6px}
     .tray2{bottom:58px}#coach{left:8px;transform:none;width:270px;font-size:14.5px;padding:10px 12px;justify-content:flex-start}#aimBar{left:8px;transform:none;width:270px}#aimBar .seg{flex:1 0 100%}#aimBar .seg button{padding:8px 2px}
   }
 </style>
@@ -804,6 +804,18 @@ const CHALLENGES = [
   {"id":"loosereach","name":"Loose Reach","title":"Loose Reach","goal":"No base magnets. Balance your arm with weight at the back, or it tips off the table. You have 48 rods.","kind":"reach","rods":48,"ground":[{"x0":-5.5,"x1":0.4,"z0":-2.6,"z1":2.6}],"starts":[[-1,-0.5],[-1,0.5],[0,-0.5],[0,0.5]],"cam":[0,1,10.5,0],"medals":[1.1,1.65,2.2],"fixed":true},
   {"id":"race3","name":"Overhang Dash","title":"Overhang Dash","goal":"Against the clock: solve The Overhang as fast as you can.","kind":"time","level":2,"medals":[180,110,70],"fixed":true},
   {"id":"race4","name":"Needle Rush","title":"Needle Rush","goal":"Against the clock: solve Sky Needle as fast as you can.","kind":"time","level":6,"medals":[300,190,120],"fixed":true},
+  {"id":"quake5","name":"Stand Your Ground","title":"Stand Your Ground","goal":"How high is your tower after an earthquake of strength 5? You have 30 rods.","kind":"height","rods":30,"ground":[{"x0":-4.5,"x1":4.5,"z0":-2.6,"z1":2.6}],"pins":[[-0.5,-0.5],[-0.5,0.5],[0.5,-0.5],[0.5,0.5]],"lab":{"kind":"quake","power":5},"cam":[0,2.1,10.5,0],"medals":[2.25,3.6,4.9],"fixed":true},
+  {"id":"aftershock","name":"Skyscraper vs. Earthquake","title":"Skyscraper vs. Earthquake","goal":"Build a giant with 60 rods. How high is it after an earthquake of strength 8?","kind":"height","rods":60,"ground":[{"x0":-4.5,"x1":4.5,"z0":-2.6,"z1":2.6}],"pins":[[-0.5,-0.5],[-0.5,0.5],[0.5,-0.5],[0.5,0.5]],"lab":{"kind":"quake","power":8},"cam":[0,3.4,13,0],"medals":[3,4.7,6.3],"fixed":true},
+  {"id":"magnitude7","name":"Magnitude 7","title":"Magnitude 7","goal":"Build at least 5 cells high with 30 rods. How much survives an earthquake of strength 7?","kind":"stand","rods":30,"ground":[{"x0":-4.5,"x1":4.5,"z0":-2.6,"z1":2.6}],"starts":[[-0.5,-0.5],[-0.5,0.5],[0.5,-0.5],[0.5,0.5]],"tall":5,"lab":{"kind":"quake","power":7},"cam":[0,1.7,9.5,0],"medals":[25,60,90],"fixed":true},
+  {"id":"wreckingday","name":"Wrecking Day","title":"Wrecking Day","goal":"Build at least 3 cells high with 40 rods. How much survives the wrecking ball?","kind":"stand","rods":40,"ground":[{"x0":-4.5,"x1":4.5,"z0":-2.6,"z1":2.6}],"pins":[[-0.5,-0.5],[-0.5,0.5],[0.5,-0.5],[0.5,0.5]],"tall":3,"lab":{"kind":"ball","power":5},"cam":[0,1.9,11,0],"medals":[20,60,90],"fixed":true},
+  {"id":"comeatme","name":"Come At Me","title":"Come At Me","goal":"A wrecking ball swings at your tower. How high is it afterwards? You have 36 rods.","kind":"height","rods":36,"ground":[{"x0":-4.5,"x1":4.5,"z0":-2.6,"z1":2.6}],"pins":[[-0.5,-0.5],[-0.5,0.5],[0.5,-0.5],[0.5,0.5]],"lab":{"kind":"ball","power":3},"cam":[0,2.3,11.5,0],"medals":[1.8,3,3.8],"fixed":true},
+  {"id":"superstorm","name":"Superstorm","title":"Superstorm","goal":"No base magnets. How high is your tower after a storm of strength 9? You have 30 rods.","kind":"height","rods":30,"ground":[{"x0":-4.5,"x1":4.5,"z0":-2.6,"z1":2.6}],"starts":[[-0.5,-0.5],[-0.5,0.5],[0.5,-0.5],[0.5,0.5]],"lab":{"kind":"storm","power":9},"cam":[0,2.1,10.5,0],"medals":[2.25,3.5,4.9],"fixed":true},
+  {"id":"shakypier","name":"Shaky Pier","title":"Shaky Pier","goal":"Reach past the edge with 30 rods and still be there after an earthquake of strength 6.","kind":"reach","rods":30,"ground":[{"x0":-5.5,"x1":0.4,"z0":-2.6,"z1":2.6}],"pins":[[-1,-0.5],[-1,0.5],[0,-0.5],[0,0.5]],"lab":{"kind":"quake","power":6},"cam":[1,0.8,10,0],"medals":[0.7,2.3,3.9],"fixed":true},
+  {"id":"longleap","name":"The Long Leap","title":"The Long Leap","goal":"Build the longest bridge you can with 40 rods. The widest gap between two feet counts.","kind":"span","rods":40,"ground":[{"x0":-7,"x1":-1,"z0":-2.6,"z1":2.6},{"x0":1,"x1":7,"z0":-2.6,"z1":2.6}],"place":true,"cam":[0,0.9,13,0],"medals":[2.5,3.7,4.9],"fixed":true},
+  {"id":"skinnybridge","name":"Skinny Bridge","title":"Skinny Bridge","goal":"Only 18 rods. How wide a gap between two feet can you bridge?","kind":"span","rods":18,"ground":[{"x0":-7,"x1":-1,"z0":-2.6,"z1":2.6},{"x0":1,"x1":7,"z0":-2.6,"z1":2.6}],"place":true,"cam":[0,0.8,11,0],"medals":[2.2,3,3.6],"fixed":true},
+  {"id":"strongant","name":"Strong as an Ant","title":"Strong as an Ant","goal":"Bridge the gap and carry the most weight per rod. The weights hang in the middle.","kind":"load","rods":36,"ground":[{"x0":-5.5,"x1":-1.6,"z0":-2.6,"z1":2.6},{"x0":1.6,"x1":5.5,"z0":-2.6,"z1":2.6}],"pins":[[-2,-0.5],[-2,0.5],[2,-0.5],[2,0.5]],"hook":0,"cam":[0,0.7,9,0],"medals":[0.2,0.7,1.2],"fixed":true},
+  {"id":"featherweight","name":"Featherweight Crane","title":"Featherweight Crane","goal":"Reach out over the edge and carry the most weight per rod.","kind":"load","rods":30,"ground":[{"x0":-5.5,"x1":0.4,"z0":-2.6,"z1":2.6}],"pins":[[-1,-0.5],[-1,0.5],[0,-0.5],[0,0.5]],"hook":1.5,"cam":[0.8,0.8,9,0],"medals":[0.3,0.9,1.8],"fixed":true},
+  { id:'bigdrop', name:'Sixteen Floors Down', title:'Sixteen Floors Down', goal:'Build something with at least 15 rods. This time it falls sixteen cells: how much stays together?', kind:'drop', drop:[16,0.8], rods:30, medals:[45,65,90], fixed:true, ground:bench([-4.5,4.5]), pins:[], starts:[[0,0]], cam:[0,4,14.5,0] },
 ];
 for (const c of CHALLENGES) if (c.level !== undefined) { const { par:_, title:__, name:___, goal:____, tier:_____, ...rest } = LEVELS[c.level]; Object.assign(c, { ...rest, ...c }); }
 
@@ -1740,7 +1752,9 @@ function aimCamera(){
 }
 function fitPhone(){
   const P = [], v = new THREE.Vector3(), dir = new THREE.Vector3(), right = new THREE.Vector3(), room = level.fun === 'lesson' ? 1.5 : 0.45, about = (p, r, up) => { for (const [x,z] of [[r,0],[-r,0],[0,r],[0,-r]]) P.push(new THREE.Vector3(p.x+x, p.y, p.z+z)); P.push(new THREE.Vector3(p.x, p.y+up, p.z)); };
-  for (const n of nodes) about(n, room, room); for (const q of stars) about(q.position, 0.42, 0.45); if (!P.length) return;
+  for (const n of nodes) about(n, room, room); for (const q of stars) about(q.position, 0.42, 0.45);
+  if (!stars.length && level.fun !== 'lesson') { const [cx, cy,, cz] = level.cam; about({ x:cx, y:cy*2, z:cz }, 0.3, 0.3); if (level.kind === 'reach' || level.kind === 'load') about({ x:level.hook ?? level.medals[2], y:R, z:0 }, 0.4, 0.4); if (level.kind === 'span') for (const x of [-1,1]) about({ x:x*(level.medals[2]/2+0.6), y:R, z:0 }, 0.4, 0.4); }      // room for the tower, the arm or the bridge to come
+  if (!P.length) return;
   const wide = innerWidth > innerHeight, low = -1+2*(wide ? 70 : 225)/innerHeight, high = 1-2*(wide ? 20 : innerHeight < 700 ? 160 : 130)/innerHeight, left = wide ? -1+2*300/innerWidth : -0.95, end = wide ? 1-2*210/innerWidth : 0.95;
   const fit = () => { for (let k = 0; k < 40; k++) {
     camera.updateMatrixWorld(); let lo = 9, hi = -9, l = 9, r = -9; for (const p of P) { v.copy(p).project(camera); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); l = Math.min(l, v.x); r = Math.max(r, v.x); }
@@ -2109,7 +2123,7 @@ function aimTap(e){
   if (!canAim()) return false; const h = hintNow(), reach = touchy ? h ? 40 : 30 : 20, off = p => { const q = toScreen(p); return q.depth > 1 ? 1e9 : Math.hypot(q.x-e.clientX, q.y-e.clientY); };
   if (!aim) {
     const n = pick(h ? [h.from, ...(h.node ? [h.node] : [])] : nodes, e, R*1.3, reach); if (!n) { if (h) { showMsg('', 'Tap the ball with the green circle first', 1600); return true; } return false; }
-    if (rodsLeft() <= 0) { sfx('bad'); showMsg('', 'No rods left', 1500); return true; } openAim(n); return true;
+    if (rodsLeft() <= 0) { sfx('bad'); showMsg('', 'No rods left', 1500); return true; } openAim(h ? h.from : n); return true;
   }
   const s = aim.start, list = [...aim.spots.map(p => [off(p), p, 'spot']), ...nodes.map(n => [off(n), n, n === s ? 'self' : aim.links.includes(n) ? 'link' : 'ball'])].filter(q => q[0] <= reach && !(h && (q[2] === 'ball' || q[2] === 'self'))).sort((a,b) => a[0]-b[0]), hit = list[0];
   if (!hit) {
@@ -2170,6 +2184,7 @@ function toggleTest(){
   if (mode === 'build') {
     if (level.kind === 'drop' && rods.length < 15) { showMsg('', `Use at least 15 rods first (${rods.length} so far)`, 1800); return; }
     if (!rods.length) { showMsg('Add some rods first', '', 1200); return; }
+    if (level.tall) { const top = Math.max(...nodes.map(n => n.y+R)); if (top < level.tall) { showMsg('', `Build at least ${level.tall} cells high first (${top.toFixed(1)} so far)`, 2200); return; } }
     snapshot = nodes.map(n => [n.x, n.y, n.z]);
     nodes.forEach(n => { n.ox = n.v0x = n.x; n.oy = n.v0y = n.y; n.oz = n.v0z = n.z; });
     loosePairs = [];   // balls that aren't joined by a rod can bump into each other
@@ -2185,7 +2200,7 @@ function toggleTest(){
       nodes.forEach(n => { n.y += h+R-low; n.ox = n.v0x = n.x; n.oy = n.v0y = n.y; });
     }
     rods.forEach(r => { r.load = r.now = r.peak = r.squeeze = 0; }); nodes.forEach(n => { n.hitAt = 0; }); debris = []; simT = 0; testT = 0; score = 0;
-    syncGlass(); resetGlass(); braceUp(); funReset(); startLoads(); if (!demo) { count('test'); if (rods.length > 9) count('ten'); } mode = 'test'; holdT = 0; won = false; acc = 0;
+    syncGlass(); resetGlass(); braceUp(); funReset(); startLoads(); if (!demo) { count('test'); if (rods.length > 9) count('ten'); } mode = 'test'; holdT = 0; won = false; acc = 0; if (level.lab) challengeLab();
   } else {
     nodes.forEach((n,i) => { n.x = n.ox = snapshot[i][0]; n.y = n.oy = snapshot[i][1]; n.z = n.oz = snapshot[i][2]; });
     rods.forEach(r => { r.broken = false; r.fall = null; if (r.curved) r.bulge.copy(r.bulge0); });
@@ -2261,7 +2276,8 @@ const PRESETS = {
 const presetCells = f => Array.from({ length:GW*GH }, (_,c) => c).filter(c => { const x = c%GW, y = Math.floor(c/GW); return f(x >> 1, y >> 1, x, y); });
 // ---------- challenges ----------
 const scores = load('magnetica-scores', {});
-const UNIT = { height:v => `${v.toFixed(2)} cells high`, reach:v => `${v.toFixed(2)} cells out`, time:v => `${v.toFixed(1)} s`, drop:v => `${Math.round(v)}% intact` };
+const UNIT = { height:v => `${v.toFixed(2)} cells high`, reach:v => `${v.toFixed(2)} cells out`, time:v => `${v.toFixed(1)} s`, drop:v => `${Math.round(v)}% intact`, stand:v => `${Math.round(v)}% still standing`, span:v => `${v.toFixed(2)} cells across`, load:v => `${v.toFixed(2)} weights per rod` };
+const medalText = (c, m) => c.kind === 'time' ? m+' s' : c.kind === 'drop' || c.kind === 'stand' ? m+'%' : m.toFixed(2), labName = l => `${{ quake:'earthquake', storm:'storm', ball:'wrecking ball' }[l.kind]} of strength ${l.power}`;
 const MEDAL = ['', '🥉 Bronze', '🥈 Silver', '🥇 Gold'];
 const medalOf = (c, v) => v === undefined ? 0 : c.medals.filter(m => c.kind === 'time' ? v <= m : v >= m-0.005).length;
 // Picks follow the calendar, so everyone sees the same ones on the same day.
@@ -2272,8 +2288,8 @@ const todaysPick = () => CHALLENGES[shuffled(Math.floor(today()/CHALLENGES.lengt
 const weeksPicks = () => shuffled(Math.floor((today()+3)/7)+1000).map(i => CHALLENGES[i]).filter(c => c !== todaysPick()).slice(0,3);
 const daily = () => { const d = load('magnetica-daily', { last:-9, streak:0 }); return { ...d, streak:d.last >= today()-1 ? d.streak : 0 }; };
 function markDaily(){ const d = daily(); if (d.last !== today()) store('magnetica-daily', { last:today(), streak:d.streak+1 }); }
-function playChallenge(c){ li = -1; demo = false; setupLevel(c); clock0 = performance.now(); show('game'); }
-const tags = l => [l.hard && TIERS[l.hard], l.wind && 'Wind', l.quake && 'Earthquake', l.loads && 'Weights', l.starts && l.kind !== 'drop' && 'No base magnets', l.sizes && l.sizes.map(i => SIZE_NAMES[i]).join(' + ')+' only', l.blocks && 'Walls'].filter(Boolean).map(t => `<i>${t}</i>`).join('');
+function playChallenge(c){ li = -1; demo = false; setupLevel(c); if (c.kind === 'load') { fun = { w:0, now:0, t:0, held:0 }; hookBand.position.set(c.hook, 1.2, 0); hookBand.visible = true; } clock0 = performance.now(); show('game'); if (c.kind === 'span') showMsg('', 'Put your first ball anywhere on a table, then build from it', 3500); if (c.kind === 'load') showMsg('', 'The weights hang from the lowest balls in the red zone', 3500); }
+const tags = l => [l.hard && TIERS[l.hard], l.wind && 'Wind', l.lab && `${LAB_NAMES[l.lab.kind]} ${l.lab.power}`, l.quake && 'Earthquake', l.loads && 'Weights', l.starts && l.kind !== 'drop' && 'No base magnets', l.sizes && l.sizes.map(i => SIZE_NAMES[i]).join(' + ')+' only', l.blocks && 'Walls'].filter(Boolean).map(t => `<i>${t}</i>`).join('');
 function challengeCard(c, big){
   const v = scores[c.id], m = medalOf(c, v);
   return `<button data-id="${c.id}" class="${big ? 'bigCard' : ''}"><b>${c.name}</b><small>${c.goal}</small><span class="tags">${tags(c)}</span><span class="md">${v === undefined ? 'Not played yet' : `${m ? MEDAL[m] : 'No medal yet'} · ${UNIT[c.kind](v)}`}</span></button>`;
@@ -2287,18 +2303,18 @@ function goChallenges(){
   backTo = 'menu'; show('challenges');
 }
 function challengeStats(){
-  const c = level, v = scores[c.id], t = c.medals.map(m => c.kind === 'time' ? m+' s' : c.kind === 'drop' ? m+'%' : m.toFixed(2));
-  const now = c.kind === 'time' ? (won ? '' : `<br><b>Time</b> ${elapsed().toFixed(1)} s`) : mode === 'test' ? `<br><b>${won ? 'Result' : 'Now'}</b> ${UNIT[c.kind](score)}` : '';
-  $('stats').innerHTML = `<b>Rods</b> ${usedRods()} of ${c.rods}${v !== undefined ? `<br><b>Best</b> ${UNIT[c.kind](v)}` : ''}<br>🥉 ${t[0]} 🥈 ${t[1]} 🥇 ${t[2]}${now}`;
+  const c = level, v = scores[c.id], t = c.medals.map(m => medalText(c, m));
+  const now = c.kind === 'time' ? (won ? '' : `<br><b>Time</b> ${elapsed().toFixed(1)} s`) : mode === 'test' ? `<br><b>${won ? 'Result' : 'Now'}</b> ${UNIT[c.kind](score)}${lab && !lab.over ? `<br><b>${LAB_NAMES[lab.kind]}</b> ${Math.max(0, Math.ceil(lab.until-lab.t))} s left` : ''}${c.kind === 'load' ? `<br><b>Weights</b> ${won ? fun.held : fun.w}` : ''}` : '';
+  $('stats').innerHTML = `<b>Rods</b> ${usedRods()} of ${c.rods}${v !== undefined ? `<br><b>Best</b> ${UNIT[c.kind](v)}` : ''}<br>  🥉 ${t[0]} 🥈 ${t[1]} 🥇 ${t[2]}${now}`;
 }
 let shareText = '';
 function resultButtons(ch){ $('rShare').hidden = !ch; $('rMenu').textContent = ch ? 'Challenges' : 'Levels'; $('rMenu').onclick = ch ? goChallenges : goLevels; }
 function showChallengeResult(c, v, m, record){
   resultButtons(true); $('rTitle').textContent = c.name; $('rStars').innerHTML = `<span class="medal">${m ? MEDAL[m] : 'No medal this time'}</span>`;
   const next = m < 3 ? c.medals[m] : null, goal = next === null ? '' : ` ${['Bronze','Silver','Gold'][m]} needs ${c.kind === 'time' ? `${next} s or less` : UNIT[c.kind](next)}.`;
-  $('rText').textContent = `${UNIT[c.kind](v)}${record ? ', a new personal best' : ''}.${goal}`;
+  $('rText').textContent = `${UNIT[c.kind](v)}${c.kind === 'load' ? ` (${fun.held} weights on ${usedRods()} rods)` : c.lab ? ` after the ${LAB_NAMES[c.lab.kind].toLowerCase()}` : ''}${record ? ', a new personal best' : ''}.${goal}`;
   $('rNext').textContent = 'Try again'; $('rNext').onclick = () => { if (c.kind === 'time') playChallenge(c); else { if (mode === 'test') toggleTest(); show('game'); } };
-  shareText = `MAGN35: ${c.name}\n${m ? MEDAL[m]+', ' : ''}${UNIT[c.kind](v)}${c.kind === 'time' ? '' : ` with ${usedRods()} rods`}\nCan you beat it?`; $('rShare').textContent = 'Share'; show('result');
+  shareText = `MAGN35: ${c.name}\n${m ? MEDAL[m]+', ' : ''}${UNIT[c.kind](v)}${c.kind === 'time' ? '' : ` with ${usedRods()} rods`}${c.lab ? `, after ${c.lab.kind === 'quake' ? 'an' : 'a'} ${labName(c.lab)}` : ''}\nCan you beat it?`; $('rShare').textContent = 'Share'; show('result');
 }
 $('rShare').onclick = async () => {
   try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text:shareText }); else { await navigator.clipboard.writeText(shareText); $('rShare').textContent = 'Copied'; } }
@@ -3133,9 +3149,10 @@ const wind = { x:0, y:0, z:0 }, gale = { x:0, z:0 };      // wind: a push that i
 // DRAG_PANE is per pane: a closed box of glass feels 1.3 in all, shared by its front and its back.
 const MPS = 6.09, RHO = 0.0108, DRAG_ROD = 1.1, DRAG_BALL = 0.47, DRAG_PANE = 0.65, AIR_LOOK = 0.15;
 const ALOFT = Float64Array.from({ length:402 }, (_,i) => (Math.max(0.3, i/8)/10)**0.16), aloft = y => ALOFT[y > 50 ? 400 : y > 0 ? y*8 | 0 : 0];      // slower near the table: 1 at ten units up
+const DRAUGHT = 0.03;      // a breath of air in every measured challenge: too weak for any real build, enough to topple a single file of rods in perfect balance
 const WIND_FEEL = 5.5;      // a level's `wind` is the push on a common ball and its share of rods (three to a ball), on the scale where gravity is 9.8; at 5.5 m/s that push is 1
 function blow(){
-  const g = WIND_FEEL*MPS*Math.sqrt((level.wind || 0) * Math.min(1, simT) * (0.6 + 0.4*Math.sin(simT*2.1)*Math.cos(simT*0.7))), a = 0.4 + simT*0.35;
+  const g = WIND_FEEL*MPS*Math.sqrt((level.wind || (level.kind && level.kind !== 'time' && level.kind !== 'drop' ? DRAUGHT : 0)) * Math.min(1, simT) * (0.6 + 0.4*Math.sin(simT*2.1)*Math.cos(simT*0.7))), a = 0.4 + simT*0.35;
   gale.x = Math.cos(a)*g; gale.z = Math.sin(a)*g; wind.x = wind.y = wind.z = 0; labBlow(); air.x = gale.x*AIR_LOOK; air.z = gale.z*AIR_LOOK; if (gale.x || gale.z) windPush();
 }
 let blown = new Float64Array(0), blownTo = 0;      // that push, three numbers for every ball and then for every end of a loose rod
@@ -3361,11 +3378,20 @@ function placeLoose(r){
 }
 
 let testT = 0, score = 0, clock0 = 0;
+const atRest = () => nodes.every(n => speedOf(n) < 2);      // a tower that is still coming down has no height yet
 const SETTLE = 5;          // seconds a challenge build must survive before it is measured
 const elapsed = () => (performance.now()-clock0)/1000;
+// The widest stretch between two neighbouring feet, seen from the front, that one joined piece crosses. A foot is any place where a ball or a rod touches a table, its edge and its side too.
+function widestGap(){
+  const feet = [], up = new Map(), top = n => { while (up.has(n)) n = up.get(n); return n; }; let best = 0;
+  for (const n of nodes) if (solids.some(b => boxDistance(b, n.x, n.y, n.z) < R+0.05)) feet.push({ x:n.x, n });
+  for (const r of rods) { if (r.broken) continue; const a = top(r.a), b = top(r.b); if (a !== b) up.set(a, b); pathOf(r); for (const s of solids) if (rodVsBox(r, s) < rodRadius(r)+0.03) feet.push({ x:deep.x, n:r.a }); }
+  feet.sort((p, q) => p.x-q.x); for (let i = 1; i < feet.length; i++) if (top(feet[i].n) === top(feet[i-1].n)) best = Math.max(best, feet[i].x-feet[i-1].x); return best;
+}
 function measure(){
   if (level.kind === 'height') return Math.max(...nodes.map(n => n.y+R));
   if (level.kind === 'reach') { const edge = level.ground[0].x1; return Math.max(0, ...nodes.filter(n => n.y > -0.3).map(n => n.x+R-edge)); }
+  if (level.kind === 'stand') return standing(); if (level.kind === 'span') return widestGap();
   return 100*rods.filter(r => !r.broken).length/rods.length;
 }
 function finishChallenge(v){
@@ -3378,8 +3404,8 @@ function finishChallenge(v){
 function checkWin(dt){
   if (level.free) return; if (level.fun) { funTick(dt); return; } if (level.land) { checkLand(dt); return; }
   if (level.kind && level.kind !== 'time') {
-    testT += dt; if (won) return;
-    score = measure(); if (testT >= SETTLE) finishChallenge(score); return;
+    testT += dt; if (won || level.kind === 'load') return; if (level.lab) { score = measure(); return; }
+    score = measure(); if (testT >= SETTLE && (testT > 15 || atRest())) finishChallenge(score); return;
   }
   let ok = false;
   if (level.stars) ok = level.stars.every(([x,y,z]) => nodes.some(n => Math.hypot(n.x-x, n.y-y, n.z-z) < 0.42));
@@ -3573,9 +3599,14 @@ const paneMass = p => { const l = p.ring; let x = 0, y = 0, z = 0; l.forEach((c,
 const pA = new THREE.Vector3(), pB = new THREE.Vector3(), pC = new THREE.Vector3(), pQ = new THREE.Vector3(), pT = new THREE.Triangle(), pO = new THREE.Vector3();
 function ballOnPane(l, b){ pQ.set(b.x, b.y, b.z); pA.set(l[0].x, l[0].y, l[0].z); for (let k = 2; k < l.length; k++) { pB.set(l[k-1].x, l[k-1].y, l[k-1].z); pC.set(l[k].x, l[k].y, l[k].z); pT.set(pA, pB, pC); pT.closestPointToPoint(pQ, pO); if (pO.distanceToSquared(pQ) < (b.rad*0.93)**2) return true; } return false; }
 // ---- running it
+// A challenge with a disaster starts it by itself and is scored in the very step it ends, so the same build always gets the same result.
+function challengeLab(){
+  const { kind, power } = level.lab, keep = labKind; nodes.forEach(n => { n.y0 = n.y; }); lab = { kind, power, rise:false, held:0, t:0, until:LAB_WAIT+LAB_LONG[kind], over:false }; if (kind === 'ball') lab.ball = hangBall(power);
+  labKind = kind; rumble(kind !== 'ball'); labKind = keep;
+}
 function labStep(dt){
   if (!lab) return; lab.t += dt; if (!lab.over) { asleep = false; restT = 0; } if (lab.ball) swingBall(dt); if (lab.over) return;
-  if (lab.t < lab.until) return; const left = standing();
+  if (lab.t < lab.until || level.lab && lab.t < lab.until+6 && !atRest()) return; const left = standing();
   if (!lab.rise) { endLab(left); return; }
   if (left < 50) { endLab(left); return; } lab.held = lab.power; if (lab.power >= 10) { endLab(left); return; }
   lab.power++; lab.until = lab.t+LAB_STEP[lab.kind]; if (lab.ball) { lab.ball = hangBall(lab.power); lab.ball.held = false; }
@@ -3586,6 +3617,7 @@ function startLab(){
   const rise = labPower === 'rise', power = rise ? 1 : +labPower; nodes.forEach(n => { n.y0 = n.y; }); lab = { kind:labKind, power, rise, held:0, t:0, until:LAB_WAIT+(rise ? LAB_STEP : LAB_LONG)[labKind], over:false }; if (labKind === 'ball') { lab.ball = hangBall(power); } rumble(labKind !== 'ball'); syncLab();
 }
 function endLab(left){
+  if (level.lab) { lab.over = true; lab.left = left; quakeMove.set(0,0,0); rumble(false); finishChallenge(measure()); return; }
   if (level.fun) { const l = lab; l.over = true; l.left = left; rumble(false); duelScored(left); return; }
   const l = lab, res = l.rise ? { r:1, v:l.held } : { r:0, v:left }; l.over = true; l.left = left; quakeMove.set(0,0,0); rumble(false); const key = labKey(), slot = key+'|'+l.kind+'|'+(l.rise ? 'rise' : l.power), old = labBest[slot];
   if (key && !(old >= res.v)) { labBest[slot] = res.v; store('magnetica-lab-2', labBest); }
@@ -3814,16 +3846,18 @@ function playWeight(id){ const w = WEIGHTS.find(x => x.id === id); startFun({ ..
 function hookBalls(){ const l = nodes.filter(n => !n.pinned && Math.abs(n.x-level.hook) < 0.36 && Math.abs(n.z) < 0.8 && rods.some(r => r.a === n || r.b === n)); if (!l.length) return []; const y = Math.min(...l.map(n => n.y)); return l.filter(n => n.y < y+0.06); }
 function weightTick(dt){
   const f = fun; f.t += dt; if (f.over) { if (f.t > f.over && document.body.dataset.screen === 'game') weightDone(); return; }
-  if (f.t < 0.8) return; if (!f.balls) { f.balls = hookBalls(); if (!f.balls.length) { showMsg('Nothing to hang the weights on', 'Put a ball inside the red zone first', 2400); setTimeout(() => { if (mode === 'test' && level.fun === 'weight') toggleTest(); }, 50); f.over = 1e9; return; } f.y0 = f.balls[0].y; f.next = f.t; }
-  if (f.balls.some(n => n.y < f.y0-0.8) || rods.some(r => r.broken)) { f.held = Math.max(0, f.w-1); f.over = f.t+1.7; f.cut = true; return; }
+  if (f.t < 0.8) return; if (!f.balls) { f.balls = level.kind === 'load' ? [] : hookBalls(); if (!f.balls.length) { showMsg('Nothing to hang the weights on', 'Put a ball inside the red zone first', 2400); setTimeout(() => { if (mode === 'test' && hauls()) toggleTest(); }, 50); f.over = 1e9; return; } f.y0 = f.balls[0].y; f.next = f.t; }
+  if (f.balls.some(n => n.y < f.y0-(level.kind === 'load' ? 0.4 : 0.8) || level.kind === 'load' && Math.abs(n.x-level.hook) > 0.6) || rods.some(r => r.broken)) { f.held = Math.max(0, f.w-1); f.over = f.t+1.7; f.cut = true; return; }
   if (f.t >= f.next) { f.held = f.w; if (f.w >= 60) { f.over = f.t+0.5; return; } f.w++; f.next = f.t+(f.w > 12 ? 0.7 : 1.05); thud(0.35); }
 }
 function weightDone(){
+  if (level.kind === 'load') { fun.over = 1e9; finishChallenge(fun.held/usedRods()); return; }
   const f = fun, v = f.held, old = weightBest[level.id], m = level.medals.filter(x => v >= x).length, next = level.medals[m]; if (!(old >= v)) { weightBest[level.id] = v; store('magnetica-weight', weightBest); } f.over = 1e9; const id = level.id, name = level.name; sendRecord('weight-'+id, v);
   funResult(name, `${v} weight${v === 1 ? '' : 's'} ${['','🥉','🥈','🥇'][m]}`, `${old === undefined ? 'That is your first record.' : v > old ? `A new record: ${v-old} more than before.` : `Your record is ${old}.`}${next ? ` The next medal needs ${next}.` : ' That is gold.'}`, ['Make it stronger', () => { if (mode === 'test') toggleTest(); show('game'); }], `MAGN35, ${name}: my build held ${v} weights.\nCan you beat it?`);
 }
+const hauls = () => level.fun === 'weight' || level.kind === 'load';
 function funStep(dt){      // the pull of the weights, spread over the balls that carry them
-  if (!fun || level.fun !== 'weight' || !fun.balls?.length || fun.cut) return; fun.now += Math.min(fun.w-fun.now, dt*1.6); const k = -G*fun.now*WEIGHT*dt*dt/fun.balls.length; for (const n of fun.balls) n.oy += k*inv(n);
+  if (fun && level.kind === 'load') { if (!fun.t) { const l = hookBalls(); if (l.length) Object.assign(fun, { balls:l, y0:l[0].y, next:0.8 }); } weightTick(dt); score = fun.held/usedRods(); } if (!fun || !hauls() || !fun.balls?.length || fun.cut) return; fun.now += Math.min(fun.w-fun.now, dt*1.6); const k = -G*fun.now*WEIGHT*dt*dt/fun.balls.length; for (const n of fun.balls) n.oy += k*inv(n);
 }
 function drawLoad(){
   const f = fun, on = mode === 'test' && f?.balls?.length > 0; loadGroup.visible = on; if (!on) return; const n = f.balls.length, at = k => f.balls.reduce((t,b) => t+b.v[k], 0)/n; if (!f.cut) f.at = [at('x'), at('y'), at('z')]; else { f.drop = (f.drop || 0)+0.16; f.at[1] = Math.max(FLOOR+1.2, f.at[1]-f.drop*0.5); }
@@ -4003,8 +4037,8 @@ function runLesson(dt){
 // ---- hooks
 function funTap(e){ if (level.fun === 'tower' || level.fun === 'duel' && fun.phase !== 'build') { const o = pieceAt(e); if (o?.a) level.fun === 'tower' ? pullRod(o) : cutRod(o); return true; } return false; }
 function funTick(dt){ if (!fun) return; ({ weight:weightTick, tower:towerTick, shadow:shadowTick })[level.fun]?.(dt); }
-function funFrame(dt, now){ if (!fun || !level.fun) return; if (level.fun === 'weight') { drawLoad(); hookBand.visible = mode === 'build'; } if (document.body.dataset.screen !== 'game') { hand.hidden = true; return; } if (level.fun === 'shadow') runShadow(now); if (level.fun === 'lesson') runLesson(dt); }
-function funReset(){ if (!fun) return; if (level.fun === 'weight') Object.assign(fun, { w:0, now:0, t:0, held:0, balls:null, over:0, cut:false, drop:0 }); if (level.fun === 'shadow') { fun.hold = 0; shadowKey = ''; if (camMove !== 'off') setMove('off'); } }
+function funFrame(dt, now){ if (!fun || !level.fun && !hauls()) return; if (hauls()) { drawLoad(); hookBand.visible = mode === 'build'; } if (document.body.dataset.screen !== 'game') { hand.hidden = true; return; } if (level.fun === 'shadow') runShadow(now); if (level.fun === 'lesson') runLesson(dt); }
+function funReset(){ if (!fun) return; if (hauls()) Object.assign(fun, { w:0, now:0, t:0, held:0, balls:null, over:0, cut:false, drop:0 }); if (level.fun === 'shadow') { fun.hold = 0; shadowKey = ''; if (camMove !== 'off') setMove('off'); } }
 function funStats(){
   const f = fun; if (!f) return; const left = `<b>Rods</b> ${usedRods()} of ${level.rods}`; $('stats').innerHTML = level.fun === 'weight' ? `${left}<br><b>Best</b> ${weightBest[level.id] ?? '–'}<br> 🥉 ${level.medals[0]} 🥈 ${level.medals[1]} 🥇 ${level.medals[2]}${mode === 'test' ? `<br><b>Weights</b> ${f.w}` : ''}` : level.fun === 'tower' ? `<b>Rods left</b> ${rods.length}<br><b>Pulled</b> ${f.pulled}` : level.fun === 'shadow' ? `${left}<br><b>Match</b> ${Math.round(f.match*100)}%` : level.fun === 'duel' ? `${left}<br><b>Height</b> ${(nodes.length ? Math.max(...nodes.map(n => n.y))+R : 0).toFixed(1)}` : `<b>Rods</b> ${rods.length}`;
 }
