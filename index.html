@@ -937,7 +937,7 @@ const plastic = (() => {
 // ---------- materials / geometry ----------
 const brassMat = new THREE.MeshStandardMaterial({ color:0xd9a441, metalness:1, roughness:0.24 });
 
-const magnetMat = new THREE.MeshStandardMaterial({ color:0xb9bcc0, metalness:1, roughness:0.3 });
+const magnetMat = new THREE.MeshStandardMaterial({ color:0xb9bcc0, metalness:1, roughness:0.3 }), poleN = new THREE.MeshStandardMaterial({ color:0xd23a30, metalness:0.55, roughness:0.35 }), poleS = new THREE.MeshStandardMaterial({ color:0x2f63cf, metalness:0.55, roughness:0.35 });      // the north and south end of a rod that broke loose
 const starMat = new THREE.MeshStandardMaterial({ color:0xffbf3f, metalness:1, roughness:0.16, emissive:0xff9a00, emissiveIntensity:0.12 });
 const threadMat = new THREE.MeshStandardMaterial({ color:0x6d6358, roughness:0.9 });
 const woodMat = new THREE.MeshPhysicalMaterial({ ...wood, roughness:0.5, clearcoat:0.18, clearcoatRoughness:0.35, envMapIntensity:0.6 });
@@ -1432,7 +1432,7 @@ function clearScene(){
   for (const h of history) { h.delR.forEach(freeRod); h.delN.forEach(freeNode); }
   [...rods].forEach(r => { detachRod(r); freeRod(r); }); [...nodes].forEach(n => { detachNode(n); freeNode(n); });
   levelObjs.forEach(o => { scene.remove(o); if (o.userData.own) o.geometry.dispose(); });
-  panes = []; paneNo++; landPanesAt = ''; levelObjs = []; stars = []; history = []; gridLines = null; debris = [];
+  panes = []; paneNo++; landPanesAt = ''; levelObjs = []; stars = []; history = []; gridLines = null; debris = []; links = []; bridges = []; poleNear = [];
   mode = 'build'; won = false; holdT = 0; snapshot = null;
 }
 function setupLevel(def){
@@ -2130,12 +2130,12 @@ function toggleTest(){
       nodes.forEach(n => { n.x -= mx; turn(n); }); rods.forEach(r => turn(r.bulge)); const low = Math.min(...nodes.map(n => n.y));
       nodes.forEach(n => { n.y += h+R-low; n.ox = n.v0x = n.x; n.oy = n.v0y = n.y; });
     }
-    rods.forEach(r => { r.load = r.now = r.peak = r.squeeze = 0; }); nodes.forEach(n => { n.hitAt = 0; }); debris = []; simT = 0; testT = 0; score = 0;
+    rods.forEach(r => { r.load = r.now = r.peak = r.squeeze = 0; }); nodes.forEach(n => { n.hitAt = 0; }); debris = []; noMagnets(); simT = 0; testT = 0; score = 0;
     syncGlass(); resetGlass(); braceUp(); funReset(); startLoads(); if (!demo) { count('test'); if (rods.length > 9) count('ten'); } mode = 'test'; holdT = 0; won = false; acc = 0; if (level.lab) challengeLab();
   } else {
     nodes.forEach((n,i) => { n.x = n.ox = snapshot[i][0]; n.y = n.oy = snapshot[i][1]; n.z = n.oz = snapshot[i][2]; });
     rods.forEach(r => { r.broken = false; r.fall = null; if (r.curved) r.bulge.copy(r.bulge0); });
-    debris = []; mode = 'build'; stopLab(); stopLoads(); resetGlass(); funReset(); hideMsg(); touchReflections();
+    debris = []; noMagnets(); mode = 'build'; stopLab(); stopLoads(); resetGlass(); funReset(); hideMsg(); touchReflections();
   }
   updateUI();
 }
@@ -2299,7 +2299,7 @@ const batches = new Map(), landBallGeo = new THREE.SphereGeometry(R, 40, 28), la
 const batchMat = [new THREE.MeshPhysicalMaterial({ ...plastic, roughness:0.36, clearcoat:0.35, clearcoatRoughness:0.22 }), new THREE.MeshStandardMaterial({ metalness:1, roughness:0.1, envMapIntensity:1.3 })], batchC = new THREE.Color();
 function batchOf(key, geo, mat, max){
   const old = batches.get(key); if (old && old.instanceMatrix.count < max) { scene.remove(old); old.dispose(); batches.delete(key); }
-  if (!batches.has(key)) { const m = new THREE.InstancedMesh(geo, mat, Math.max(200, Math.ceil(max*1.4))); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.setColorAt(0, batchC.set(0xffffff)); m.count = 0; scene.add(m); batches.set(key, m); }
+  if (!batches.has(key)) { const m = new THREE.InstancedMesh(geo, mat, Math.max(200, Math.ceil(max*1.4))); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.setColorAt(0, batchC.set(0xffffff)); m.instanceColor.array.fill(1); m.count = 0; scene.add(m); batches.set(key, m); }
   return batches.get(key);
 }
 const faint = (...l) => level.free && sheetGroup.visible && tool.fade && l.some(n => !onSurf(n));      // off the work surface: drawn as a shadow of itself
@@ -2311,7 +2311,7 @@ function drawRod(r, a, b, hue){
   const k = y > -0.9999 ? 1/(1+y) : 0, C = Math.cos(r.roll), S = Math.sin(r.roll), x0 = 1-x*x*k, x1 = -x, x2 = -x*z*k, z0 = -x*z*k, z1 = -z, z2 = 1-z*z*k;
   q[o] = x0*C-z0*S; q[o+1] = x1*C-z1*S; q[o+2] = x2*C-z2*S; q[o+4] = x*g; q[o+5] = y*g; q[o+6] = z*g; q[o+8] = x0*S+z0*C; q[o+9] = x1*S+z1*C; q[o+10] = x2*S+z2*C; q[o+12] = cx; q[o+13] = cy; q[o+14] = cz; q[o+3] = q[o+7] = q[o+11] = 0; q[o+15] = 1;
   if (hue) m.setColorAt(m.count, batchC.set(rodHue(r))); m.count++;
-  if (!r.metal) { const t = batchOf('tip', tipGeo, magnetMat, rods.length*2), w = t.instanceMatrix.array; for (const e of [-1,1]) { const p = t.count++*16, h = e*(d/2-R-0.012); for (let i = 0; i < 12; i++) w[p+i] = q[o+i]; w[p+12] = cx+x*h; w[p+13] = cy+y*h; w[p+14] = cz+z*h; w[p+15] = 1; } }
+  if (!r.metal) for (const e of [-1,1]) { const N = r.fall ? e*r.pole < 0 : null, t = N === null ? batchOf('tip', tipGeo, magnetMat, rods.length*2) : batchOf(N ? 'tipN' : 'tipS', tipGeo, N ? poleN : poleS, rods.length*2), w = t.instanceMatrix.array, p = t.count++*16, h = e*(d/2-R-0.012); for (let i = 0; i < 12; i++) w[p+i] = q[o+i]; w[p+12] = cx+x*h; w[p+13] = cy+y*h; w[p+14] = cz+z*h; w[p+15] = 1; }
 }
 function drawBatches(){
   const rapid = mode === 'test' && lean(), hue = !rapid || !wasRapid || stressOn; wasRapid = rapid;
@@ -2945,6 +2945,7 @@ function rodClash(a, b, look){
 
 // Cheap per-step filter: only pairs that could touch.
 function nearContacts(){
+  if (links.length) { const own = c => c.p.debris && (c.p.n[0] === c.q || c.p.n[1] === c.q); if (allContacts) return contacts.filter(c => !c.p.broken && !c.q.broken && !own(c) && (c.hub ? gapAt(c.p, c.q, c.s, c.t, !c.bent) : closest(c.p, c.q)) < c.min+0.05); return contacts.filter(c => !c.p.broken && !c.q.broken && !own(c) && (c.hub || withinReach(c, 0.3))); }
   if (allContacts) return contacts.filter(c => !c.p.broken && !c.q.broken && (c.hub ? gapAt(c.p, c.q, c.s, c.t, !c.bent) : closest(c.p, c.q)) < c.min+0.05);      // one look per step is enough
   return contacts.filter(({ p, q, hub }) => {
     return !p.broken && !q.broken && (hub || withinReach({ p, q }, 0.3));
@@ -2982,12 +2983,12 @@ function solveContact(c, first){
 // The drag is a torque of at most friction x the force that still presses rod and ball together x ball radius, and what one rod loses the others on that ball gain.
 const SLIDE = 0.2, SWIVEL = 0.02, STICK = 0.3;            // friction of a magnet that slips sideways, and of one that swivels on a polished ball; largest share of a swivel that is stopped in one step
 let jr = new Float64Array(0), jn = jr;      // per rod: turning x3, direction x3, inertia. Per ball: turning x3, rods, then the matrix it is solved from, largest torque per turning
-function swivel(list, obj, A, B, X, O, W, n, dt, steps=1){      // steps: how many steps' worth of rubbing this call stands for
+function swivel(list, obj, A, B, X, O, W, n, dt, steps=1, HA=A, HB=B){      // steps: how many steps' worth of rubbing this call stands for
   if (jr.length < obj.length*8) jr = new Float64Array(obj.length*8); if (jn.length < n*11) jn = new Float64Array(n*11); jn.fill(0, 0, n*11); const N = list.length, most = SWIVEL*R*-G*dt*dt*steps;
   for (let q = 0; q < N; q++) {
     const i = list[q], pa = A[i], pb = B[i], a = pa*3, b = pb*3, k = i*8, x = X[b]-X[a], y = X[b+1]-X[a+1], z = X[b+2]-X[a+2], u = X[b]-O[b]-X[a]+O[a], v = X[b+1]-O[b+1]-X[a+1]+O[a+1], w = X[b+2]-O[b+2]-X[a+2]+O[a+2], dd = x*x+y*y+z*z || 1e-9, l = 1/Math.sqrt(dd), ex = x*l, ey = y*l, ez = z*l;
     const tx = (y*w-z*v)/dd, ty = (z*u-x*w)/dd, tz = (x*v-y*u)/dd; jr[k] = tx; jr[k+1] = ty; jr[k+2] = tz; jr[k+3] = ex; jr[k+4] = ey; jr[k+5] = ez; jr[k+6] = dd/(W[pa]+W[pb] || 1); jr[k+7] = l;
-    for (let e = 0, h = pa*11; e < 2; e++, h = pb*11) { jn[h] += tx; jn[h+1] += ty; jn[h+2] += tz; jn[h+3]++; jn[h+4] += ex*ex; jn[h+5] += ey*ey; jn[h+6] += ez*ez; jn[h+7] += ex*ey; jn[h+8] += ey*ez; jn[h+9] += ez*ex; }
+    for (let e = 0, h = HA[i]*11; e < 2; e++, h = HB[i]*11) { jn[h] += tx; jn[h+1] += ty; jn[h+2] += tz; jn[h+3]++; jn[h+4] += ex*ex; jn[h+5] += ey*ey; jn[h+6] += ez*ez; jn[h+7] += ex*ey; jn[h+8] += ey*ez; jn[h+9] += ez*ex; }
   }
   for (let i = 0, h = 0; i < n; i++, h += 11) {      // how each ball turns: the best fit to its rods, none of which feels a spin about its own length
     const c = jn[h+3]; if (c < 2) continue; jn[h+10] = 1e9;
@@ -2996,14 +2997,20 @@ function swivel(list, obj, A, B, X, O, W, n, dt, steps=1){      // steps: how ma
   }
   for (let pass = 0; pass < 2; pass++) for (let q = 0; q < N; q++) {      // first the torque that every rod on the ball can take, then the drag itself
     const i = list[q], pa = A[i], pb = B[i], k = i*8, ex = jr[k+3], ey = jr[k+4], ez = jr[k+5], I = jr[k+6]; let hx = 0, hy = 0, hz = 0;
-    for (let e = 0, h = pa*11; e < 2; e++, h = pb*11) {
+    for (let e = 0, h = HA[i]*11; e < 2; e++, h = HB[i]*11) {
       const c = jn[h+10]; if (!c) continue; const x = jn[h], y = jn[h+1], z = jn[h+2], t = x*ex+y*ey+z*ez, dx = x-ex*t-jr[k], dy = y-ey*t-jr[k+1], dz = z-ez*t-jr[k+2];
       if (pass) { hx += c*dx; hy += c*dy; hz += c*dz; } else { const r = obj[i], top = most*Math.max(0, STRENGTH*(r.hold || 1)-r.load), d = Math.sqrt(dx*dx+dy*dy+dz*dz); jn[h+10] = Math.min(c, I*STICK, top/(d || 1e-12)); }
     }
     if (pass) { const l = jr[k+7], x = (hy*ez-hz*ey)*l, y = (hz*ex-hx*ez)*l, z = (hx*ey-hy*ex)*l, wa = W[pa], wb = W[pb], a = pa*3, b = pb*3; O[a] += x*wa; O[a+1] += y*wa; O[a+2] += z*wa; O[b] -= x*wb; O[b+1] -= y*wb; O[b+2] -= z*wb; }
   }
 }
+function looseFriction(dt){      // the same with rods that hang on by one end
+  const pts = nodes.concat(debris.flatMap(d => [d.a, d.b])), n = pts.length, X = new Float64Array(n*3), O = new Float64Array(n*3), W = new Float64Array(n), all = rods.filter(r => !r.broken).concat(bridges, debris.filter(d => !d.bridge && (d.n[0] || d.n[1])));
+  pts.forEach((p,i) => { p.qi = i; X[i*3] = p.x; X[i*3+1] = p.y; X[i*3+2] = p.z; O[i*3] = p.ox; O[i*3+1] = p.oy; O[i*3+2] = p.oz; W[i] = inv(p); }); const hub = (d, e) => (d.debris && d.n[e] || (e ? d.b : d.a)).qi;
+  swivel(all.map((_, i) => i), all, all.map(r => r.a.qi), all.map(r => r.b.qi), X, O, W, n, dt, 1, all.map(r => hub(r, 0)), all.map(r => hub(r, 1))); pts.forEach((p,i) => { if (W[i]) { p.ox = O[i*3]; p.oy = O[i*3+1]; p.oz = O[i*3+2]; } });
+}
 function jointFriction(dt){
+  if (links.length || bridges.length) { looseFriction(dt); return; }
   const n = nodes.length, X = new Float64Array(n*3), O = new Float64Array(n*3), W = new Float64Array(n), list = [];
   nodes.forEach((p,i) => { p.qi = i; X.set([p.x, p.y, p.z], i*3); O.set([p.ox, p.oy, p.oz], i*3); W[i] = inv(p); }); rods.forEach((r,i) => { if (!r.broken) list.push(i); });
   swivel(list, rods, rods.map(r => r.a.qi), rods.map(r => r.b.qi), X, O, W, n, dt); nodes.forEach((p,i) => { if (W[i]) { p.ox = O[i*3]; p.oy = O[i*3+1]; p.oz = O[i*3+2]; } });
@@ -3017,13 +3024,13 @@ const JOLT = Math.sqrt(2*STRENGTH*0.0082/-G)*120;
 const AIR = 0.9999, SWAY = 0.999; let nextSway = 0;
 function whoStands(){      // ten times a second: which balls are joined to one that is held or has just touched something
   if (simT < nextSway) return; nextSway = simT+0.1; const up = new Int32Array(nodes.length), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, held = new Uint8Array(nodes.length); nodes.forEach((n,i) => { n.qi = up[i] = i; });
-  for (const r of rods) if (!r.broken) up[top(r.a.qi)] = top(r.b.qi); nodes.forEach((n,i) => { if (n.pinned || n.hitAt > 0 && simT-n.hitAt < 0.3) held[top(i)] = 1; }); nodes.forEach((n,i) => { n.keep = held[top(i)] ? SWAY : AIR; });
+  for (const r of rods) if (!r.broken) up[top(r.a.qi)] = top(r.b.qi); for (const r of bridges) up[top(r.a.qi)] = top(r.b.qi); nodes.forEach((n,i) => { if (n.pinned || n.hitAt > 0 && simT-n.hitAt < 0.3) held[top(i)] = 1; }); nodes.forEach((n,i) => { n.keep = held[top(i)] ? SWAY : AIR; }); for (const k of links) k.p.keep = k.q.keep = k.n.keep;
 }
 // Something pushes rod r at fraction s of its length; each end takes its share.
 function lean2(r, s, x, y, z){ const f = r.side ||= new Float64Array(6); f[0] += x*(1-s); f[1] += y*(1-s); f[2] += z*(1-s); f[3] += x*s; f[4] += y*s; f[5] += z*s; r.pushed = true; }
 function letsGo(r, pull, dt){
-  const k = 1/(-G*dt*dt), now = pull*k, hold = r.hold || 1, { a, b } = r, x = b.x-a.x, y = b.y-a.y, z = b.z-a.z, d2 = x*x+y*y+z*z; let side = 0;
-  if (r.pushed) { const f = r.side; for (let e = 0; e < 6; e += 3) { const t = (f[e]*x+f[e+1]*y+f[e+2]*z)/d2; side = Math.max(side, hyp(f[e]-x*t, f[e+1]-y*t, f[e+2]-z*t)*k); } f.fill(0); r.pushed = false; }
+  const k = 1/(-G*dt*dt), now = pull*k, hold = r.hold || 1, { a, b } = r, x = b.x-a.x, y = b.y-a.y, z = b.z-a.z, d2 = x*x+y*y+z*z; let side = 0; r.weak = 0;
+  if (r.pushed) { const f = r.side; for (let e = 0; e < 6; e += 3) { const t = (f[e]*x+f[e+1]*y+f[e+2]*z)/d2; const o = hyp(f[e]-x*t, f[e+1]-y*t, f[e+2]-z*t)*k; if (o > 2) r.weak += e ? o : -o; side = Math.max(side, o); } f.fill(0); r.pushed = false; }
   const u = Math.max(0, now-r.tug), v = Math.max(0, side-r.slip), w = Math.max(1, inv(a)+inv(b)); r.tug += (now-r.tug)*0.25; r.slip += (side-r.slip)*0.25; r.load = r.tug+r.slip/SLIDE; feel(r);
   return r.load > STRENGTH*hold || simT > 0.4 && (u*u+v*v)*w > JOLT*JOLT*hold*hold && !fun?.balls || Math.abs(Math.sqrt(d2)-r.L)/r.L > BREAK;
 }
@@ -3064,8 +3071,8 @@ function sortNear(){
   // a heap that has come to rest stays put, which also gives the computer a rest
   if (debris.length) { const all = nodes.map(paceOf).concat(debris.map(d => paceOf(d.a))).sort((a,b) => a-b); restT = all[Math.floor(all.length*0.93)] < 0.25 ? restT+wait : 0; if (restT > 1) { asleep = true; for (const n of nodes.concat(debris.flatMap(d => [d.a, d.b]))) { n.ox = n.v0x = n.x; n.oy = n.v0y = n.y; n.oz = n.v0z = n.z; } return; } }
   const reach = o => Math.min(0.5, 0.06+(o.a ? Math.max(speedOf(o.a), speedOf(o.b)) : speedOf(o))*wait*1.3);
-  eachNear(rods.filter(r => !r.broken).concat(debris), reach, (p, q, room) => {
-    const k = pairKey(p,q); let c = allContacts.get(k);
+  eachNear(rods.filter(r => !r.broken).concat(bridges, debris.filter(d => !d.bridge)), reach, (p, q, room) => {
+    const k = pairKey(p,q); let c = allContacts.get(k); if (!c && (p.d || q.d) && q.a && !p.debris && !q.debris && hubOf(p, q)) allContacts.set(k, c = pairUp(p, q));
     if (c?.hub) { if (gapAt(p, q, c.s, c.t, !c.bent) < c.min*1.5) contacts.push(c); return; }
     if (closest(p, q) > (c ? c.min : 0.22)+room) return;
     if (!c) allContacts.set(k, c = { p, q, min:rodRadius(p)+(q.a ? rodRadius(q) : R) }); contacts.push(c);
@@ -3099,7 +3106,7 @@ function windForce(){
     const e = (u*x+v*y+w*z)/l2; u -= x*e; v -= y*e; w -= z*e; const f = q*DRAG_ROD*fat*(Math.sqrt(l2)-bare)*Math.sqrt(u*u+v*v+w*w), fa = f*inv(a), fb = f*inv(b);
     F[i] += u*fa; F[i+1] += v*fa; F[i+2] += w*fa; F[j] += u*fb; F[j+1] += v*fb; F[j+2] += w*fb;
   };
-  for (const r of rods) if (!r.broken) rod(r.a, r.b, rodRadius(r), 2*R, r.a.qi*3, r.b.qi*3); let at = nodes.length*3; for (const d of debris) { rod(d.a, d.b, rodRadius(d), 0, at, at+3); at += 6; }      // half the width for each end
+  for (const r of bridges.length ? rods.concat(bridges) : rods) if (!r.broken) rod(r.a, r.b, rodRadius(r), 2*R, r.a.qi*3, r.b.qi*3); let at = nodes.length*3; for (const d of debris) { rod(d.a, d.b, rodRadius(d), 0, at, at+3); at += 6; }      // half the width for each end
   for (const p of panes) {
     if (p.fall || p.gone) continue; const l = p.ring, n = l.length, o = l[0]; let x = 0, y = 0, z = 0, u = 0, v = 0, w = 0, h = 0;
     for (let i = 0; i < n; i++) { const c = l[i], d = l[i+1 < n ? i+1 : 0], cx = c.x-o.x, cy = c.y-o.y, cz = c.z-o.z, dx = d.x-o.x, dy = d.y-o.y, dz = d.z-o.z; x += cy*dz-cz*dy; y += cz*dx-cx*dz; z += cx*dy-cy*dx; u += c.x-c.ox; v += c.y-c.oy; w += c.z-c.oz; h += c.y; }
@@ -3114,9 +3121,9 @@ const paneShare = p => { const c = cutPane(p); return (c.room/p.inr)**2; };     
 let quick = null;
 function quickStart(){
   const n = nodes.length, m = rods.length, items = 2*m+n, pts = n+2*m, Q = quick = { n0:m, n, count:m+n, np:n, pts:[...nodes], obj:[...rods, ...nodes], tight:new Map(), next:-1, live:[], loose:[], nc:0,
-    X:new Float64Array(pts*3), O:new Float64Array(pts*3), V:new Float64Array(pts*3), W:new Float64Array(pts), A:new Int32Array(items), B:new Int32Array(items), rad:new Float64Array(items), ang:new Float64Array(items), len:new Float64Array(items), dead:new Uint8Array(items), pull:new Float64Array(m), lo:new Float64Array(items*3), hi:new Float64Array(items*3), vel:new Float64Array(items*4), steel:new Uint8Array(items).fill(1), order:[] };
+    X:new Float64Array(pts*3), O:new Float64Array(pts*3), V:new Float64Array(pts*3), W:new Float64Array(pts), A:new Int32Array(items), B:new Int32Array(items), rad:new Float64Array(items), ang:new Float64Array(items), len:new Float64Array(items), dead:new Uint8Array(items), pull:new Float64Array(items), HA:new Int32Array(items), HB:new Int32Array(items), lo:new Float64Array(items*3), hi:new Float64Array(items*3), vel:new Float64Array(items*4), steel:new Uint8Array(items).fill(1), order:[] };
   nodes.forEach((o,i) => { o.qi = i; Q.W[i] = inv(o); Q.A[m+i] = Q.B[m+i] = i; Q.rad[m+i] = R; });
-  rods.forEach((r,i) => { r.qi = i; Q.A[i] = r.a.qi; Q.B[i] = r.b.qi; Q.rad[i] = rodRadius(r); Q.ang[i] = Math.atan(rodRadius(r)/SHOULDER); Q.len[i] = r.L; Q.steel[i] = +!!r.metal; Q.live.push(i); });
+  rods.forEach((r,i) => { r.qi = i; Q.A[i] = Q.HA[i] = r.a.qi; Q.B[i] = Q.HB[i] = r.b.qi; Q.rad[i] = rodRadius(r); Q.ang[i] = Math.atan(rodRadius(r)/SHOULDER); Q.len[i] = r.L; Q.steel[i] = +!!r.metal; Q.live.push(i); });
   Q.order = Array.from({ length:m+n }, (_,i) => i); quickRoom(1024); quickGather(); quickPairs(0, true); Q.nc = 0; asleep = false; restT = 0;
 }
 function quickRoom(k){ const Q = quick, grow = (T, a) => { const b = new T(k); if (a) b.set(a); return b; }; Q.ci = grow(Int32Array, Q.ci); Q.cj = grow(Int32Array, Q.cj); Q.cs = grow(Float64Array, Q.cs); Q.ct = grow(Float64Array, Q.ct); Q.cm = grow(Float64Array, Q.cm); Q.off = grow(Uint8Array, Q.off); Q.room = k; }
@@ -3126,7 +3133,7 @@ const quickOut = (i) => { const { X, O, pts } = quick, p = pts[i], k = i*3; p.x 
 const quickIn = (i) => { const { X, O, pts } = quick, p = pts[i], k = i*3; X[k] = p.x; X[k+1] = p.y; X[k+2] = p.z; O[k] = p.ox; O[k+1] = p.oy; O[k+2] = p.oz; };
 // List every pair that could touch within `wait` seconds. Sorted along x, so only items that overlap there are compared.
 function quickPairs(wait, first=false){
-  const Q = quick, { X, O, A, B, rad, ang, len, dead, lo, hi, vel, tight, n0, n } = Q, order = Q.order = Q.order.filter(i => !dead[i]), pad = first ? 0 : 0.04; let nc = 0;
+  const Q = quick, { X, O, A, B, rad, ang, len, dead, lo, hi, vel, tight, n0, n, HA, HB } = Q, order = Q.order = Q.order.filter(i => !dead[i]), pad = first ? 0 : 0.04; let nc = 0;
   for (const i of order) {
     const a = A[i]*3, b = B[i]*3, g = rad[i]+pad;
     let spin = 0;
@@ -3146,12 +3153,13 @@ function quickPairs(wait, first=false){
       const aj = A[j], bj = B[j], hub = ai === aj || ai === bj ? ai : bi === aj || bi === bj ? bi : -1;
       let s = -1, t = -1, min = rad[i]+rad[j];
       if (hub >= 0) {
-        if (i >= n0 || j >= n0) continue;      // a rod and the ball it holds on to
+        if (i >= n0 && i < n0+n || j >= n0 && j < n0+n) continue;      // a rod and the ball it holds on to
         const l = Math.min(len[i], len[j]), need = 2*l*Math.sin((ang[i]+ang[j])/2), a = hub*3, b = (ai === hub ? bi : ai)*3, c = (aj === hub ? bj : aj)*3, f = l/len[i], g = l/len[j];
         const dx = (X[b]-X[a])*f-(X[c]-X[a])*g, dy = (X[b+1]-X[a+1])*f-(X[c+1]-X[a+1])*g, dz = (X[b+2]-X[a+2])*f-(X[c+2]-X[a+2])*g, d = Math.sqrt(dx*dx+dy*dy+dz*dz);
         if (first) { if (d < need) tight.set(i < j ? i*4194304+j : j*4194304+i, d); continue; } if (d > need*1.5) continue;
         min = need; s = ai === hub ? f : 1-f; t = aj === hub ? g : 1-g;
       } else {
+        if (i >= n0+n && j < n0+n && j >= n0 && (HA[i] === aj || HB[i] === aj) || j >= n0+n && i < n0+n && i >= n0 && (HA[j] === ai || HB[j] === ai)) continue;      // a loose rod and the ball it hangs on
         const ex = vel[i*4]-vel[j*4], ey = vel[i*4+1]-vel[j*4+1], ez = vel[i*4+2]-vel[j*4+2], reach = min+pad+Math.sqrt(ex*ex+ey*ey+ez*ez)+vel[i*4+3]+vel[j*4+3], d2 = quickGap(X, ai*3, bi*3, aj*3, bj*3);
         if (d2 > reach*reach) continue; if (first) { if (d2 < min*min) tight.set(i < j ? i*4194304+j : j*4194304+i, Math.sqrt(d2)); continue; }
       }
@@ -3226,8 +3234,8 @@ function quickBraces(){      // glass keeps the corners of its frame where they 
   }
 }
 function quickStep(dt){
-  const Q = quick, { X, O, V, W, A, B, pull, len, dead, pts, obj, n } = Q; simT += dt; blow(); whoStands(); quickGather();
-  if (Q.turn ^= 1) swivel(Q.live, obj, A, B, X, O, W, n, dt, 2);      // every other step is enough, and saves time
+  const Q = quick, { X, O, V, W, A, B, pull, len, dead, pts, obj, n } = Q; simT += dt; blow(); whoStands(); magnets(dt); quickGather();
+  if (Q.turn ^= 1) { if (links.length || bridges.length) swivel(links.length ? Q.live.concat(Q.loose.filter(i => obj[i].n[0] || obj[i].n[1])) : Q.live, obj, A, B, X, O, W, Q.np, dt, 2, Q.HA, Q.HB); else swivel(Q.live, obj, A, B, X, O, W, n, dt, 2); }      // every other step is enough, and saves time
   if (simT > Q.next) {
     const v = []; let top = 0; for (let i = 0; i < n; i++) { const k = i*3, x = X[k]-O[k], y = X[k+1]-O[k+1], z = X[k+2]-O[k+2], s = Math.sqrt(x*x+y*y+z*z)*120; v.push(s); if (s > top) top = s; }
     const wait = top > 1.5 ? 0.05 : 0.15; Q.next = simT+wait; Q.fast = top > 8 || !!lab?.ball || debris.some(d => speedOf(d.a) > 8);
@@ -3244,25 +3252,25 @@ function quickStep(dt){
   pull.fill(0); quickRods(Q.loose, null);
   for (let it = 0; it < ITER; it++) {
     quickRods(Q.live, pull); if (braces.length) quickBraces();
-    if (it % 4 === 3) { quickContacts(it === 3); quickRods(Q.loose, null); quickSolids(Q.live, it === 3); quickSolids(Q.loose, it === 3); }
+    if (it % 4 === 3) { quickContacts(it === 3); quickRods(Q.loose, null); if (links.length) quickLinks(); quickSolids(Q.live, it === 3); quickSolids(Q.loose, it === 3); }
     for (let i = 0; i < n; i++) {
       const k = i*3, y = X[k+1]; if (y >= solidTop+R || !W[i]) continue; const x = X[k], z = X[k+2]; let near = y < FLOOR+R && (!it || !pts[i].held);
       for (let q = 0; q < solids.length && !near; q++) { const s = solids[q]; near = y < s.y1+R && y > s.y0-R && x < s.x1+R && x > s.x0-R && z < s.z1+R && z > s.z0-R; }
       if (near) { quickOut(i); collideGround(pts[i], !it); quickIn(i); } else if (y < FLOOR+R) quickFloor(k, R, 0);
     }
   }
-  quickScatter(); settle(pts); if (braces.length) strainGlass(dt); let snapped = false;
-  for (const i of Q.live) {
-    const r = obj[i]; if (letsGo(r, pull[i], dt)) { r.broken = true; dropRod(r); sfx('snap'); snapped = true; }
+  if (links.length) quickLinks(); quickScatter(); settle(pts); if (braces.length) strainGlass(dt); if (debris.length) checkLinks(dt); let snapped = false;
+  for (const i of [...Q.live]) {
+    const r = obj[i]; if (letsGo(r, pull[i], dt)) { if (r.d) { unbridge(r.d, weakEnd(r)); sfx('snap'); snapped = true; continue; } r.broken = true; dropRod(r); sfx('snap'); snapped = true; }
   }
   if (snapped) { Q.live = Q.live.filter(i => !dead[i]); Q.next = Math.min(Q.next, simT+0.03); }
 }
 function quickDrop(r, d){      // rod r came loose and is now the free body d
-  const Q = quick, i = Q.count++, a = Q.np++, b = Q.np++; Q.dead[r.qi] = 1; Q.pts.push(d.a, d.b); Q.obj[i] = d; Q.W[a] = Q.W[b] = d.a.w; Q.A[i] = a; Q.B[i] = b; Q.rad[i] = rodRadius(r); Q.len[i] = d.L; Q.steel[i] = +!!r.metal; Q.loose.push(i); Q.order.push(i); Q.next = Math.min(Q.next, simT+0.03);
+  const Q = quick, i = Q.count++, a = Q.np++, b = Q.np++; Q.dead[r.qi] = 1; Q.pts.push(d.a, d.b); Q.obj[i] = d; d.qi = i; d.a.qi = Q.HA[i] = a; d.b.qi = Q.HB[i] = b; Q.W[a] = Q.W[b] = d.a.w; Q.A[i] = a; Q.B[i] = b; Q.rad[i] = rodRadius(r); Q.len[i] = d.L; Q.steel[i] = +!!r.metal; Q.loose.push(i); Q.order.push(i); Q.next = Math.min(Q.next, simT+0.03);
 }
 function step(dt){
-  if (allContacts && asleep) return; if (quick) return quickStep(dt); simT += dt; blow(); whoStands(); jointFriction(dt); if (allContacts && simT > nextNear) { sortNear(); if (asleep) return; }
-  const near = nearContacts(), live = rods.filter(r => !r.broken), moving = live.concat(debris), points = debris.length ? nodes.concat(debris.flatMap(d => [d.a, d.b])) : nodes;
+  if (allContacts && asleep) return; if (quick) return quickStep(dt); simT += dt; blow(); whoStands(); magnets(dt); jointFriction(dt); if (allContacts && simT > nextNear) { sortNear(); if (asleep) return; }
+  const near = nearContacts(), live = rods.filter(r => !r.broken).concat(bridges), moving = live.concat(debris.filter(d => !d.bridge)), points = debris.length ? nodes.concat(debris.flatMap(d => [d.a, d.b])) : nodes;
   rush = false; for (const n of points) {
     n.v0x = n.x; n.v0y = n.y; n.v0z = n.z;     // for drawing between physics steps
     if (n.pinned) continue;
@@ -3275,12 +3283,12 @@ function step(dt){
     for (const r of moving) { const d = dist(r.a, r.b) || 1e-6, w = inv(r.a)+inv(r.b); if (w) r.pull += (d-r.L)/w; separate(r.a, r.b, r.L, d); }
     for (const e of braces) { const d = dist(e.a, e.b) || 1e-6, w = inv(e.a)+inv(e.b); if (w) e.pull += (d-e.L)/w; separate(e.a, e.b, e.L, d); }
     for (const pr of loosePairs) { const [a, b] = pr, d = dist(a, b); if (d < 2*R && d > 1e-6) { if (!it) freshHit(pr, (2*R-d)*60); cp.x = b.x-a.x; cp.y = b.y-a.y; cp.z = b.z-a.z; meetAt(a, a, 0, b, b, 0, 2*R-d, d, a.held && b.held ? HOLDS[2] : ROLL, !it && SPRING[2]); } }
-    if (it % 4 === 3) { for (const c of near) solveContact(c, it === 3); for (const r of moving) collideRod(r, it === 3); }
+    if (it % 4 === 3) { for (const c of near) solveContact(c, it === 3); if (links.length) solveLinks(); for (const r of moving) collideRod(r, it === 3); }
     for (const n of nodes) if (!n.pinned) collideGround(n, !it);
   }
-    settle(points); if (braces.length) strainGlass(dt);
-    for (const r of live) {
-    if (letsGo(r, r.pull, dt)) { r.broken = true; dropRod(r); sfx('snap'); }
+  if (links.length) solveLinks(); settle(points); if (braces.length) strainGlass(dt); if (debris.length) checkLinks(dt);
+  for (const r of live) {
+    if (letsGo(r, r.pull, dt)) { if (r.d) { unbridge(r.d, weakEnd(r)); sfx('snap'); continue; } r.broken = true; dropRod(r); sfx('snap'); }
   }
 }
 
@@ -3289,15 +3297,106 @@ function dropRod(r){
   looseGlass(r); carry2(r, -1); r.a.held--; r.b.held--;
   const rad = rodRadius(r), s0 = (R+rad)/r.L, h0 = 4*r.bow*s0*(1-s0), { a, b, bulge } = r;
   const end = (p, q) => { const e = { w:2/rodWeight(r), pinned:false, v:{} }; for (const k of ['x','y','z']) { e[k] = p[k]+(q[k]-p[k])*s0 + bulge[k]*h0; e['o'+k] = e[k] - (p[k]-p['o'+k]) - ((q[k]-q['o'+k])-(p[k]-p['o'+k]))*s0 + (fixedRoll((rods.indexOf(r)*6+(p === b ? 3 : 0)+'xyz'.indexOf(k))*7919)()-0.5)*0.004; e['v0'+k] = e[k]; } return e; };
-  const d = { a:end(a,b), b:end(b,a), curved:r.curved, metal:r.metal, bulge, bow:r.bow-h0, debris:true, s0, h0 };
+  const d = { a:end(a,b), b:end(b,a), curved:r.curved, metal:r.metal, bulge, bow:r.bow-h0, debris:true, s0, h0, r, n:[null,null], free:[0,0], tired:[0,0], slack:[0,0], tug:[0,0], slip:[0,0], J:[new Float64Array(3), new Float64Array(3)], load:0, hold:1, bridge:null }; d.ends = [d.a, d.b]; const no = rods.indexOf(r), let2 = weakEnd(r, no); r.pole = d.pole = fixedRoll(no*31+7)() < 0.5 ? 1 : -1; showPoles(r);
   d.L = dist(d.a, d.b); d.path = r.curved ? Array.from({ length:5 }, () => ({ x:0, y:0, z:0 })) : [d.a, d.b];
-  if (quick) { quickDrop(r, d); debris.push(d); r.fall = d; return; }
+  const hold = () => { d.n[let2] = let2 ? b : a; d.n[let2].held++; letEnd(d, let2); hang(d, 1-let2, let2 ? a : b, 0); relink(); };      // one end lets go, the other hangs on
+  if (quick) { quickDrop(r, d); debris.push(d); r.fall = d; hold(); return; }
   if (allContacts) nextNear = -1; else {
     for (const q of rods) if (!q.broken) contacts.push({ p:d, q, min:rad+rodRadius(q) });
     if (debris.length < 90) for (const q of debris) contacts.push({ p:d, q, min:rad+rodRadius(q) });
     for (const n of nodes) contacts.push({ p:d, q:n, min:R+rad });
   }
-  if (allContacts) joined.delete(pairKey(a, b)); else loosePairs.push([a, b]); debris.push(d); r.fall = d;
+  if (allContacts) joined.delete(pairKey(a, b)); else loosePairs.push([a, b]); debris.push(d); r.fall = d; hold();
+}
+const weakEnd = (r, no=0) => r.weak ? +(r.weak > 0) : +(fixedRoll(no*17+3)() < 0.5);      // the end that is pushed hardest sideways lets go; otherwise it is a matter of luck
+// ---------- magnets after a break: ends that hang on, snap back, and pull or push each other ----------
+// A rod that breaks lets go at one end only and hangs on by the other. A loose end that comes close to a ball snaps on (a steel ball takes either pole), and between loose ends opposite poles pull and like poles push.
+// The pull of a magnet fades fast: full strength on contact, a twelfth at 1 mm, less than the rod's own weight beyond 6 mm. Close in it is capped, because the last bit is done by the catch itself.
+const FADE = 0.045, CATCH = 0.035, POLE_FAR = 0.25, POLE_CELL = 0.55, PULL_BALL = 3, PULL_POLE = 1.2, POLE_POWER = 120, CATCH_SPEED = 8, CATCH_STEP = 0.02, EASE = 0.0002;      // EASE: how fast a rod that holds at both ends again closes the last gap
+let links = [], bridges = [], poleNear = [], poleNext = 0, starOf = null;      // links: ends that hold a ball while the other end is free; bridges: rods that hold a ball at both ends again
+const fades = g => { if (g <= 0) return 1; const q = FADE/(FADE+g), s = q*q; return s*s; };
+function noMagnets(){ links = []; bridges = []; poleNear = []; poleNext = 0; starOf = null; for (const r of rods) if (r.mesh && r.poled) { r.poled = false; for (const i of [1,2]) if (r.mesh.children[i]) r.mesh.children[i].material = magnetMat; } }
+function showPoles(r){ if (r.metal || !r.mesh) return; r.poled = true; r.mesh.children[1].material = r.pole > 0 ? poleN : poleS; r.mesh.children[2].material = r.pole > 0 ? poleS : poleN; }
+const relink = () => { links = []; for (const d of debris) if (!d.bridge) for (const e of [0,1]) if (d.n[e]) links.push({ d, e, n:d.n[e], p:d.ends[e], q:d.ends[1-e], k:d.s0/(1-2*d.s0), J:d.J[e] }); if (quick) { quick.next = Math.min(quick.next, simT+0.03); quickHubs(); } };
+function quickHubs(){ const Q = quick; for (const d of debris) if (!d.bridge) { Q.HA[d.qi] = d.n[0] ? d.n[0].qi : d.a.qi; Q.HB[d.qi] = d.n[1] ? d.n[1].qi : d.b.qi; } }
+function hang(d, e, n, slack){ d.n[e] = n; n.held++; d.slack[e] = slack; d.tug[e] = d.slip[e] = 0; d.J[e].fill(0); }
+function letEnd(d, e){ const n = d.n[e]; if (!n) return; n.held--; d.n[e] = null; d.ends[e].keep = undefined; d.free[e] = simT+0.25*2**Math.min(6, d.tired[e]++); }      // every time an end lets go it waits longer before it catches again
+// Both ends hold a ball: from here on it works as a rod of the build again, though it still counts as broken.
+function bridge(d){
+  const r = d.r, [a, b] = d.n, o = d.bridge = { a, b, L:dist(a, b), curved:r.curved, metal:r.metal, bulge:d.bulge, bow:r.bow, path:null, hold:1, load:0, tug:0, slip:0, side:null, broken:false, d };
+  o.path = r.curved ? Array.from({ length:5 }, () => ({ x:0, y:0, z:0 })) : [a, b]; bridges.push(o); carry2(o, 1); d.a.pinned = d.b.pinned = true;
+  if (quick) { const Q = quick, i = d.qi; Q.obj[i] = o; Q.A[i] = Q.HA[i] = a.qi; Q.B[i] = Q.HB[i] = b.qi; Q.len[i] = o.L; Q.W[d.a.qi] = Q.W[d.b.qi] = 0; Q.loose = Q.loose.filter(j => j !== i); Q.live.push(i); return; }
+  d.broken = true; if (allContacts) { nextNear = -1; return; }
+  for (const q of rods) if (!q.broken) contacts.push(pairUp(o, q)); for (const q of bridges) if (q !== o) contacts.push(pairUp(o, q)); for (const q of debris) if (!q.bridge) contacts.push(pairUp(o, q)); for (const n of nodes) if (n !== a && n !== b) contacts.push({ p:o, q:n, min:R+rodRadius(o) });
+}
+function pairUp(p, q){
+  const full = rodRadius(p)+rodRadius(q), hub = p.debris || q.debris ? null : hubOf(p, q); if (!hub) return { p, q, min:full };
+  const bent = p.curved || q.curved, m = bent ? 0.35 : Math.min(p.L, q.L), s = p.a === hub ? m/p.L : 1-m/p.L, t = q.a === hub ? m/q.L : 1-m/q.L; return { p, q, s, t, hub, bent, min:Math.min(Math.max(full, gapAt(p, q, s, t, !bent)), 2*m*Math.sin(minAngle(p, q)/2)) };
+}
+function unbridge(d, e){      // end e lets go; the other one keeps its ball
+  const o = d.bridge; follow2(d); carry2(o, -1); d.bridge = null; o.broken = true; bridges = bridges.filter(x => x !== o); d.a.pinned = d.b.pinned = false; d.broken = false;
+  if (quick) { const Q = quick, i = d.qi; Q.obj[i] = d; Q.A[i] = d.a.qi; Q.B[i] = d.b.qi; Q.len[i] = d.L; Q.W[d.a.qi] = Q.W[d.b.qi] = d.a.w; Q.live = Q.live.filter(j => j !== i); Q.loose.push(i); } else if (allContacts) nextNear = -1; else contacts = contacts.filter(c => c.p !== o && c.q !== o);
+  letEnd(d, e); const f = 1-e; d.slack[f] = d.tug[f] = d.slip[f] = 0; d.J[f].fill(0); relink();
+}
+function follow2(d){      // the two bodies of a bridging rod go where its balls go
+  const { a, b } = d.bridge, s = d.s0, h = d.h0; for (const [p, f] of [[d.a, s], [d.b, 1-s]]) for (const k of ['x','y','z']) { const u = d.bulge ? d.bulge[k]*h : 0; p[k] = a[k]+(b[k]-a[k])*f+u; p['o'+k] = a['o'+k]+(b['o'+k]-a['o'+k])*f+u; p['v0'+k] = a['v0'+k]+(b['v0'+k]-a['v0'+k])*f+u; }
+}
+// Is there room on ball n for a rod that comes from direction x,y,z?
+function hasRoom(n, d, x, y, z){
+  if (!starOf) { starOf = new Map(); for (const r of rods) for (const m of [r.a, r.b]) { const l = starOf.get(m); if (l) l.push(r); else starOf.set(m, [r]); } }
+  const l = Math.hypot(x, y, z) || 1, clash = (r, o) => { const u = o.x-n.x, v = o.y-n.y, w = o.z-n.z, c = (u*x+v*y+w*z)/l/(Math.hypot(u, v, w) || 1); return c > Math.cos(0.9*minAngle(r, d)); };
+  for (const r of starOf.get(n) || []) if (!r.broken && clash(r, r.a === n ? r.b : r.a)) return false;
+  for (const o of bridges) if ((o.a === n || o.b === n) && clash(o, o.a === n ? o.b : o.a)) return false; for (const k of links) if (k.n === n && clash(k.d, k.q)) return false; return true;
+}
+function findPoles(){      // ten times a second: which loose ends are near a ball or near each other
+  poleNear = []; const E = [], G = new Map(), C = POLE_CELL, key = (i, j, k) => (i+2048)*16777216+(j+2048)*4096+k+2048;
+  for (const d of debris) if (!d.bridge) for (const e of [0,1]) if (!d.n[e]) E.push({ d, e, p:d.ends[e], f:Math.floor, s:e ? -d.pole : d.pole });
+  E.forEach((o,i) => { o.i = Math.floor(o.p.x/C); o.j = Math.floor(o.p.y/C); o.k = Math.floor(o.p.z/C); const k = key(o.i, o.j, o.k), g = G.get(k); o.no = i; if (g) g.push(o); else G.set(k, [o]); });
+  const far = C*C, around = (i, j, k, f) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const g = G.get(key(i+a, j+b, k+c)); if (g) for (const o of g) f(o); } };
+  const close = (p, q) => { const x = p.x-q.x, y = p.y-q.y, z = p.z-q.z; return x*x+y*y+z*z < far; };
+  for (const o of E) around(o.i, o.j, o.k, q => { if (q.no > o.no && q.d !== o.d && close(o.p, q.p)) poleNear.push({ o, q, n:null }); });
+  for (const n of nodes) around(Math.floor(n.x/C), Math.floor(n.y/C), Math.floor(n.z/C), o => { if (o.d.n[1-o.e] !== n && close(o.p, n)) poleNear.push({ o, q:null, n }); });
+}
+function magnets(dt){      // before every step; both engines read a moved old position as speed
+  if (!debris.length) return; if (simT >= poleNext) { poleNext = simT+0.1; findPoles(); } const g = -G*dt*dt; let changed = false;
+  for (const c of poleNear) {
+    const { o, q, n } = c, d = o.d, p = o.p; if (d.bridge || d.n[o.e]) continue; const t = n || q.p; if (q && (q.d.bridge || q.d.n[q.e])) continue; if (n && simT < d.free[o.e]) continue;
+    const x = t.x-p.x, y = t.y-p.y, z = t.z-p.z, D = Math.sqrt(x*x+y*y+z*z) || 1e-6, gap = D-rodRadius(d)-(n ? R : rodRadius(q.d)); if (gap > POLE_FAR) continue;
+    if (n && gap < CATCH && d.n[1-o.e] !== n) {
+      const f = d.ends[1-o.e], v = hyp(t.x-t.ox-p.x+p.ox, t.y-t.oy-p.y+p.oy, t.z-t.oz-p.z+p.oz)*120;
+      const m = d.n[1-o.e]; if (v < CATCH_SPEED) { if (m && Math.abs(dist(m, n)-d.r.L) > CATCH) { } else if (hasRoom(n, d, f.x-n.x, f.y-n.y, f.z-n.z)) { const k = d.s0/(1-2*d.s0), h = d.h0, u = d.bulge; hang(d, o.e, n, hyp(p.x+(p.x-f.x)*k-(h ? u.x*h : 0)-n.x, p.y+(p.y-f.y)*k-(h ? u.y*h : 0)-n.y, p.z+(p.z-f.z)*k-(h ? u.z*h : 0)-n.z)); changed = true; sfx('snap'); if (m) { d.slack[0] = d.slack[1] = 0; bridge(d); } continue; } else { d.free[o.e] = simT+0.3; continue; } }
+    }
+    const F = g/D*(n ? Math.min(PULL_BALL, STRENGTH*fades(gap)) : (o.s === q.s ? -1 : 1)*Math.min(PULL_POLE, POLE_POWER*fades(gap))), a = F*inv(p), b = F*inv(t);
+    p.ox -= x*a; p.oy -= y*a; p.oz -= z*a; t.ox += x*b; t.oy += y*b; t.oz += z*b;
+  }
+  if (changed) relink();
+}
+function solveLinks(){      // the middle of the ball lies on the line of the rod, where it was when the rod was whole
+  for (const { d, e, n, p, q, k, J } of links) {
+    const u = d.bulge, h = d.h0, x = n.x-p.x-(p.x-q.x)*k+(h ? u.x*h : 0), y = n.y-p.y-(p.y-q.y)*k+(h ? u.y*h : 0), z = n.z-p.z-(p.z-q.z)*k+(h ? u.z*h : 0), D = Math.sqrt(x*x+y*y+z*z), s = d.slack[e]; if (D <= s || D < 1e-9) continue;
+    const wp = (1+k)*inv(p), wq = k*inv(q), wn = inv(n), l = (D-s)/D/((1+k)*wp+k*wq+wn), a = x*l, b = y*l, c = z*l; J[0] += a; J[1] += b; J[2] += c;
+    p.x += a*wp; p.y += b*wp; p.z += c*wp; q.x -= a*wq; q.y -= b*wq; q.z -= c*wq; n.x -= a*wn; n.y -= b*wn; n.z -= c*wn;
+  }
+}
+function quickLinks(){      // the same on plain arrays; big builds have straight rods only
+  const { X, W } = quick;
+  for (const { d, e, n, p, q, k, J } of links) {
+    const i = p.qi, j = q.qi, m = n.qi, P = i*3, Q = j*3, N = m*3, x = X[N]-X[P]-(X[P]-X[Q])*k, y = X[N+1]-X[P+1]-(X[P+1]-X[Q+1])*k, z = X[N+2]-X[P+2]-(X[P+2]-X[Q+2])*k, D = Math.sqrt(x*x+y*y+z*z), s = d.slack[e]; if (D <= s || D < 1e-9) continue;
+    const wp = (1+k)*W[i], wq = k*W[j], wn = W[m], l = (D-s)/D/((1+k)*wp+k*wq+wn), a = x*l, b = y*l, c = z*l; J[0] += a; J[1] += b; J[2] += c;
+    X[P] += a*wp; X[P+1] += b*wp; X[P+2] += c*wp; X[Q] -= a*wq; X[Q+1] -= b*wq; X[Q+2] -= c*wq; X[N] -= a*wn; X[N+1] -= b*wn; X[N+2] -= c*wn;
+  }
+}
+function checkLinks(dt){      // after every step: which ends let go, and which rods hold at both ends now
+  for (const o of bridges) { follow2(o.d); const u = o.d.r.L-o.L; if (u) { o.L += Math.max(-EASE, Math.min(EASE, u)); if (quick) quick.len[o.d.qi] = o.L; } } if (!links.length) return; const g = 1/(-G*dt*dt), whole = new Set(); let changed = false;
+  for (const { d, e, n, p, q, k, J } of links) {
+    if (d.bridge || d.n[e] !== n) continue; const x = q.x-p.x, y = q.y-p.y, z = q.z-p.z, l = Math.sqrt(x*x+y*y+z*z) || 1e-6, along = (J[0]*x+J[1]*y+J[2]*z)/l, now = -along*g, side = Math.sqrt(Math.max(0, J[0]*J[0]+J[1]*J[1]+J[2]*J[2]-along*along))*g; J[0] = J[1] = J[2] = 0;
+    const h = d.h0, u = d.bulge, off = hyp(n.x-p.x+x*k+(h ? u.x*h : 0), n.y-p.y+y*k+(h ? u.y*h : 0), n.z-p.z+z*k+(h ? u.z*h : 0));
+    if (d.slack[e] > 0) { d.tug[e] = now; d.slip[e] = side; if (off > d.slack[e]+BREAK) { letEnd(d, e); changed = true; } else d.slack[e] = Math.max(0, d.slack[e]-CATCH_STEP); continue; }
+    const a = Math.max(0, now-d.tug[e]), b = Math.max(0, side-d.slip[e]), w = (1+k)*(1+k)*inv(p)+k*k*inv(q)+inv(n); d.tug[e] += (now-d.tug[e])*0.25; d.slip[e] += (side-d.slip[e])*0.25; d.load = Math.max(0, d.tug[e])+d.slip[e]/SLIDE;
+    if (d.load > STRENGTH || (a*a+b*b)*w > JOLT*JOLT || off > BREAK) { letEnd(d, e); changed = true; sfx('snap'); } else if (d.n[1-e] && !d.slack[1-e]) whole.add(d);
+  }
+  for (const d of whole) if (d.n[0] && d.n[1] && !d.slack[0] && !d.slack[1] && Math.abs(dist(d.n[0], d.n[1])-d.r.L) < CATCH*1.5) { bridge(d); changed = true; }
+  if (changed) relink();
 }
 const endA = new THREE.Vector3(), endB = new THREE.Vector3();
 // Draw a loose rod: step back out from its two bodies to where the ball centres would have been.
