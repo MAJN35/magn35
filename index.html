@@ -183,6 +183,7 @@
   #wPod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:14px 0 6px;min-height:150px}.pod{flex:1;max-width:190px;text-align:center;font-size:14px}.pod svg{width:52px;height:52px;display:block;margin:0 auto 6px}.pod b{display:block;line-height:1.25}.pod small{color:#574d43}.pod i{display:block;margin-top:8px;border-radius:10px 10px 0 0;font:800 22px/1 system-ui;padding-top:12px;box-sizing:border-box;color:#3a2a10;transform-origin:bottom;animation:uRise .5s var(--d) cubic-bezier(.2,1.15,.4,1) backwards}.pod>:not(i){animation:uView .3s calc(var(--d) + .25s) ease-out backwards}@keyframes uRise{from{transform:scaleY(0)}}
   .pod.p1 i{height:84px;background:linear-gradient(#ffd968,#d99a1c)}.pod.p2 i{height:62px;background:linear-gradient(#eef1f4,#a9b1ba)}.pod.p3 i{height:46px;background:linear-gradient(#eab080,#b06a35)}.pod.me b{color:#1a6833}#wRest,#wLast{font-size:14px}#wRest{padding-left:26px}#wRest li{margin:3px 0}#wRest li::marker{color:#574d43}.meRow{font-weight:700;color:#1a6833}
   #wSeg{display:inline-grid;grid-template-columns:1fr 1fr;margin:0}#wBadges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;list-style:none;padding:0}#wBadges li{background:#fffcf7;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;box-shadow:inset 0 0 0 1px rgba(70,50,30,.12)}#wBadges li b{display:block;font-size:14px}#wBadges li.no{opacity:.62;background:none}#wBadges li.no b::before{content:"○ "}#wBadges li:not(.no) b::before{content:"● ";color:#1f7a3d}
+  #uBot{display:flex;justify-content:center}#uBot.ask{margin-top:14px;min-height:65px}#acct b{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who h1.uName,#h-ok{overflow-wrap:anywhere}#who #uPub{font-size:13px;margin:2px 0 6px}
   @media(prefers-reduced-motion:reduce){#who,#who *,#who::backdrop,#acct,#acct *,.pod>*,#rPlace{animation:none!important;transition:none!important}#who[open]{animation:fadeIn .15s!important}}
   dialog{border:0;border-radius:18px;padding:22px 24px;width:min(380px,calc(100vw - 32px));box-sizing:border-box;background:#fffcf7;color:#2b2621;box-shadow:0 10px 40px rgba(40,24,8,.4)}dialog::backdrop{background:rgba(40,28,16,.35)}dialog h1{font-size:20px;margin-bottom:12px}dialog label{font-size:13px;font-weight:600}dialog input{margin:5px 0 16px}dialog .row{justify-content:flex-end}#sWhy{color:#a32a22;font-size:13px;margin:-6px 0 12px}
   #designer .sheet{width:min(660px,100%)}
@@ -515,12 +516,12 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
     <div id="uBoxes"><input type="text" id="uCode" inputmode="numeric" autocomplete="one-time-code" aria-label="6-digit code" aria-describedby="uErrC"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
     <p class="err" id="uErrC" role="status"></p><div class="pair"><button class="link" id="uAgain"></button><button class="link" id="uOther">Use another email</button></div></section>
   <section class="view" id="view-ok" hidden><h1 id="h-ok" tabindex="-1">Welcome, <span class="uName"></span></h1><p>Your builds now save by themselves.</p></section>
-  <section class="view" id="view-me" hidden><h1 id="h-me" tabindex="-1" class="uName"></h1><p class="sync" id="uSync" role="status"></p>
+  <section class="view" id="view-me" hidden><h1 id="h-me" tabindex="-1" class="uName"></h1><p id="uPub" hidden></p><p class="sync" id="uSync" role="status"></p>
     <div class="meter"><div><span>Saved builds</span><span class="cnt"></span></div><div class="track" aria-hidden="true"><i></i></div></div><ul id="uRecs" aria-label="Your progress"></ul>
     <button class="fat" id="uOut">Sign out</button><div class="pair"><button class="link" id="uForget" hidden>Sign out on this device</button><button class="link" id="uLinks" hidden>Delete my short links</button><button class="link danger" id="uDel">Delete account</button></div></section>
   <section class="view" id="view-ask" hidden><h1 id="h-ask" tabindex="-1"></h1><p id="uAskT"></p><p class="err" id="uErrA" role="status"></p><div class="stack"><button class="fat" id="uNo"></button><button class="fat" id="uYes"></button></div></section>
   <section class="view" id="view-bye" hidden><h1 id="h-bye" tabindex="-1"></h1><p id="uByeT"></p><div class="stack"><button class="primary fat" id="uPlay">Keep playing</button><button class="link" id="uBack">Sign in again</button></div></section>
-  </div><button id="uX" aria-label="Close"><i>×</i></button></dialog>
+  <div id="uBot"></div></div><button id="uX" aria-label="Close"><i>×</i></button></dialog>
 <dialog id="saveBox" aria-labelledby="sHead"><h1 id="sHead">Save design</h1><label for="sName">Name</label><input type="text" id="sName" maxlength="40" autocomplete="off"><div class="meter" hidden><div><span>Saved builds</span><span class="cnt"></span></div><div class="track" aria-hidden="true"><i></i></div></div><p id="sWhy" role="status"></p>
   <div class="row"><button id="sCancel">Cancel</button><button id="sRoom">Make room</button><button id="sHere">Save on this device only</button><button id="sIn" class="primary">Sign in for 30 places</button><button id="sNew">Save</button><button id="sUpdate" class="primary">Save changes</button></div></dialog>
 <section class="screen" id="designer">
@@ -1243,7 +1244,7 @@ const dist = (a,b) => hyp(b.x-a.x, b.y-a.y, b.z-a.z);
 let stars = [], gridLines = null, demo = false;
 const $ = id => document.getElementById(id);
 // Signed-in players have a shelf of their own on this device, so two people never mix up their builds.
-const CLOUD = (m => m && location.protocol.startsWith('http') ? { url:m.dataset.url, key:m.dataset.key, mail:m.dataset.mail === '1' } : null)(document.querySelector('meta[name=online][data-url]'));
+const CLOUD = (m => m && location.protocol.startsWith('http') ? { url:m.dataset.url, key:m.dataset.key, mail:m.dataset.mail === '1' && !!m.dataset.bot, bot:m.dataset.bot } : null)(document.querySelector('meta[name=online][data-url]'));
 let owner = ''; try { owner = CLOUD && localStorage.getItem('magnetica-owner') || ''; if (!/^[0-9a-f]{12}$/.test(owner)) owner = ''; } catch(e) {}
 const OWNED = new Set('designs scores best-v4 weight shadows lands daily world draft runs gone sync name on asked askedRec badges'.split(' ').map(k => 'magnetica-'+k)), keyOf = k => owner && OWNED.has(k) ? k+'@'+owner : k;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(keyOf(k))) ?? d; } catch(e) { return d; } };
@@ -4345,6 +4346,11 @@ const put = (e, t) => { e.textContent = t; return e; }, tag = (n, t, c) => { con
 function loadSb(){ return sbLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = './lib/supabase.js'; s.onload = ok; s.onerror = () => { sbLoad = null; no(Error('offline')); }; document.head.append(s); }).then(() => {
   sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ flowType:'pkce', storageKey:'magnetica-login' } });
   sb.auth.onAuthStateChange((e, s) => { if (e === 'SIGNED_OUT' && owner && !goingOut) setSync('lapsed'); }); }); }
+// The name from Google is shown to its owner only. It is read from the sign-in on this device, goes when they sign out, and never reaches the lists.
+const realName = () => { if (!owner) return ''; try { const u = JSON.parse(localStorage.getItem('magnetica-login')).user, n = uid12(u.id) === owner ? u.user_metadata?.full_name || u.user_metadata?.name : ''; return typeof n === 'string' ? n.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 60) : ''; } catch(e) { return ''; } };
+const firstName = () => realName().split(' ')[0] || sayName(me.name);
+function drawNames(){ $('h-me').textContent = realName() || sayName(me.name); $('h-ok').querySelector('.uName').textContent = firstName(); $('uPub').hidden = !realName(); $('uPub').textContent = `Other players only ever see “${sayName(me.name)}”.`; }
+
 // One call to the database. who: 'me' needs a signed-in player, 'any' does not.
 async function rpc(fn, args={}, who='me'){
   let t = null; const o = owner; if (o) { await loadSb(); const s = (await sb.auth.getSession()).data.session; t = s && uid12(s.user.id) === o ? s.access_token : null; } if (who === 'me' && !t) throw Object.assign(Error('Sign in again to keep saving online'), { lapsed:true });
@@ -4390,9 +4396,9 @@ function view(v, focus){      // swaps the content; the sheet grows by transform
   if (move) { $('uSkin').getAnimations().forEach(x => x.cancel()); const b = $('uSkin').getBoundingClientRect(), o = { duration:320, easing:'cubic-bezier(.2,.9,.3,1)' }, dy = a.top-b.top; $('uSkin').animate([{ transform:`translate(${a.left-b.left}px,${dy}px) scale(${a.width/b.width},${a.height/b.height})` }, { transform:'none' }], o); for (const e of [$('uLift'), $('uX')]) e.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], o); }
   $(focus || 'h-'+v).focus({ preventScroll:true });
 }
-function closeWho(then){ if (!whoBox.open) { then?.(); return; } still(); clearInterval(uTick); whoBox.classList.add('bye'); setTimeout(() => { if (whoBox.classList.contains('bye')) { whoBox.classList.remove('bye'); whoBox.close(); U.view = ''; then?.(); } }, calm ? 0 : 160); }
+function closeWho(then){ botStop?.(); if (!whoBox.open) { then?.(); return; } still(); clearInterval(uTick); whoBox.classList.add('bye'); setTimeout(() => { if (whoBox.classList.contains('bye')) { whoBox.classList.remove('bye'); whoBox.close(); U.view = ''; then?.(); } }, calm ? 0 : 160); }
 function drawBtn(pop){
-  const b = $('acct'); document.body.classList.toggle('member', !!owner); b.classList.toggle('in', !!owner); const s = tag('span'); s.append(tag('b', owner && me ? sayName(me.name) : 'Sign in')); if (owner) s.append(tag('small', { saved:'All saved', saving:'Saving…', offline:'Offline', lapsed:'Sign in again' }[syncing.state])); b.innerHTML = avatar(owner && me?.name); b.append(s);
+  const b = $('acct'); document.body.classList.toggle('member', !!owner); b.classList.toggle('in', !!owner); const s = tag('span'); s.append(tag('b', owner && me ? firstName() : 'Sign in')); if (owner) s.append(tag('small', { saved:'All saved', saving:'Saving…', offline:'Offline', lapsed:'Sign in again' }[syncing.state])); b.innerHTML = avatar(owner && me?.name); b.append(s);
   b.classList.remove('swap'); if (pop) { void b.offsetWidth; b.classList.add('swap'); }
 }
 const SYNC_SAY = { saved:'All saved', saving:'Saving…', offline:'Offline. Saved on this device for now.', lapsed:'Sign in again to keep saving online.' };
@@ -4400,7 +4406,7 @@ function setSync(k){ syncing.state = k; for (const id of ['uSync','cloudLine']) 
 const usedPlaces = () => owner ? designs.filter(d => !d.solo).length : designs.length, maxPlaces = () => CLOUD ? owner ? MEMBER_MAX : GUEST_MAX : Infinity;
 function drawMeters(){ const n = usedPlaces(), m = maxPlaces(); for (const e of document.querySelectorAll('.meter')) { e.hidden = m === Infinity; e.classList.toggle('near', n >= m-2); e.querySelector('.cnt').textContent = `${n} of ${m}`; e.querySelector('.track i').style.setProperty('--v', Math.min(1, n/m)); } }
 function profile(){
-  drawMeters(); setSync(syncing.state); for (const e of whoBox.querySelectorAll('.uName')) e.textContent = sayName(me.name); const stars = LEVELS.reduce((t, _, i) => t+starsFor(i), 0);
+  drawMeters(); setSync(syncing.state); drawNames(); const stars = LEVELS.reduce((t, _, i) => t+starsFor(i), 0);
   $('uRecs').replaceChildren(...[['Level stars', `${stars} of ${LEVELS.length*3}`], ['Landmarks built', `${LANDS.filter(l => landsDone[l[0]]?.done).length} of ${LANDS.length}`], ['Badges', `${BADGES.filter(b => b[3]()).length} of ${BADGES.length}`], ['Day streak', String(daily().streak)]].map(([a, b]) => { const li = tag('li'); li.append(tag('span', a), tag('b', b)); return li; }));
   $('uLinks').hidden = !(syncing.links > 0); $('uForget').hidden = syncing.state !== 'lapsed'; $('uOut').textContent = syncing.state === 'lapsed' ? 'Sign in again' : 'Sign out'; pieces(6, 6); ringTint(true); view('me');
 }
@@ -4419,16 +4425,25 @@ $('uGoogle').onclick = async () => {
   if ($('uGoogle').getAttribute('aria-busy') === 'true') return; uErr('uErrG'); gBusy(true); keepTable();
   try { await loadSb(); const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:location.origin+location.pathname } }); if (error) throw error; } catch(e) { gBusy(false); uErr('uErrG', 'Google cannot be reached right now. Try again soon.'); }
 };
+$('uMail').onfocus = () => { if (CLOUD.mail) loadBot().catch(() => {}); };      // ready by the time the address is typed
 $('uMail').oninput = () => { uErr('uErrM'); $('uMail').removeAttribute('aria-invalid'); };
-async function sendCode(){ await loadSb(); const { error } = await sb.auth.signInWithOtp({ email:U.mail, options:{ shouldCreateUser:true } }); if (error) throw error; try { localStorage.setItem('magnetica-code', JSON.stringify({ mail:U.mail, at:Date.now() })); } catch(e) {} }
-const mailSay = e => e?.status === 429 || /rate|seconds/i.test(e?.message || '') ? 'Too many codes right now. Try again later. Your builds are safe on this device.' : /invalid|valid email|not authorized/i.test(e?.message || '') ? 'This email address cannot be used here.' : 'The code could not be sent. Try again soon.';
+// Cloudflare's robot check. It loads only when somebody uses the email field, is invisible for most people, and gives a token that works once.
+let botLoad = null, botStop = null;
+function loadBot(){ return botLoad ||= new Promise((ok, no) => { const s = document.createElement('script'), fail = () => { clearTimeout(t); botLoad = null; s.remove(); no(Object.assign(Error('robot check'), { bot:true })); }, t = setTimeout(fail, 15000); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.onload = () => { if (!window.turnstile) return fail(); clearTimeout(t); ok(); }; s.onerror = fail; document.head.append(s); }); }
+async function botToken(){
+  botStop?.(); let gone = false; botStop = () => { gone = true; }; await loadBot(); if (gone) throw Object.assign(Error('closed'), { bot:true });
+  return new Promise((ok, no) => { const box = $('uBot'); let id, t, over = false; const end = (f, v) => { if (over) return; over = true; clearTimeout(t); box.classList.remove('ask'); botStop = null; setTimeout(() => { try { if (id) window.turnstile.remove(id); } catch(e) {} }); f(v); }, bad = () => end(no, Object.assign(Error('robot check'), { bot:true })), wait = ms => { clearTimeout(t); t = setTimeout(bad, ms); };
+    botStop = bad; wait(40000); try { id = window.turnstile.render(box, { sitekey:CLOUD.bot, action:'code', appearance:'interaction-only', theme:'light', size:'flexible', retry:'never', callback:v => end(ok, v), 'error-callback':() => { bad(); return true; }, 'timeout-callback':bad, 'unsupported-callback':bad, 'before-interactive-callback':() => { wait(180000); box.classList.add('ask'); box.scrollIntoView({ block:'nearest' }); } }); if (!id) bad(); } catch(e) { bad(); } });
+}
+async function sendCode(){ const mail = U.mail, [captchaToken] = await Promise.all([botToken(), loadSb()]); const { error } = await sb.auth.signInWithOtp({ email:mail, options:{ shouldCreateUser:true, captchaToken } }); if (error) throw error; try { localStorage.setItem('magnetica-code', JSON.stringify({ mail, at:Date.now() })); } catch(e) {} }
+const mailSay = e => e?.bot || e?.code === 'captcha_failed' || /captcha/i.test(e?.message || '') ? 'The robot check did not finish. Please try again.' : e?.status === 429 || /rate|seconds/i.test(e?.message || '') ? 'Too many codes right now. Try again later. Your builds are safe on this device.' : /invalid|valid email|not authorized/i.test(e?.message || '') ? 'This email address cannot be used here.' : 'The code could not be sent. Try again soon.';
 $('uForm').onsubmit = async e => {
   e.preventDefault(); if (U.busy) return; const v = $('uMail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { uErr('uErrM', v ? 'That email address looks incomplete.' : 'Type your email address first.'); $('uMail').setAttribute('aria-invalid', true); $('uMail').focus(); return; }
   U.mail = v; U.busy = true; $('uGo').textContent = 'Sending…'; try { await sendCode(); if (U.view === 'start') codeStep(60); } catch(x) { uErr('uErrM', mailSay(x)); } U.busy = false; $('uGo').textContent = 'Email me a code';
 };
 function codeStep(sec){ still(); $('uTo').textContent = U.mail; setCode(''); uErr('uErrC'); $('uBoxes').classList.remove('bad'); $('uCode').readOnly = false; ringTint(false); countDown(sec); view('code', 'uCode'); later(() => { if (!$('uCode').value) uErr('uErrC', 'Still coming? Look in your spam folder too.', true); }, 30000); }
 function countDown(n){ clearInterval(uTick); U.left = n; const f = () => { $('uAgain').disabled = U.left > 0; $('uAgain').textContent = U.left > 0 ? `New code in ${Math.floor(U.left/60)}:${String(U.left%60).padStart(2,'0')}` : 'Send a new code'; }; f(); if (n) uTick = setInterval(() => { U.left--; f(); if (U.left <= 0) clearInterval(uTick); }, 1000); }
-$('uAgain').onclick = async () => { setCode(''); countDown(60); uErr('uErrC', 'Sending…', true); $('uCode').focus(); try { await sendCode(); uErr('uErrC', 'New code sent.', true); } catch(e) { uErr('uErrC', mailSay(e)); } }; $('uOther').onclick = () => { localStorage.removeItem('magnetica-code'); startStep(); $('uMail').focus(); };
+$('uAgain').onclick = async () => { setCode(''); countDown(60); uErr('uErrC', 'Sending…', true); $('uCode').focus(); try { await sendCode(); uErr('uErrC', 'New code sent.', true); } catch(e) { if (U.view !== 'code') return; uErr('uErrC', mailSay(e)); if (e?.bot) countDown(0); } }; $('uOther').onclick = () => { localStorage.removeItem('magnetica-code'); startStep(); $('uMail').focus(); };
 let codeLen = 0; function setCode(v){ const c = $('uCode'); c.value = v; c.setSelectionRange(v.length, v.length); [...$('uBoxes').querySelectorAll('i')].forEach((b, i) => { if (b.textContent !== (v[i] || '')) b.innerHTML = v[i] ? `<b>${v[i]}</b>` : ''; b.classList.toggle('at', i === Math.min(v.length, 5)); }); for (let i = codeLen; i < v.length; i++) pluck(SCALE[i], (i-codeLen)*0.04, 0.09, 0.3); if (v.length > codeLen && ac) sfx('snap'); codeLen = v.length; pieces(v.length, 0, v.length === 6 ? 25 : 0); }
 $('uCode').oninput = () => { const v = $('uCode').value.replace(/\D/g,'').slice(0,6); $('uBoxes').classList.remove('bad'); if (v) uErr('uErrC'); setCode(v); if (v.length === 6) checkCode(v); };
 $('uCode').onselect = $('uCode').onclick = () => { const c = $('uCode'); if (c.selectionStart === c.selectionEnd) c.setSelectionRange(c.value.length, c.value.length); };
@@ -4439,7 +4454,7 @@ async function checkCode(v){
 }
 // ---- signed in: the ring closes, the ball takes the player's colour, and the window grows into the profile. Any tap skips it.
 function entered(id){
-  still(); clearInterval(uTick); localStorage.removeItem('magnetica-code'); const again = owner === uid12(id); if (!again) swapOwner(uid12(id)); me = { id, name:load('magnetica-name', null) || nameOf(id), on:!!load('magnetica-on', 0) }; setSync('saving'); syncing.pulled = false; for (const e of whoBox.querySelectorAll('.uName')) e.textContent = sayName(me.name); jingle('in');
+  still(); clearInterval(uTick); localStorage.removeItem('magnetica-code'); const again = owner === uid12(id); if (!again) swapOwner(uid12(id)); me = { id, name:load('magnetica-name', null) || nameOf(id), on:!!load('magnetica-on', 0) }; setSync('saving'); syncing.pulled = false; drawNames(); jingle('in');
   const first = syncNow(true), end = () => { still(); pieces(6, 6); ringTint(true); drawBtn(true); const go = () => { const f = afterLogin; afterLogin = null; if (f) closeWho(f); else profile(); }; askGuest(go, first); };
   if (document.body.dataset.screen === 'menu') goMenu(); if (calm) { if (!whoBox.open) view('ok'); end(); return; } const open = whoBox.open; view('ok'); if (!open) pieces(0, 0); void whoBox.offsetWidth; pieces(6, 6, 40); later(() => { ringTint(true); bump($('uMine'), 1.14, 300); bump($('uSpin'), 1.05, 300); }, 480); later(end, open ? 900 : 1300); uSkip = end;
 }
