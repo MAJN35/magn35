@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAGN35: Magnet Wreck – Free 3D Magnet Building Game</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://kspdbtbfclvvgnrstzwb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
+<meta name="online" content="1" data-url="https://kspdbtbfclvvgnrstzwb.supabase.co" data-key="sb_publishable_idhQhwxqLD9Vg1UsGckzww_IU57ZBpK">
 <meta name="description" content="Build towers, bridges and 72 landmarks from magnetic rods and steel balls, then test them in storms and earthquakes. Free 3D game in your browser.">
 <link rel="modulepreload" href="./lib/three.module.min.js"><link rel="modulepreload" href="./lib/landmarks.js">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MAGN35: Magnet Wreck"><meta property="og:title" content="MAGN35: Magnet Wreck"><meta property="og:description" content="Build towers, bridges and 72 landmarks from magnetic rods and steel balls, then test them in storms and earthquakes. Free 3D game in your browser.">
@@ -155,6 +156,34 @@
   .ds{background:rgba(255,252,247,.92);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 8px rgba(50,30,10,.16)}.ds .pic{padding:0;overflow:hidden;aspect-ratio:8/5;box-shadow:none;background:#e4d8c6;color:#574d43;font-weight:500}.ds img{display:block;width:100%;height:100%;object-fit:cover}
   .ds b{font-size:15px;overflow-wrap:anywhere}.ds small{font-size:12.5px;color:#574d43;line-height:1.4}.ds .row{justify-content:flex-start;margin-top:auto}.ds .row button{padding:7px 11px;font-size:12.5px;box-shadow:none}
   input[type=text]{font:600 15px system-ui;padding:8px 10px;border:1px solid rgba(70,50,30,.35);border-radius:8px;background:#fff;color:#2b2621;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+  /* ---- accounts ---- */
+  #acct{position:absolute;right:16px;top:16px;z-index:2;display:none;align-items:center;gap:9px;min-height:44px;padding:5px 16px 5px 7px;border-radius:99px;text-align:left;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}body.cloud[data-screen=menu] #acct{display:flex}#acct:hover{transform:translateY(-1px)}#acct:active{transform:scale(.97)}
+  #acct svg{width:34px;height:34px;flex:none;display:block}#acct b{display:block;font-size:14px;line-height:1.2}#acct small{display:block;font-weight:500;font-size:12px;color:#574d43}#acct.swap>*{animation:uPop .3s cubic-bezier(.3,1.4,.5,1) backwards}@keyframes uPop{from{opacity:0;transform:scale(.8)}}
+  @media(max-width:720px){#acct.in{padding:5px;gap:0}#acct.in>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+  #who{width:min(400px,calc(100vw - 24px));padding:0;background:none;box-shadow:none;overflow:visible;max-height:none}#who[open]{animation:giveIn .38s cubic-bezier(.2,1.25,.4,1)}#who[open]::backdrop{animation:fadeIn .3s}#who.bye{animation:uOut .16s ease-in forwards}#who.bye::backdrop{animation:uFade .16s forwards}@keyframes uOut{to{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes uFade{to{opacity:0}}
+  #uSkin{position:absolute;inset:0;border-radius:18px;background:#fffcf7;box-shadow:0 10px 40px rgba(40,24,8,.4);transform-origin:0 0}#uRoll{position:relative;max-height:calc(100dvh - 20px);overflow:hidden auto;box-sizing:border-box;padding:16px 22px 18px;text-align:center;border-radius:18px}
+  #uX{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;z-index:1}#uX i{display:block;width:36px;height:36px;margin:auto;font:600 18px/36px system-ui;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(50,30,10,.16),inset 0 0 0 1px rgba(70,50,30,.16)}
+  #uRing{display:block;width:140px;height:140px;margin:0 auto 12px;overflow:visible;pointer-events:none;transition:transform .32s cubic-bezier(.2,.9,.3,1)}#uRing.show{transform:translateY(var(--push)) scale(1.3)}#uMine,#uSpin{transform-box:view-box;transform-origin:center}#uTint{transition:opacity .25s;opacity:0}
+  #who .pc{transform-box:fill-box;transform-origin:center;transform:translate(var(--x),var(--y)) rotate(var(--r));transition:transform .3s var(--d,0ms) cubic-bezier(.3,1.35,.5,1)}#who .pc.on{transform:none}#uRing.apart .pc{transition:transform .45s var(--d,0ms) cubic-bezier(.3,.1,.3,1)}
+  #who h1{text-wrap:balance;font-size:22px;line-height:1.25;margin:0 0 4px;outline:none;overflow-wrap:anywhere}#who p{text-wrap:balance;margin:0 0 14px;font-size:14px;line-height:1.45;color:#574d43}#who .view.in{animation:uView .24s .08s ease-out backwards}@keyframes uView{from{opacity:0;transform:translateY(8px)}}
+  #who .fat{width:100%;min-height:48px;font-size:16px;font-weight:700}#who .danger{color:#a32a22}#who p.err{color:#a32a22;font-size:13px;line-height:18px;min-height:18px;margin:4px 0 6px;font-weight:600}#who p.err.ok{color:#1a6833}#who .err span{display:inline-block;animation:uErr .2s ease-out}@keyframes uErr{from{opacity:0;transform:translateY(-4px)}}
+  #uGoogle{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border:1px solid #747775;color:#1f1f1f;box-shadow:none}#uGoogle svg{width:20px;height:20px}#uGoogle[aria-busy=true]{cursor:progress}#uOr{display:flex;align-items:center;gap:12px;font-size:13px;color:#574d43;margin:0 0 6px}#uOr::before,#uOr::after{content:"";flex:1;height:1px;background:rgba(70,50,30,.2)}
+  #who label{display:block;text-align:left;margin-bottom:5px}#who p.fine{font-size:12.5px;margin:10px 0 0}#uMail{font:600 16px system-ui;padding:8px 12px;border:1px solid rgba(70,50,30,.55);border-radius:10px;background:#fff;color:#2b2621;width:100%;min-height:46px;box-sizing:border-box}#uMail[aria-invalid=true]{border-color:#a32a22}
+  #who .link{min-height:44px;padding:0 10px;border:0;background:none;box-shadow:none;font-size:14px;color:#1a6833}#who .link:hover{background:rgba(70,50,30,.07)}#who .link:disabled{color:#574d43;cursor:default;background:none;font-weight:500;font-variant-numeric:tabular-nums;opacity:1}#who .link.danger{color:#a32a22}#who .pair{display:flex;justify-content:center;flex-wrap:wrap;gap:0 4px}
+  #uBoxes{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-width:330px;margin:0 auto}#uBoxes input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;z-index:1;font-size:16px}#uBoxes i{display:grid;place-items:center;height:54px;border-radius:11px;background:#fff;box-shadow:inset 0 0 0 1px rgba(70,50,30,.55);font:700 24px system-ui;font-variant-numeric:tabular-nums}
+  #uBoxes i b{animation:uDigit .18s cubic-bezier(.3,1.6,.5,1)}@keyframes uDigit{from{opacity:0;transform:scale(.6)}}#uBoxes:focus-within i.at{box-shadow:inset 0 0 0 2.5px #1f5fbf}#uBoxes.bad i{box-shadow:inset 0 0 0 2px #a32a22}#uBoxes.bad{animation:uShake .32s}@keyframes uShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  #view-ok:not([hidden]){display:grid;align-content:start;box-sizing:border-box;padding-top:calc(var(--push) + 28px)}#who p.sync{display:flex;align-items:center;justify-content:center;gap:8px;min-height:20px;margin:0 0 14px}.uDot{flex:none;width:10px;height:10px;border-radius:50%;background:#1f7a3d;box-shadow:inset 1px 2px 2px rgba(255,255,255,.55)}.offline .uDot{background:none;box-shadow:inset 0 0 0 2.5px #9a5b00}.saving .uDot{animation:uBeat .45s ease-in-out infinite alternate}@keyframes uBeat{to{opacity:.3;transform:scale(.75)}}
+  .meter{text-align:left;margin:0 0 12px}.meter div:first-child{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}.track{height:12px;border-radius:6px;overflow:hidden;background:rgba(70,50,30,.16);position:relative}.track i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(#58b476,#1f7a3d 45%,#17602f);transform:translateX(calc(var(--v)*100% - 100%));transition:transform .4s cubic-bezier(.2,.8,.3,1)}.meter.near .track i{background:linear-gradient(#f0b64a,#c77a08 50%,#9a5b00)}
+  #uRecs{list-style:none;margin:0 0 14px;padding:0;background:#fff;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(70,50,30,.12);text-align:left}#uRecs li{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;font-size:14px}#uRecs li+li{border-top:1px solid rgba(70,50,30,.1)}#uRecs b{font-variant-numeric:tabular-nums}#uRecs span{color:#574d43}#who .stack{display:grid;gap:8px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#saveBox.full :is(#sNew,#sUpdate:not(.keep)){display:none}#saveBox .meter{margin-top:14px}#sHere,#sIn,#sRoom{display:none}#saveBox.full .on{display:inline-block}#saveBox .row{flex-wrap:wrap}.dsAt{display:block;font-weight:600}.dsAt.solo{color:#8a5000}
+  @media(max-height:690px){#uRing{width:104px;height:104px;margin-bottom:6px}#uRoll{padding:14px 20px 12px}#uRecs li{padding:7px 14px}}@media(max-height:480px){#uRing{width:72px;height:72px}}
+  #cloudLine{display:none;align-items:center;gap:7px;font-size:12.5px;color:#574d43;margin-top:6px}body.member #cloudLine:not(:empty){display:flex}#rPlace{margin:0 0 14px;font-weight:600;color:#1a6833}#rPlace:empty{display:none}#rPlace.in{animation:uErr .3s ease-out}
+  /* ---- players of the week ---- */
+  #world{padding:20px;box-sizing:border-box}
+  #wPod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:14px 0 6px;min-height:150px}.pod{flex:1;max-width:190px;text-align:center;font-size:14px}.pod svg{width:52px;height:52px;display:block;margin:0 auto 6px}.pod b{display:block;line-height:1.25}.pod small{color:#574d43}.pod i{display:block;margin-top:8px;border-radius:10px 10px 0 0;font:800 22px/1 system-ui;padding-top:12px;box-sizing:border-box;color:#3a2a10;transform-origin:bottom;animation:uRise .5s var(--d) cubic-bezier(.2,1.15,.4,1) backwards}.pod>:not(i){animation:uView .3s calc(var(--d) + .25s) ease-out backwards}@keyframes uRise{from{transform:scaleY(0)}}
+  .pod.p1 i{height:84px;background:linear-gradient(#ffd968,#d99a1c)}.pod.p2 i{height:62px;background:linear-gradient(#eef1f4,#a9b1ba)}.pod.p3 i{height:46px;background:linear-gradient(#eab080,#b06a35)}.pod.me b{color:#1a6833}#wRest,#wLast{font-size:14px}#wRest{padding-left:26px}#wRest li{margin:3px 0}#wRest li::marker{color:#574d43}.meRow{font-weight:700;color:#1a6833}
+  #wSeg{display:inline-grid;grid-template-columns:1fr 1fr;margin:0}#wBadges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;list-style:none;padding:0}#wBadges li{background:#fffcf7;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;box-shadow:inset 0 0 0 1px rgba(70,50,30,.12)}#wBadges li b{display:block;font-size:14px}#wBadges li.no{opacity:.62;background:none}#wBadges li.no b::before{content:"○ "}#wBadges li:not(.no) b::before{content:"● ";color:#1f7a3d}
+  @media(prefers-reduced-motion:reduce){#who,#who *,#who::backdrop,#acct,#acct *,.pod>*,#rPlace{animation:none!important;transition:none!important}#who[open]{animation:fadeIn .15s!important}}
   dialog{border:0;border-radius:18px;padding:22px 24px;width:min(380px,calc(100vw - 32px));box-sizing:border-box;background:#fffcf7;color:#2b2621;box-shadow:0 10px 40px rgba(40,24,8,.4)}dialog::backdrop{background:rgba(40,28,16,.35)}dialog h1{font-size:20px;margin-bottom:12px}dialog label{font-size:13px;font-weight:600}dialog input{margin:5px 0 16px}dialog .row{justify-content:flex-end}#sWhy{color:#a32a22;font-size:13px;margin:-6px 0 12px}
   #designer .sheet{width:min(660px,100%)}
   .dTools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:12px}
@@ -288,7 +317,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
 <div id="hud">
   <div class="panel" id="info">
     <h1 id="title"></h1>
-    <div id="goal"></div>
+    <div id="goal"></div><div id="cloudLine" role="status"></div>
     <details id="help"><summary>How to build</summary>
       <span class="forLand"><b>Press on a green-edged rod and sweep</b> along the shape. Rods snap in as you pass, in the right colour. A rod has to touch a ball that is already there.<br>
       <b>By hand</b>: pick a rod below, then drag it from a ball to where it goes. Size, colour and thickness must be right. <b>Expert</b> hides the outline and shows a picture of each step instead.<br>
@@ -397,7 +426,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
   <div class="pad"><button id="clipPut" class="primary">Place</button><button id="clipEnd">Done</button></div><p id="clipText" role="status"></p></div>
 <div id="stressKey" class="panel" hidden><div id="stressBar"></div><div class="ends"><span>Relaxed</span><span>Breaking</span></div><p class="blue">Blue: only squeezed, which magnets never mind</p><p id="stressText" role="status"></p></div>
 <div id="hotTag" hidden></div><div id="firstTag" hidden>Let go first</div><div id="selRect" hidden></div>
-<dialog id="shareBox" aria-labelledby="shHead"><h1 id="shHead"></h1><label for="shLink">Link</label><input type="text" id="shLink" readonly><p id="shNote"></p><div class="row"><button id="shClose">Close</button><button id="shFile">Save as file</button><button id="shSend">Send…</button><button id="shCopy" class="primary">Copy link</button></div></dialog>
+<dialog id="shareBox" aria-labelledby="shHead"><h1 id="shHead"></h1><label for="shLink">Link</label><input type="text" id="shLink" readonly><p id="shNote"></p><div class="row"><button id="shClose">Close</button><button id="shFile">Save as file</button><button id="shIn" hidden>Sign in for a short link</button><button id="shSend">Send…</button><button id="shCopy" class="primary">Copy link</button></div></dialog>
 <dialog id="gotBox" aria-labelledby="gotHead"><h1 id="gotHead"></h1><p id="gotText"></p><div class="row"><button id="gotNo">Not now</button><button id="gotOpen">Open and change</button><button id="gotWatch" class="primary">Watch it build</button></div></dialog>
 <div id="guideDot" hidden aria-hidden="true"></div>
 <div id="aimRing" hidden aria-hidden="true"></div>
@@ -419,6 +448,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
 <div id="msg" role="status"></div>
 
 <section class="screen" id="menu">
+  <button id="acct" aria-haspopup="dialog"></button>
   <div class="menuCol">
     <h1>MAGN35</h1>
     <p>Build with magnetic rods and steel balls.</p>
@@ -431,6 +461,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
     <button class="big" id="mContinue"><b>Continue building</b><small id="mSaved"></small></button>
     <button class="big" id="mWorld"><b>Open World</b><small>Draw a base, then build anything</small></button>
     <button class="big" id="mDesigns"><b>My designs</b><small id="mDs"></small></button>
+    <button class="big" id="mRecords" hidden><b>World records</b><small id="mBestN">Players of the week</small></button>
     <button id="give"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17 3 13.3 3 8.8C3 6 5.1 4 7.6 4C9.5 4 11.1 5 12 6.6C12.9 5 14.5 4 16.4 4C18.9 4 21 6 21 8.8C21 13.3 17 17 12 21z"/></svg>Support the game</button>
     <p id="sign">Created by <a href="https://majn35.ir" target="_blank" rel="noopener">majn35.ir</a><span id="read"><a href="how-to-play.html">How to play</a> <a href="landmarks.html">Landmarks</a></span><a id="privacy" href="privacy.html" hidden>Privacy</a></p>
   </div>
@@ -451,26 +482,47 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
     <h2>Steps</h2><p id="gHold"></p><ol id="gSteps"></ol></div>
 </section>
 <section class="screen" id="fun">
-  <div class="sheet"><header><button class="back">◂ Back</button><h1>Fun games</h1><button id="fWorld" class="io" hidden>World lists</button></header><div id="funList"></div></div>
+  <div class="sheet"><header><button class="back">◂ Back</button><h1>Fun games</h1><button id="fWorld" class="io" hidden>World records</button></header><div id="funList"></div></div>
 </section>
 <section class="screen" id="world">
-  <div class="sheet"><header><button class="back">◂ Back</button><h1>World lists</h1></header>
-    <p><label>List <select id="wBoard"></select></label></p><p id="wNote" role="status"></p><ol id="wTop"></ol><p id="wMe"></p>
-    <div class="row"><button id="wJoin" class="primary">Join with a made-up name</button><button id="wName">Another name</button><button id="wGone">Delete me from the server</button></div>
-    <div id="wSignBox" hidden><h2>Your progress on every device</h2><p id="wWho"></p><div class="row"><button id="wSign" class="primary">Sign in with Google</button><button id="wOut">Sign out</button></div></div>
-    <div id="wCodeBox"><h2>Your progress on another device</h2><p>Save it online and you get a code. Type the code on the other device to bring everything back.</p><p id="wCode"></p>
-    <div class="row"><button id="wKeep">Save my progress online</button><input id="wIn" placeholder="Your code" aria-label="Your code" autocomplete="off" maxlength="60"><button id="wBack">Bring it back</button></div></div></div>
+  <div class="sheet"><header><button class="back">◂ Back</button><h1>World records</h1></header>
+    <h2>Players of the week</h2><p id="wEnds"></p><div id="wPod"></div><ol id="wRest" start="4"></ol><p id="wLast"></p>
+    <h2>All lists</h2><div class="row"><label>List <select id="wBoard"></select></label><div class="seg" id="wSeg" role="group" aria-label="Which records"><button data-v="1" aria-pressed="true">This week</button><button data-v="0" aria-pressed="false">All time</button></div></div>
+    <p id="wNote" role="status"></p><ol id="wTop"></ol><p id="wMe"></p>
+    <div class="row"><button id="wJoin" class="primary">Join with a made-up name</button><button id="wPlay">Play this one</button><button id="wName">Another name</button><button id="wGone">Leave the lists</button></div>
+    <h2>Your badges</h2><ul id="wBadges"></ul>
+    <p class="hint">Places 1 to 5 of a list bring 10, 7, 5, 4 and 3 points, places 6 to 10 bring 1. A new week starts on Monday. Impossible records are refused, but nobody watches every run.</p></div>
 </section>
 <section class="screen" id="challenges">
-  <div class="sheet"><header><button class="back">◂ Back</button><h1>Trending challenges</h1><button id="chWorld" class="io" hidden>World lists</button></header><div id="chList"></div></div>
+  <div class="sheet"><header><button class="back">◂ Back</button><h1>Trending challenges</h1><button id="chWorld" class="io" hidden>World records</button></header><div id="chList"></div></div>
 </section>
 <section class="screen" id="designs">
   <div class="sheet"><header><button class="back">◂ Back</button><h1>My designs</h1><span class="io"><button id="dsImport">Import</button><button id="dsExport">Export all</button></span></header>
-    <p id="dNote" role="status"></p><div id="dsList" class="grid"></div><p class="hint">Designs are stored in this browser. Export them to a file to keep a backup or move them to another device.</p>
+    <p id="dNote" role="status"></p><div id="dsList" class="grid"></div><p class="hint" id="dsHint">Designs are stored in this browser. Export them to a file to keep a backup or move them to another device.</p>
     <input type="file" id="dsFile" accept=".json,application/json" hidden></div>
 </section>
-<dialog id="saveBox" aria-labelledby="sHead"><h1 id="sHead">Save design</h1><label for="sName">Name</label><input type="text" id="sName" maxlength="40" autocomplete="off"><p id="sWhy" role="status"></p>
-  <div class="row"><button id="sCancel">Cancel</button><button id="sNew">Save</button><button id="sUpdate" class="primary">Save changes</button></div></dialog>
+<dialog id="who" aria-labelledby="h-start"><div id="uSkin"></div><div id="uRoll">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <radialGradient id="uSteel" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#e6e9ec"/><stop offset=".52" stop-color="#a2a8b0"/><stop offset=".82" stop-color="#565d67"/><stop offset="1" stop-color="#8b929b"/></radialGradient>
+    <linearGradient id="uShade" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset=".25" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient></defs></svg>
+  <div id="uLift"><svg id="uRing" viewBox="-80 -80 160 160" aria-hidden="true"></svg></div>
+  <section class="view" id="view-start"><h1 id="h-start" tabindex="-1">Keep your builds safe</h1><p id="uWhy">Playing never needs an account. Sign in to save online and open your builds on any device.</p>
+    <button id="uGoogle" class="fat"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span id="uGoogleT">Continue with Google</span></button>
+    <p class="err" id="uErrG" role="status"></p><div id="uOr">or</div>
+    <form id="uForm" novalidate><label for="uMail">Email</label><input type="email" id="uMail" maxlength="200" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-describedby="uErrM"><p class="err" id="uErrM" role="status"></p>
+    <button class="primary fat" id="uGo">Email me a code</button></form><p class="fine">No password needed. Under 16? Ask a parent first. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></section>
+  <section class="view" id="view-code" hidden><h1 id="h-code" tabindex="-1">Check your email</h1><p>Type the 6-digit code we sent to<br><b id="uTo"></b></p>
+    <div id="uBoxes"><input type="text" id="uCode" inputmode="numeric" autocomplete="one-time-code" aria-label="6-digit code" aria-describedby="uErrC"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+    <p class="err" id="uErrC" role="status"></p><div class="pair"><button class="link" id="uAgain"></button><button class="link" id="uOther">Use another email</button></div></section>
+  <section class="view" id="view-ok" hidden><h1 id="h-ok" tabindex="-1">Welcome, <span class="uName"></span></h1><p>Your builds now save by themselves.</p></section>
+  <section class="view" id="view-me" hidden><h1 id="h-me" tabindex="-1" class="uName"></h1><p class="sync" id="uSync" role="status"></p>
+    <div class="meter"><div><span>Saved builds</span><span class="cnt"></span></div><div class="track" aria-hidden="true"><i></i></div></div><ul id="uRecs" aria-label="Your progress"></ul>
+    <button class="fat" id="uOut">Sign out</button><div class="pair"><button class="link" id="uForget" hidden>Sign out on this device</button><button class="link" id="uLinks" hidden>Delete my short links</button><button class="link danger" id="uDel">Delete account</button></div></section>
+  <section class="view" id="view-ask" hidden><h1 id="h-ask" tabindex="-1"></h1><p id="uAskT"></p><p class="err" id="uErrA" role="status"></p><div class="stack"><button class="fat" id="uNo"></button><button class="fat" id="uYes"></button></div></section>
+  <section class="view" id="view-bye" hidden><h1 id="h-bye" tabindex="-1"></h1><p id="uByeT"></p><div class="stack"><button class="primary fat" id="uPlay">Keep playing</button><button class="link" id="uBack">Sign in again</button></div></section>
+  </div><button id="uX" aria-label="Close"><i>×</i></button></dialog>
+<dialog id="saveBox" aria-labelledby="sHead"><h1 id="sHead">Save design</h1><label for="sName">Name</label><input type="text" id="sName" maxlength="40" autocomplete="off"><div class="meter" hidden><div><span>Saved builds</span><span class="cnt"></span></div><div class="track" aria-hidden="true"><i></i></div></div><p id="sWhy" role="status"></p>
+  <div class="row"><button id="sCancel">Cancel</button><button id="sRoom">Make room</button><button id="sHere">Save on this device only</button><button id="sIn" class="primary">Sign in for 30 places</button><button id="sNew">Save</button><button id="sUpdate" class="primary">Save changes</button></div></dialog>
 <section class="screen" id="designer">
   <div class="sheet"><header><button class="back">◂ Back</button><h1 id="dTitle">Design your base</h1></header>
     <div class="dTools">
@@ -483,7 +535,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
   </div>
 </section>
 <section class="screen" id="result">
-  <div class="card"><h1 id="rTitle"></h1><div id="rStars"></div><p id="rText"></p>
+  <div class="card"><h1 id="rTitle"></h1><div id="rStars"></div><p id="rText"></p><p id="rPlace" role="status"></p><p id="rBadge" hidden></p>
     <div class="row"><button id="rMenu">Levels</button><button id="rStay">Keep looking</button><button id="rSave">Save design</button><button id="rWorld" hidden>World list</button><button id="rShare">Share</button><button id="rNext" class="primary">Next level</button></div><button id="rGive"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17 3 13.3 3 8.8C3 6 5.1 4 7.6 4C9.5 4 11.1 5 12 6.6C12.9 5 14.5 4 16.4 4C18.9 4 21 6 21 8.8C21 13.3 17 17 12 21z"/></svg>Having fun? Support the game</button></div>
 </section>
 
@@ -1190,8 +1242,12 @@ const hyp = (x,y,z) => Math.sqrt(x*x+y*y+z*z);
 const dist = (a,b) => hyp(b.x-a.x, b.y-a.y, b.z-a.z);
 let stars = [], gridLines = null, demo = false;
 const $ = id => document.getElementById(id);
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } };
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+// Signed-in players have a shelf of their own on this device, so two people never mix up their builds.
+const CLOUD = (m => m && location.protocol.startsWith('http') ? { url:m.dataset.url, key:m.dataset.key, mail:m.dataset.mail === '1' } : null)(document.querySelector('meta[name=online][data-url]'));
+let owner = ''; try { owner = CLOUD && localStorage.getItem('magnetica-owner') || ''; if (!/^[0-9a-f]{12}$/.test(owner)) owner = ''; } catch(e) {}
+const OWNED = new Set('designs scores best-v4 weight shadows lands daily world draft runs gone sync name on asked askedRec badges'.split(' ').map(k => 'magnetica-'+k)), keyOf = k => owner && OWNED.has(k) ? k+'@'+owner : k;
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(keyOf(k))) ?? d; } catch(e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(keyOf(k), JSON.stringify(v)); return true; } catch(e) { return false; } };
 const best = load('magnetica-best-v4', {});
 
 // Polished steel darkens towards its edge, which is what stops a mirror ball looking like glass.
@@ -1634,7 +1690,7 @@ function worldData(){
     rods:rods.map(r => [no.get(r.a), no.get(r.b), r.len === 1 ? 1 : f(r.len), +r.curved, r.color, +r.metal, f(r.bulge.x), f(r.bulge.y), f(r.bulge.z)]), ...(panes.length ? { glass:glassData(no) } : {}), ...(level.free && nodes.some(n => n.wt) ? { weights:nodes.filter(n => n.wt).map(n => [no.get(n), n.wt, +!!n.wtTop]) } : {}) };
 }
 const savedWorld = () => upgrade(load('magnetica-world', null));
-function saveWorld(){ if (replay || clip?.cut) return; if (level.free && !demo && mode === 'build') store('magnetica-world', { ...worldData(), of:current }); }
+function saveWorld(){ if (replay || clip?.cut) return; if (level.free && !demo && mode === 'build') store('magnetica-world', { ...worldData(), of:current, when:Date.now() }); }
 
 // ---------- saved designs ----------
 // A design is { id, name, when, thumb, where, data }. where is 'world', 'level:3' or 'challenge:sky'; data is what worldData() returns.
@@ -1642,7 +1698,7 @@ let designs = load('magnetica-designs', []), current = null;
 if (!Array.isArray(designs)) designs = []; designs.forEach(d => { if (d?.where === 'world') upgrade(d.data); });
 const place4 = () => level.free ? 'world' : level.kind ? 'challenge:'+level.id : 'level:'+li;
 const canSave = () => !!level && !demo && !level.land && !level.fun && level.kind !== 'time';     // a stored solution would beat the clock
-function keepDesigns(list){ try { localStorage.setItem('magnetica-designs', JSON.stringify(list)); designs = list; return true; } catch(e) { return false; } }
+function keepDesigns(list){ try { localStorage.setItem(keyOf('magnetica-designs'), JSON.stringify(list)); designs = list; return true; } catch(e) { return false; } }
 const byName = n => designs.some(d => d.name === n);
 function freeName(base){ if (!byName(base)) return base; let i = 2; while (byName(`${base} ${i}`)) i++; return `${base} ${i}`; }
 function takePicture(){
@@ -1656,22 +1712,23 @@ function openSave(){
   if (!canSave()) return; if (mode === 'test') toggleTest(); if (drag) endDrag(); cancelPending();
   if (!rods.length && !nodes.some(n => !n.base && !n.start)) { showMsg('', 'Build something first, then save it', 1600); return; }
   const d = designs.find(d => d.id === current); $('sName').value = d ? d.name : freeName(level.free ? 'My design' : level.name);
-  $('sUpdate').hidden = !d; $('sNew').textContent = d ? 'Save as new' : 'Save'; $('sNew').classList.toggle('primary', !d); $('sWhy').textContent = ''; $('saveBox').showModal(); $('sName').select();
+  $('sUpdate').hidden = !d; $('sNew').textContent = d ? 'Save as new' : 'Save'; $('sNew').classList.toggle('primary', !d); const full = usedPlaces() >= maxPlaces(); $('saveBox').classList.toggle('full', full); $('sUpdate').classList.toggle('keep', !!d); $('sHere').classList.toggle('on', !!owner); $('sIn').classList.toggle('on', !owner); $('sRoom').classList.add('on'); drawMeters(); $('sWhy').textContent = full ? `Your ${maxPlaces()} places are full. ${d ? '“Save changes” still works. ' : ''}${owner ? 'Your build is not lost: keep it on this device, or make room.' : 'Sign in for 30, or make room by deleting one.'}` : ''; $('saveBox').showModal(); $('sName').select();
 }
-function saveDesign(asNew){
+function saveDesign(asNew, solo){
+  if (asNew && !solo && usedPlaces() >= maxPlaces()) return;
   const old = asNew ? null : designs.find(d => d.id === current), typed = $('sName').value.trim().slice(0,40) || 'My design';
-  const d = { id:old ? old.id : Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:old ? typed : freeName(typed), when:Date.now(), thumb:takePicture(), where:place4(), data:snapshotNow() };
+  const d = { id:old ? old.id : Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:old ? typed : freeName(typed), when:Date.now(), thumb:takePicture(), where:place4(), data:snapshotNow(), ...(owner ? old ? { sid:old.sid, rev:old.rev, solo:old.solo, prev:old.prev } : solo ? { solo:1 } : {} : {}), ...(owner ? { dirty:1 } : {}) };
   if (!keepDesigns(old ? designs.map(x => x === old ? d : x) : [d, ...designs])) { $('sWhy').textContent = 'The browser is out of storage space. Delete some old designs, or export them to a file first.'; return; }
-  current = d.id; saveWorld(); $('saveBox').close(); sfx('snap'); showMsg('', `Saved “${esc(d.name)}”`, 1600);
+  current = d.id; saveWorld(); syncSoon(1500); $('saveBox').close(); sfx('snap'); showMsg('', `Saved “${esc(d.name)}”`, 1600);
 }
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const same = (a, b) => ['cells','anchors','balls','rods','glass','weights'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 // Opening another build takes over the "Continue building" slot, so anything unsaved in it is kept as a design first.
 function keepUnsaved(){
-  const w = savedWorld(); if (!w?.rods?.length || designs.some(d => d.where === 'world' && same(d.data, w))) return true;
-  const { of:_, ...data } = w; return keepDesigns([{ id:Date.now().toString(36)+'k', name:freeName('Unsaved build'), when:Date.now(), thumb:'', where:'world', data }, ...designs]);
+  const w = savedWorld(); if (!w?.rods?.length || looseWorld(w).some(x => designs.some(d => sameBuild(d, x)))) return true;
+  const { of:_, when:__, ...data } = w; return keepDesigns([{ id:Date.now().toString(36)+'k', name:freeName('Unsaved build'), when:Date.now(), thumb:'', where:'world', data, ...(owner ? { dirty:1 } : {}) }, ...designs]);
 }
-function openDesign(d){
+function openDesign(d){ autoSave(true); if (d.prev) { delete d.prev; keepDesigns(designs); }
   const [kind, ref] = d.where.split(':');
   if (kind === 'world') { if (!keepUnsaved()) { $('dNote').textContent = 'No storage space left to keep your unsaved build. Delete or export some designs first.'; return; } demo = false; openWorld(d.data); show('game'); }
   else {
@@ -1687,7 +1744,7 @@ function goDesigns(){
   if (!demo) goMenu(); $('dNote').textContent = ''; drawDesigns(); backTo = 'menu'; show('designs');
 }
 function drawDesigns(){
-  const box = $('dsList'); box.innerHTML = designs.length ? '' : '<p class="empty">Nothing saved yet. While building, press <b>Save</b> to keep a design here.</p>'; $('dsExport').disabled = !designs.length;
+  const box = $('dsList'); box.innerHTML = designs.length ? '' : '<p class="empty">Nothing saved yet. While building, press <b>Save</b> to keep a design here.</p>'; $('dsExport').disabled = !designs.length; if (CLOUD) { $('dsHint').textContent = owner ? 'Your designs save online by themselves and open on every device where you sign in.' : 'Designs are stored in this browser only. Sign in to keep them online, or export them to a file.'; if (!$('dNote').textContent) $('dNote').textContent = `${usedPlaces()} of ${maxPlaces()} places used${owner || usedPlaces() < GUEST_MAX-2 ? '' : '. Sign in for 30'}`; }
   for (const d of designs) {
     const c = document.createElement('div'); c.className = 'ds';
     c.innerHTML = `<button class="pic" aria-label="Open ${esc(d.name)}">${d.thumb ? `<img src="${d.thumb}" alt="">` : '<span>No picture</span>'}</button><b>${esc(d.name)}</b><small>${esc(whereName(d.where))}<br>${d.data.rods.length} rods · ${new Date(d.when).toLocaleDateString()}</small><div class="row"><button class="op primary">Open</button><button class="sh">Share</button><button class="rn">Rename</button><button class="rm danger">Delete</button></div>`;
@@ -1695,10 +1752,13 @@ function drawDesigns(){
     c.querySelector('.sh').onclick = () => openShare(d);
     c.querySelector('.rn').onclick = () => {
       const b = c.querySelector('b'), i = document.createElement('input'); i.type = 'text'; i.maxLength = 40; i.value = d.name; i.setAttribute('aria-label', 'Design name'); b.replaceWith(i); i.focus(); i.select();
-      let over = false; const end = keep => { if (over) return; over = true; const v = i.value.trim(); if (keep && v && v !== d.name) keepDesigns(designs.map(x => x.id === d.id ? { ...x, name:freeName(v) } : x)); drawDesigns(); };
+      let over = false; const end = keep => { if (over) return; over = true; const v = i.value.trim(); if (keep && v && v !== d.name) keepDesigns(designs.map(x => x.id === d.id ? { ...x, name:freeName(v), ...(owner && !x.solo ? { dirty:1, when:x.when+1 } : {}) } : x)); syncSoon(1500); drawDesigns(); };
       i.onblur = () => end(true); i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') end(true); else if (e.key === 'Escape') end(false); };
     };
-    const rm = c.querySelector('.rm'); rm.onclick = () => { if (rm.dataset.sure) { keepDesigns(designs.filter(x => x.id !== d.id)); drawDesigns(); } else { rm.dataset.sure = 1; rm.textContent = 'Really delete?'; setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.textContent = 'Delete'; } }, 3000); } };
+    const rm = c.querySelector('.rm'); rm.onclick = () => { if (rm.dataset.sure) { if (d.sid) store('magnetica-gone', [...load('magnetica-gone', []), d.sid]); keepDesigns(designs.filter(x => x.id !== d.id)); syncSoon(1500); drawDesigns(); } else { rm.dataset.sure = 1; rm.textContent = 'Really delete?'; setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.textContent = 'Delete'; } }, 3000); } };
+    if (owner) { const a = tag('span', d.solo === 2 ? 'Too big for online. On this device only' : d.solo ? 'On this device only' : d.dirty || !d.sid ? 'Waiting to go online' : 'Saved online', 'dsAt'+(d.solo ? ' solo' : '')); c.querySelector('small').append(a); const row = c.querySelector('.row');
+      if (d.solo === 1 && usedPlaces() < MEMBER_MAX) { const b = tag('button', 'Put online'); b.onclick = () => { delete d.solo; d.dirty = 1; keepDesigns(designs); syncSoon(500); drawDesigns(); }; row.append(b); }
+      if (d.prev && !d.solo) { const b = tag('button', 'Undo last changes'); b.title = 'Go back to how it was when you opened it'; b.onclick = () => { d.data = d.prev.data; d.thumb = d.prev.thumb; delete d.prev; d.dirty = 1; d.when = Date.now(); keepDesigns(designs); syncSoon(500); drawDesigns(); }; row.append(b); } }
     box.append(c);
   }
 }
@@ -2172,7 +2232,7 @@ function place({ start, target, end, len }, linkAll){
   follow(step); b.pop = start.pop = 1; sfx('snap'); commit(step);
 }
 addEventListener('keydown', e => {
-  if ($('saveBox').open || $('shotBox').open || $('shareBox').open || $('gotBox').open || $('giveBox').open || e.target.matches?.('input[type=text]')) return;
+  if ($('saveBox').open || $('shotBox').open || $('shareBox').open || $('gotBox').open || $('giveBox').open || $('who').open || e.target.matches?.('input[type=text],input[type=email]')) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (document.body.dataset.screen === 'game') openSave(); return; }
   if (e.target.matches?.('input[type=number]') && e.key !== 'Escape' && e.key !== 'Enter') return;
   if (pending && document.body.dataset.screen === 'game') {
@@ -2306,6 +2366,7 @@ let backTo = 'menu';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function show(id){
   if (id === 'result') $('rGive').hidden = level === LEVELS[li] && li < 3;      // no asking while somebody is still learning
+  if (id === 'result') { $('rBadge').hidden = true; newBadges(); }
   document.body.dataset.screen = id; viewShift(id);
   controls.autoRotate = !calm && id !== 'game' && id !== 'result'; controls.autoRotateSpeed = 0.7;
 }
@@ -2328,7 +2389,7 @@ const todaysPick = () => CHALLENGES[shuffled(Math.floor(today()/CHALLENGES.lengt
 const weeksPicks = () => shuffled(Math.floor((today()+3)/7)+1000).map(i => CHALLENGES[i]).filter(c => c !== todaysPick()).slice(0,3);
 const daily = () => { const d = load('magnetica-daily', { last:-9, streak:0 }); return { ...d, streak:d.last >= today()-1 ? d.streak : 0 }; };
 function markDaily(){ const d = daily(); if (d.last !== today()) store('magnetica-daily', { last:today(), streak:d.streak+1 }); }
-function playChallenge(c){ li = -1; demo = false; setupLevel(c); if (c.kind === 'load') { fun = { w:0, now:0, t:0, held:0 }; hookBand.position.set(c.hook, 1.2, 0); hookBand.visible = true; } clock0 = performance.now(); show('game'); if (c.kind === 'span') showMsg('', 'Put your first ball anywhere on a table, then build from it', 3500); if (c.kind === 'load') showMsg('', 'The weights hang from the lowest balls in the red zone', 3500); }
+function playChallenge(c){ li = -1; demo = false; setupLevel(c); if (c.kind === 'load') { fun = { w:0, now:0, t:0, held:0 }; hookBand.position.set(c.hook, 1.2, 0); hookBand.visible = true; } clock0 = performance.now(); openRun(c.id); show('game'); if (c.kind === 'span') showMsg('', 'Put your first ball anywhere on a table, then build from it', 3500); if (c.kind === 'load') showMsg('', 'The weights hang from the lowest balls in the red zone', 3500); }
 const tags = l => [l.hard && TIERS[l.hard], l.wind && 'Wind', l.lab && `${LAB_NAMES[l.lab.kind]} ${l.lab.power}`, l.quake && 'Earthquake', l.loads && 'Weights', l.starts && l.kind !== 'drop' && 'No base magnets', l.sizes && l.sizes.map(i => SIZE_NAMES[i]).join(' + ')+' only', l.blocks && 'Walls'].filter(Boolean).map(t => `<i>${t}</i>`).join('');
 function challengeCard(c, big){
   const v = scores[c.id], m = medalOf(c, v);
@@ -2348,7 +2409,7 @@ function challengeStats(){
   $('stats').innerHTML = `<b>Rods</b> ${usedRods()} of ${c.rods}${v !== undefined ? `<br><b>Best</b> ${UNIT[c.kind](v)}` : ''}<br>  🥉 ${t[0]} 🥈 ${t[1]} 🥇 ${t[2]}${now}`;
 }
 let shareText = '';
-function resultButtons(ch){ $('rShare').hidden = !ch; $('rMenu').textContent = ch ? 'Challenges' : 'Levels'; $('rMenu').onclick = ch ? goChallenges : goLevels; }
+function resultButtons(ch){ if (!ch) $('rPlace').textContent = ''; $('rShare').hidden = !ch; $('rMenu').textContent = ch ? 'Challenges' : 'Levels'; $('rMenu').onclick = ch ? goChallenges : goLevels; }
 function showChallengeResult(c, v, m, record){
   resultButtons(true); $('rTitle').textContent = c.name; $('rStars').innerHTML = `<span class="medal">${m ? MEDAL[m] : 'No medal this time'}</span>`;
   const next = m < 3 ? c.medals[m] : null, goal = next === null ? '' : ` ${['Bronze','Silver','Gold'][m]} needs ${c.kind === 'time' ? `${next} s or less` : UNIT[c.kind](next)}.`;
@@ -2361,7 +2422,7 @@ $('rShare').onclick = async () => {
   catch(e) { if (e.name !== 'AbortError') $('rShare').textContent = 'Could not copy'; }
 };
 $('mChallenges').onclick = goChallenges; $('mDesigns').onclick = goDesigns; $('save').onclick = openSave; $('rSave').onclick = () => { show('game'); openSave(); };
-$('sNew').onclick = () => saveDesign(true); $('sUpdate').onclick = () => saveDesign(false); $('sCancel').onclick = () => $('saveBox').close();
+$('sNew').onclick = () => saveDesign(true); $('sUpdate').onclick = () => saveDesign(false); $('sCancel').onclick = () => $('saveBox').close(); $('sHere').onclick = () => saveDesign(true, true); $('sRoom').onclick = () => { $('saveBox').close(); goDesigns(); }; $('sIn').onclick = () => { $('saveBox').close(); afterLogin = openSave; openWho('Your 10 places are full. Sign in for 30, saved online and on every device.'); };
 $('sName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveDesign($('sUpdate').hidden); } };
 $('dsExport').onclick = exportDesigns; $('dsImport').onclick = () => $('dsFile').click(); $('dsFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importDesigns(f); };
 
@@ -2369,16 +2430,20 @@ function starsFor(i){ const b = best[i]; return !b ? 0 : b <= LEVELS[i].par ? 3 
 const starHTML = n => `<em>${'★'.repeat(n)}</em>${'★'.repeat(3-n)}`;
 // The menu backdrop is a live scene: the classic pyramid, slowly turning.
 function goMenu(){
-  if (level) { if (replay) finishReplay(); if (clip) endClip(); if (mode === 'test') toggleTest(); saveWorld(); }
+  if (level) { if (replay) finishReplay(); if (clip) endClip(); if (mode === 'test') toggleTest(); autoSave(true); saveWorld(); }
   demo = true; const keep = { ...tool }; Object.assign(tool, { color:MIX, metal:false, ball:SILVER });
   openWorld({ w:GW, cells:presetCells((i,j,x,y) => x >= 9 && x <= 14 && y >= 7 && y <= 12), anchors:[] }); gridLines.visible = false; buildPyramid(); Object.assign(tool, keep);
-  const s = savedWorld(), total = LEVELS.reduce((t,_,i) => t+starsFor(i), 0);
+  menuTexts(); show('menu');
+}
+const lastDraft = () => { const l = load('magnetica-draft', null), w = savedWorld(); return owner && l?.data?.rods?.length && (l.when || 0) > (w?.when || 0) ? l : null; };
+function menuTexts(){
+  const s = lastDraft()?.data || savedWorld(), total = LEVELS.reduce((t,_,i) => t+starsFor(i), 0);
   $('mProgress').textContent = `${total} of ${LEVELS.length*3} stars`;
   $('mLandsN').textContent = `${LANDS.filter(l => landsDone[l[0]]?.done).length} of ${LANDS.length} built, or write your own text`;
-  $('mDs').textContent = designs.length ? `${designs.length} saved` : 'Nothing saved yet';
+  $('mDs').textContent = designs.length ? owner ? `${usedPlaces()} of ${MEMBER_MAX} saved online` : `${designs.length} saved` : 'Nothing saved yet';
   $('mPick').textContent = `Today: ${todaysPick().name}`;
   $('mContinue').hidden = !s; if (s) $('mSaved').textContent = `${s.rods.length} rods, ${s.balls.length} balls`;
-  $('mLesson').classList.toggle('primary', !load('magnetica-lesson', 0)); $('mLevels').classList.toggle('primary', !!load('magnetica-lesson', 0)); show('menu');
+  $('mLesson').classList.toggle('primary', !load('magnetica-lesson', 0)); $('mLevels').classList.toggle('primary', !!load('magnetica-lesson', 0));
 }
 function goLevels(){
   if (!demo) goMenu();
@@ -2830,7 +2895,7 @@ $('dStart').onclick = () => {
 };
 document.querySelectorAll('.back').forEach(b => b.onclick = goBack);
 $('mLevels').onclick = goLevels; $('mWorld').onclick = () => goDesigner(false);
-$('mContinue').onclick = () => { demo = false; const w = savedWorld(); openWorld(w); current = designs.some(d => d.id === w.of) ? w.of : null; show('game'); };
+$('mContinue').onclick = () => { const l = lastDraft(), c = l && cleanDesign({ name:'x', where:l.where, when:0, thumb:'', data:l.data }); if (c) { openDesign(c); current = null; return; } demo = false; const w = savedWorld(); openWorld(w); current = designs.some(d => d.id === w.of) ? w.of : null; show('game'); };
 $('menuBtn').onclick = () => level.fun ? level.fun === 'lesson' ? goMenu() : goFun() : level.free ? goMenu() : level.land ? goLands() : level.kind ? goChallenges() : goLevels();
 $('undo').onclick = undo; $('test').onclick = toggleTest; $('editBase').onclick = () => { if (mode === 'test') toggleTest(); goDesigner(true); };
 $('reset').onclick = () => { if (mode === 'test') toggleTest(); if (level.land) stopHelper(); const had = history.length; erase([...nodes, ...rods]); weightsOff(history.length > had && history.at(-1)); hideMsg(); };
@@ -3530,8 +3595,8 @@ function widestGap(){
   feet.sort((p, q) => p.x-q.x); for (let i = 1; i < feet.length; i++) if (top(feet[i].n) === top(feet[i-1].n)) best = Math.max(best, feet[i].x-feet[i-1].x); return best;
 }
 function measure(){
-  if (level.kind === 'height') return Math.max(...nodes.map(n => n.y+R));
-  if (level.kind === 'reach') { const edge = level.ground[0].x1; return Math.max(0, ...nodes.filter(n => n.y > -0.3).map(n => n.x+R-edge)); }
+  if (level.kind === 'height') return Math.max(0, ...nodes.map(n => n.y+R)); const holdsOn = n => n.base || rods.some(r => !r.broken && (r.a === n || r.b === n));
+  if (level.kind === 'reach') { const edge = level.ground[0].x1; return Math.max(0, ...nodes.filter(n => n.y > -0.3 && holdsOn(n)).map(n => n.x+R-edge)); }
   if (level.kind === 'stand') return standing(); if (level.kind === 'span') return widestGap();
   return 100*rods.filter(r => !r.broken).length/rods.length;
 }
@@ -3900,15 +3965,18 @@ async function openShare(d){      // d: a saved design, or nothing for what is o
   const land_ = !d && level.land, name = d ? d.name : land_ ? landName(level.land) : designs.find(x => x.id === current)?.name || (level.free ? 'My build' : level.title), where = d ? d.where : place4(), data = d ? d.data : land_ ? null : snapshotNow();
   let url = ''; try { url = land_ ? await landLink() : await linkOf(name, where, data); } catch(e) {} sharing = { url, name, where, data }; $('shHead').textContent = `Share “${name}”`; $('shLink').value = url; $('shSend').hidden = !navigator.share || !url; $('shFile').hidden = !data; $('shCopy').disabled = !url; $('shCopy').textContent = 'Copy link';
   const local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname), k = Math.ceil(url.length/1000);
-  $('shNote').textContent = !url ? 'This browser can not pack a build into a link. Save it as a file instead.' : [local ? `The game runs from a file on this computer, so this link only opens here. For friends elsewhere, put the game online first${data ? ', or send them the build as a file' : ''}.` : 'Anyone with this link can open the build, watch it go up and change their own copy.', url.length > LINK_ROOM ? `This is a big build, so the link is ${k},000 characters long. Some chat apps cut links like that; the file always works.` : ''].filter(Boolean).join(' '); $('shareBox').showModal(); $('shLink').select();
+  $('shNote').textContent = !url ? 'This browser can not pack a build into a link. Save it as a file instead.' : [local ? `The game runs from a file on this computer, so this link only opens here. For friends elsewhere, put the game online first${data ? ', or send them the build as a file' : ''}.` : 'Anyone with this link can open the build, watch it go up and change their own copy.', url.length > LINK_ROOM ? `This is a big build, so the link is ${k},000 characters long. Some chat apps cut links like that; the file always works.` : ''].filter(Boolean).join(' '); $('shIn').hidden = !CLOUD || !!owner || !url; $('shareBox').showModal(); $('shLink').select();
+  if (CLOUD && owner && url) { const mine = sharing, long = $('shNote').textContent; $('shNote').textContent = 'Making a short link…'; $('shCopy').disabled = $('shSend').disabled = true; let r = null; try { r = await shortLink(url); } catch(e) {}
+    if (sharing !== mine) return; $('shCopy').disabled = $('shSend').disabled = false; if (r?.url) { sharing.url = $('shLink').value = r.url; if ($('shareBox').open) $('shLink').select(); } $('shNote').textContent = r?.url ? 'Anyone with this link can open the build and change their own copy. You can delete your links in your account.' : r?.full ? `You have 50 short links already, so this is the long one. ${long}` : long; }
 }
-$('shareBtn').onclick = () => openShare(); $('shClose').onclick = () => $('shareBox').close(); $('shSend').onclick = () => navigator.share({ title:sharing.name, url:sharing.url }).catch(() => {});
+$('shareBtn').onclick = () => openShare(); $('shClose').onclick = () => $('shareBox').close(); $('shIn').onclick = () => { const d = sharing.data && { name:sharing.name, where:sharing.where, data:sharing.data }; $('shareBox').close(); afterLogin = () => openShare(d || undefined); openWho('Sign in and your links become short and easy to send.'); }; $('shSend').onclick = () => navigator.share({ title:sharing.name, url:sharing.url }).catch(() => {});
 $('shCopy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(sharing.url); ok = true; } catch(e) { $('shLink').select(); try { ok = document.execCommand('copy'); } catch(e) {} } $('shCopy').textContent = ok ? 'Copied' : 'Press ⌘/Ctrl C'; };
 $('shFile').onclick = () => { const d = { name:sharing.name, where:sharing.where, when:Date.now(), thumb:'', data:sharing.data }, a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ magnetica:1, designs:[d] })], { type:'application/json' })); a.download = `magnetica-${sharing.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').toLowerCase() || 'build'}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 // ---- opening one. A link can come from anyone, so it goes through the same checks as a file.
 let gift = null;
 async function openLink(){
-  const m = location.hash.match(/^#b=([\w-]{4,2000000})$/); if (!m) return; window.history.replaceState(null, '', location.href.split('#')[0]); let q = null, c = null;
+  const short = CLOUD && location.hash.match(/^#s=([A-Za-z0-9]{6,16})$/), m = short || location.hash.match(/^#b=([\w-]{4,2000000})$/); if (!m) return; window.history.replaceState(null, '', location.href.split('#')[0]);
+  if (short) { showMsg('', 'Opening the build…'); let t; try { t = await rpc('open_link', { c:m[1] }, 'any'); } catch(e) { showMsg('The build cannot be opened right now', 'Check your connection and open the link again', 5000); return; } if (!t) { showMsg('This link does not work', 'It was deleted, or a letter is missing', 5000); return; } hideMsg(); m[1] = web64(t); } let q = null, c = null;
   try { q = await unpackLink(m[1]); if (q?.l) c = (q.l === 'text' ? cleanText(String(q.t || '').slice(0, 40)) : LANDS.some(l => l[0] === q.l)) ? { land:q.l } : null; else { if (q.d.rods.length > 20000 || q.d.balls.length > 20000) throw 0; c = cleanDesign({ name:q.n, where:q.w, when:Date.now(), thumb:'', data:plump(q.d) }); } } catch(e) { c = null; }
   if (!c) { showMsg('This link does not work', 'It may have been cut short on the way. Ask for the file instead', 5000); return; }
   if (c.land === 'text') { c.text = cleanText(String(q.t).slice(0, 40)); c.color = Object.hasOwn(TEXT_COLORS, q.c) ? q.c : 'rainbow'; c.style = Object.hasOwn(TEXT_STYLES, q.s) ? q.s : 'solid'; } if (c.land) { c.rods = q.r === 'five' ? 'five' : 'any'; c.glass = ['off','clear','color'].includes(q.g) ? q.g : 'color'; } c.mood = Object.hasOwn(MOODS, q.y) ? q.y : null; gift = c;
@@ -3983,7 +4051,7 @@ const shadowPic = s => `<svg viewBox="-2.4 -2.9 4.8 3.2" aria-hidden="true">${s.
 // ---- weight ladder. One weight weighs as much as 18 bare balls.
 const WEIGHT = 18, loadGroup = new THREE.Group(), loadRope = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 8), ironMat), loadDiscs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.34, 0.34, 0.085, 40), new THREE.MeshStandardMaterial({ metalness:0.9, roughness:0.35 }), 60); loadDiscs.frustumCulled = false; loadDiscs.castShadow = loadRope.castShadow = true; loadDiscs.setColorAt(0, new THREE.Color(0xffffff)); loadGroup.add(loadRope, loadDiscs); loadGroup.visible = false; scene.add(loadGroup);
 const hookBand = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.2, 1.5), new THREE.MeshBasicMaterial({ color:0xe23b2e, transparent:true, opacity:0.1, depthWrite:false })); hookBand.visible = false; scene.add(hookBand);
-function playWeight(id){ const w = WEIGHTS.find(x => x.id === id); startFun({ ...w, fun:'weight', title:w.name, goal:`${w.text}. Weights hang from the lowest balls inside the red zone.` }, { w:0, now:0, t:0, held:0 }); hookBand.position.set(w.hook, 1.2, 0); hookBand.visible = true; }
+function playWeight(id){ const w = WEIGHTS.find(x => x.id === id); startFun({ ...w, fun:'weight', title:w.name, goal:`${w.text}. Weights hang from the lowest balls inside the red zone.` }, { w:0, now:0, t:0, held:0 }); hookBand.position.set(w.hook, 1.2, 0); hookBand.visible = true; openRun('weight-'+id); }
 function hookBalls(){ const l = nodes.filter(n => !n.pinned && Math.abs(n.x-level.hook) < 0.36 && Math.abs(n.z) < 0.8 && rods.some(r => r.a === n || r.b === n)); if (!l.length) return []; const y = Math.min(...l.map(n => n.y)); return l.filter(n => n.y < y+0.06); }
 function weightTick(dt){
   const f = fun; f.t += dt; if (f.over) { if (f.t > f.over && document.body.dataset.screen === 'game') weightDone(); return; }
@@ -4261,78 +4329,271 @@ function guideFrame(dt){
 }
 $('guideBtn').onclick = startGuide;
 
-// ---------- online: world lists, and progress on another device ----------
-// Only the public build carries <meta name="online">. The offline file never contacts a server. Nothing is sent about a player until they join.
-const API = 'api/', online = document.querySelector('meta[name=online]'), LOGIN = online?.dataset.url ? online.dataset : null, wantCloud = !!online && location.protocol.startsWith('http'); let cloud = false, me = load('magnetica-me', null), worldAt = 'sky';
-if (LOGIN || !/^[0-9a-f]{32}$/.test(me?.id)) me = null;
+// ---------- online: accounts, saving, world records and short links ----------
+// Only the public build carries <meta name="online">. The offline file never contacts a server. Everything works without an account;
+// the database itself (github/schema.sql) decides what a player may read and write, so nothing here has to be trusted.
+let cloud = false, worldAt = 'sky', worldWeek = true, sb = null, sbLoad = null, me = null, authInfo = null, afterLogin = null;
+const inApp = /Instagram|FBAN|FBAV|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent), GUEST_MAX = 10, MEMBER_MAX = 30;
 const NAME_A = 'Copper,Silver,Golden,Iron,Amber,Crimson,Cobalt,Emerald,Violet,Scarlet,Ivory,Bronze,Turquoise,Sunny,Stormy,Snowy,Swift,Quiet,Brave,Clever,Curious,Gentle,Happy,Lucky,Mighty,Nimble,Patient,Proud,Steady,Tall,Tiny,Wise'.split(','), NAME_B = 'Falcon,Otter,Tiger,Panda,Fox,Whale,Eagle,Badger,Beaver,Dolphin,Heron,Koala,Lynx,Moose,Owl,Penguin,Rabbit,Raven,Robin,Seal,Sparrow,Turtle,Walrus,Wolf,Yak,Zebra,Bridge,Tower,Magnet,Comet,Rocket,Anchor'.split(',');
+const TINTS = 'c8743f,a9b1ba,dba32a,6d7178,e08a1e,c2223c,2a57c9,1f9d63,8349c9,e0341f,d9cdb4,a86f35,1fa6a6,efb91f,5d7189,b9d3e6,2f8fd0,8a8f86,d2452b,3c7f4d,b0579a,8fb06a,f0a03a,3fa03f,934b2c,4db0a0,7a86c0,5b3fa5,4f6f7a,2f6f52,e07a9a,3f5fa8'.split(',');
 const sayName = n => `${NAME_A[n[0]] || 'Quiet'} ${NAME_B[n[1]] || 'Fox'} ${n[2] | 0}`, dice = n => Math.floor(Math.random()*n), newName = () => [dice(32), dice(32), 10+dice(90)];
-const newMe = () => ({ id:[...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2,'0')).join(''), name:newName(), on:false });
-async function ask(path, method='GET', body){
-  if (LOGIN) return askBase(path, method, body);
-  const o = { method, headers:{}, signal:AbortSignal.timeout?.(8000) }; if (me) o.headers['x-player'] = me.id; if (body) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(body); }
-  const a = await fetch(API+path, o), j = await a.json(); if (!a.ok) throw Error(j.error || 'The server did not answer'); return j;
-}
+const nameOf = id => { const v = [0,8,24].map(i => parseInt(id.replace(/-/g,'').slice(i, i+7), 16)); return [v[0]%32, v[1]%32, 10+v[2]%90]; };       // the same player gets the same first name on every device
 const boardName = b => b.startsWith('weight-') ? WEIGHTS.find(w => 'weight-'+w.id === b)?.name : CHALLENGES.find(c => c.id === b)?.name, boards = () => [...CHALLENGES.map(c => c.id), ...WEIGHTS.map(w => 'weight-'+w.id)];
-const sayValue = (b, v) => b.startsWith('weight-') ? `${v} weight${v === 1 ? '' : 's'}` : UNIT[CHALLENGES.find(c => c.id === b).kind](v), myBest = b => b.startsWith('weight-') ? weightBest[b.slice(7)] : scores[b];
-const seen = new Set(); function count(e){ if (cloud && !seen.has(e)) { seen.add(e); ask('count', 'POST', { e }).catch(() => {}); } }      // a plain daily tally, without a player
-function sendRecord(b, v){ worldAt = b; $('rWorld').hidden = !cloud; if (cloud && me?.on) ask('score', 'POST', { name:me.name, list:[[b, v]] }).catch(() => {}); }
-// ---- the version with login: no server of our own. The database itself (github/schema.sql) decides what a player may read and write.
-let sb = null, acct = null, sent = '', pulled = false; const inApp = /Instagram|FBAN|FBAV|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
-async function askBase(path, method, body){
-  if (!sb) throw Error('The server cannot be reached right now'); const [p, q] = path.split('?'); if (p === 'hello') return { ok:1 }; if (!acct && p !== 'top' && p !== 'count') throw Error('Sign in first');
-  const call = { top:['top_list', { b:new URLSearchParams(q).get('board') }], score:['send_scores', { name:body?.name, list:body?.list }], count:['tally', { e:body?.e }], me:['delete_me', {}], progress:method === 'GET' ? ['load_progress', {}] : ['save_progress', { j:body }] }[p];
-  const { data, error } = await sb.rpc(...call); if (error) throw Error(error.code === 'P0001' ? error.message : 'The server cannot be reached right now'); return data;
+const sayValue = (b, v) => b.startsWith('weight-') ? `${v} weight${v === 1 ? '' : 's'}` : UNIT[CHALLENGES.find(c => c.id === b).kind](v), myBest = b => b.startsWith('weight-') ? weightBest[b.slice(7)] : scores[b], lowBoard = b => CHALLENGES.find(c => c.id === b)?.kind === 'time';
+const put = (e, t) => { e.textContent = t; return e; }, tag = (n, t, c) => { const e = document.createElement(n); if (t !== undefined) e.textContent = t; if (c) e.className = c; return e; }, uid12 = id => id.replace(/-/g,'').slice(0,12);
+
+function loadSb(){ return sbLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = './lib/supabase.js'; s.onload = ok; s.onerror = () => { sbLoad = null; no(Error('offline')); }; document.head.append(s); }).then(() => {
+  sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ flowType:'pkce', storageKey:'magnetica-login' } });
+  sb.auth.onAuthStateChange((e, s) => { if (e === 'SIGNED_OUT' && owner && !goingOut) setSync('lapsed'); }); }); }
+// One call to the database. who: 'me' needs a signed-in player, 'any' does not.
+async function rpc(fn, args={}, who='me'){
+  let t = null; const o = owner; if (o) { await loadSb(); const s = (await sb.auth.getSession()).data.session; t = s && uid12(s.user.id) === o ? s.access_token : null; } if (who === 'me' && !t) throw Object.assign(Error('Sign in again to keep saving online'), { lapsed:true });
+  let a, j; try { a = await fetch(`${CLOUD.url}/rest/v1/rpc/${fn}`, { method:'POST', headers:{ apikey:CLOUD.key, 'content-type':'application/json', ...(t ? { authorization:'Bearer '+t } : {}) }, body:JSON.stringify(args), signal:AbortSignal.timeout?.(20000) }); j = await a.json(); } catch(e) { throw Object.assign(Error('The server cannot be reached right now'), { away:true }); }
+  if (!a.ok) throw j?.code === 'P0001' ? Object.assign(Error(j.message), { lapsed:j.message === 'Sign in first' }) : Object.assign(Error('The server cannot be reached right now'), { away:true }); return j;
 }
-async function startLogin(){
-  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = './lib/supabase.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
-  sb = window.supabase.createClient(LOGIN.url, LOGIN.key, { auth:{ flowType:'pkce', storageKey:'magnetica-login' } });
-  sb.auth.onAuthStateChange((e, s) => { const was = acct; acct = s?.user?.id || null; if (acct !== was) { pulled = false; sent = ''; if (acct) setTimeout(syncNow, 0); if ($('world').offsetParent) drawWorld(); } });
-  setInterval(syncNow, 60000); document.addEventListener('visibilitychange', () => { if (document.hidden) syncNow(); });
+const seen = new Set(); function count(e){ if (cloud && !seen.has(e)) { seen.add(e); rpc('tally', { e }, 'any').catch(() => {}); } }      // a plain daily tally, without a player
+
+// ---- sounds of the account window: rods clicking into a rising scale, then a bright steel chord
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+function pluck(f, at=0, v=0.12, d=0.5){ if (!ac) return; const t = ac.currentTime+at; for (const [k, g0, l] of [[1, v, d], [2.01, v*0.35, d*0.6], [5.4, v*0.1, 0.06]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = k === 1 ? 'triangle' : 'sine'; o.frequency.value = f*k; o.connect(g); g.connect(master); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(g0, t+0.006); g.gain.exponentialRampToValueAtTime(0.0004, t+l); o.start(t); o.stop(t+l+0.03); } }
+const JINGLES = {
+  in(){ SCALE.forEach((f, i) => pluck(f, i*0.045, 0.1, 0.35)); pluck(130.81, 0.48, 0.2, 1.3); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => pluck(f, 0.48+i*0.025, 0.11, 1.5)); [1567.98, 2093].forEach((f, i) => pluck(f, 0.72+i*0.11, 0.05, 0.9)); setTimeout(() => ac && clack(), 480); },
+  out(){ [783.99, 659.25, 523.25, 392].forEach((f, i) => pluck(f, i*0.09, 0.08, 0.6)); }, no(){ pluck(196, 0, 0.13, 0.2); pluck(174.61, 0.1, 0.13, 0.28); }, badge(){ [783.99, 1046.5, 1318.5].forEach((f, i) => pluck(f, i*0.08, 0.1, 0.7)); },
+};
+// After Google the page has only just opened, and browsers keep it silent until the first tap. The jingle then waits for that tap, for a short while.
+let owed = null; function jingle(k){ audio(); if (!ac) return; if (ac.state === 'suspended') { ac.resume?.(); const mine = owed = { k, till:performance.now()+9000 }; ac.onstatechange = () => { if (ac.state === 'running' && owed === mine) { owed = null; if (performance.now() < mine.till) JINGLES[k](); } }; return; } JINGLES[k](); }
+addEventListener('pointerdown', () => { if (owed) ac?.resume?.(); }, true);
+
+// ---- the ring of magnets and the player's own ball
+const ballSvg = (r, g) => `<circle r="${r}" fill="${g}"/><path d="M${-r*.86} ${r*.22}Q0 ${r*.52} ${r*.86} ${r*.22}Q${r*.62} ${r*.86} 0 ${r*.9}Q${-r*.62} ${r*.86} ${-r*.86} ${r*.22}z" fill="#e9c79a" opacity=".22"/><ellipse cx="${-r*.32}" cy="${-r*.42}" rx="${r*.26}" ry="${r*.17}" fill="#fff" opacity=".9" transform="rotate(-32 ${-r*.32} ${-r*.42})"/>`;
+const rodSvg = (l, h, c) => `<rect x="${-l/2}" y="${-h/2}" width="${l}" height="${h}" rx="${h*.36}" fill="${c}"/><rect x="${-l/2}" y="${-h/2}" width="${l}" height="${h}" rx="${h*.36}" fill="url(#uShade)"/>`+[-.3,-.1,.1,.3].map(k => `<circle cx="${l*k}" cy="${h*.1}" r="${h*.09}" fill="#000" opacity=".3"/>`).join('');
+const mixHex = (hex, to, k) => '#'+[0,2,4].map(i => Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+to*k).toString(16).padStart(2,'0')).join('');
+let gradNo = 0; function tinted(n){ const c = TINTS[n[0]] || TINTS[1], id = 'uT'+gradNo++; return [`<radialGradient id="${id}" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="${mixHex(c,255,.92)}"/><stop offset=".22" stop-color="${mixHex(c,255,.55)}"/><stop offset=".52" stop-color="#${c}"/><stop offset=".82" stop-color="${mixHex(c,0,.5)}"/><stop offset="1" stop-color="${mixHex(c,30,.15)}"/></radialGradient>`, `url(#${id})`]; }
+const avatar = n => { const [d, u] = tinted(n || [1]); return `<svg viewBox="-17 -17 34 34" aria-hidden="true">${d}${ballSvg(16, u)}</svg>`; };
+{ const at = (a, r) => [Math.cos(a*Math.PI/180)*r, Math.sin(a*Math.PI/180)*r].map(v => v.toFixed(1)), off = [[17,38],[22,-44],[15,62],[19,-30],[23,50],[16,-56]], C = ['#e2202c','#2438d6','#f2b400','#1fa34a','#f07818','#8a35d0']; let h = '<ellipse cy="74" rx="46" ry="5" fill="#3c2814" opacity=".12"/><g id="uSpin">';
+  for (let i = 0; i < 6; i++) { const a = -60+60*i, [x, y] = at(a, 52), [dx, dy] = at(a+(i%2 ? 14 : -12), off[i][0]); h += `<g transform="translate(${x} ${y})"><g class="pc rd" style="--x:${dx}px;--y:${dy}px;--r:${off[i][1]}deg"><g transform="rotate(${a+90})">${rodSvg(46, 11.5, C[i])}</g></g></g>`; }
+  for (let i = 0; i < 6; i++) { const a = -90+60*i, [x, y] = at(a, 60), [dx, dy] = at(a+(i%2 ? -24 : 20), i === 3 ? 9 : i%2 ? 20 : 15); h += `<g transform="translate(${x} ${y})"><g class="pc bl" style="--x:${dx}px;--y:${dy}px;--r:0deg">${ballSvg(9, 'url(#uSteel)')}</g></g>`; }
+  $('uRing').innerHTML = h+`</g><g id="uMine">${ballSvg(27, 'url(#uSteel)')}<g id="uTint"></g></g>`; }
+const whoBox = $('who'), ringRods = [...whoBox.querySelectorAll('.rd')], ringBalls = [...whoBox.querySelectorAll('.bl')];
+function pieces(a, b, step=0, apart=false){ $('uRing').classList.toggle('apart', apart); ringRods.forEach((e, i) => { e.style.setProperty('--d', i*step+'ms'); e.classList.toggle('on', i < a); }); ringBalls.forEach((e, i) => { e.style.setProperty('--d', i*step+(step && !apart ? 40 : 0)+'ms'); e.classList.toggle('on', i < b); }); }
+function ringTint(on){ if (on && me) { const [d, u] = tinted(me.name); $('uTint').innerHTML = d+ballSvg(27, u); } $('uTint').style.opacity = on ? 1 : 0; }
+const bump = (el, k, ms) => calm || el.animate([{ transform:'scale(1)' }, { transform:`scale(${k})` }, { transform:'scale(1)' }], { duration:ms, easing:'ease-out' });
+
+// ---- the account window
+const U = { view:'', left:0, busy:false }; let uTimers = [], uTick = 0, uSkip = null;
+const later = (f, ms) => uTimers.push(setTimeout(f, ms)), still = () => { uTimers.forEach(clearTimeout); uTimers = []; uSkip = null; };
+function uErr(id, t, ok){ const e = $(id); e.classList.toggle('ok', !!ok); e.replaceChildren(); if (t) e.append(tag('span', t)); }
+function view(v, focus){      // swaps the content; the sheet grows by transform, so nothing is laid out again on every frame
+  const move = whoBox.open && U.view && U.view !== v && !calm, a = move && $('uSkin').getBoundingClientRect(), h = whoBox.open && U.view ? $('view-'+U.view).offsetHeight : 0;
+  if (v === 'ok') { $('view-ok').style.minHeight = Math.max(h, 170)+'px'; whoBox.style.setProperty('--push', Math.max(22, (h-80)/3)+'px'); } $('uRing').classList.toggle('show', v === 'ok');
+  for (const e of whoBox.querySelectorAll('.view')) { const on = e.id === 'view-'+v; e.hidden = !on; e.classList.toggle('in', on && U.view !== v); } U.view = v; whoBox.setAttribute('aria-labelledby', 'h-'+v); $('uRoll').scrollTop = 0; if (!whoBox.open) { whoBox.classList.remove('bye'); whoBox.showModal(); }
+  if (move) { $('uSkin').getAnimations().forEach(x => x.cancel()); const b = $('uSkin').getBoundingClientRect(), o = { duration:320, easing:'cubic-bezier(.2,.9,.3,1)' }, dy = a.top-b.top; $('uSkin').animate([{ transform:`translate(${a.left-b.left}px,${dy}px) scale(${a.width/b.width},${a.height/b.height})` }, { transform:'none' }], o); for (const e of [$('uLift'), $('uX')]) e.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], o); }
+  $(focus || 'h-'+v).focus({ preventScroll:true });
 }
-let syncing = false; async function syncNow(){      // first bring back what other devices saved, then keep this device's progress whenever it changed
-  if (!acct || syncing) return; syncing = true; const mine = acct;
-  try { if (!pulled) { const q = await ask('progress'); if (acct !== mine) return; if (q.data) { const n = mergeIn(q.data); if (n && $('world').offsetParent) drawWorld(`Welcome back. ${n} thing${n > 1 ? 's' : ''} added to this device.`); } me = { ...newMe(), ...(q.name ? { name:q.name, on:true } : {}) }; pulled = true; if ($('world').offsetParent && !q.data) drawWorld(); } const j = progressNow(), t = JSON.stringify(j); if (t !== sent) { await ask('progress', 'PUT', j); sent = t; } $('wWho').textContent = 'You are signed in. Your progress saves by itself.'; }
-  catch(e) { $('wWho').textContent = 'You are signed in, but saving did not work: '+e.message; } finally { syncing = false; }
+function closeWho(then){ if (!whoBox.open) { then?.(); return; } still(); clearInterval(uTick); whoBox.classList.add('bye'); setTimeout(() => { if (whoBox.classList.contains('bye')) { whoBox.classList.remove('bye'); whoBox.close(); U.view = ''; then?.(); } }, calm ? 0 : 160); }
+function drawBtn(pop){
+  const b = $('acct'); document.body.classList.toggle('member', !!owner); b.classList.toggle('in', !!owner); const s = tag('span'); s.append(tag('b', owner && me ? sayName(me.name) : 'Sign in')); if (owner) s.append(tag('small', { saved:'All saved', saving:'Saving…', offline:'Offline', lapsed:'Sign in again' }[syncing.state])); b.innerHTML = avatar(owner && me?.name); b.append(s);
+  b.classList.remove('swap'); if (pop) { void b.offsetWidth; b.classList.add('swap'); }
 }
-async function signIn(){ if (inApp) { $('wNote').textContent = 'Google does not allow sign-in inside this app. Open this page in Chrome or Safari, then sign in there.'; return; } const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:location.origin+location.pathname } }); if (error) $('wNote').textContent = error.message; }
-async function signOut(){ await syncNow(); await sb.auth.signOut({ scope:'local' }); acct = null; me = null; drawWorld('Signed out. What is on this device stays.'); }
-function loginButtons(){ if (!LOGIN) return; $('wCodeBox').hidden = true; $('wSignBox').hidden = false; $('wSign').hidden = !!acct; $('wOut').hidden = !acct; if (!acct) $('wWho').textContent = 'Sign in to keep your records and builds, and to join the world lists. You can also play without it.'; else if (!$('wWho').textContent.startsWith('You are signed in')) $('wWho').textContent = 'You are signed in.'; $('wJoin').hidden = !acct || !!me?.on; $('wGone').hidden = !acct; }
-async function goWorld(){ if (!demo) goMenu(); $('wBoard').innerHTML = boards().map(b => `<option value="${b}">${boardName(b)}</option>`).join(''); $('wBoard').value = worldAt; backTo = 'menu'; show('world'); drawWorld(); }
-async function drawWorld(note=''){
-  const b = worldAt = $('wBoard').value, mine = myBest(b), put = (e, t) => { e.textContent = t; return e; }; $('wNote').textContent = note; $('wMe').textContent = me?.on ? `You are ${sayName(me.name)}.` : LOGIN && !acct ? '' : 'You are not on the lists. Joining sends your records under a made-up name, and nothing else about you.'; for (const [id, on] of [['wJoin',!me?.on],['wName',me?.on],['wGone',me]]) $(id).hidden = !on; loginButtons();
-  let l; try { l = await ask('top?board='+encodeURIComponent(b)); } catch(e) { $('wTop').replaceChildren(put(document.createElement('li'), 'The list cannot be reached right now. Your records are safe on this device.')); return; } if (worldAt !== b) return;
-  const rows = l.top.map((t, i) => { const li = document.createElement('li'); li.append(put(document.createElement('i'), i+1), put(document.createElement('b'), sayName(t.name)), put(document.createElement('span'), sayValue(b, t.v))); if (t.me) li.className = 'me'; return li; }); if (!rows.length) rows.push(put(document.createElement('li'), 'Nobody is on this list yet. Be the first.'));
-  $('wTop').replaceChildren(...rows); if (!note) $('wNote').textContent = l.rank ? `Your place: ${l.rank >= 1000 ? 'below 1000' : l.rank}` : mine === undefined ? 'You have no record here yet.' : `Your record on this device: ${sayValue(b, mine)}`;
+const SYNC_SAY = { saved:'All saved', saving:'Saving…', offline:'Offline. Saved on this device for now.', lapsed:'Sign in again to keep saving online.' };
+function setSync(k){ syncing.state = k; for (const id of ['uSync','cloudLine']) { const e = $(id); e.classList.remove('saved','saving','offline','lapsed'); e.classList.add(k === 'lapsed' ? 'offline' : k); const s = tag('span', undefined, 'uDot'); e.replaceChildren(...(owner ? [s, document.createTextNode(SYNC_SAY[k])] : [])); } drawBtn(); }
+const usedPlaces = () => owner ? designs.filter(d => !d.solo).length : designs.length, maxPlaces = () => CLOUD ? owner ? MEMBER_MAX : GUEST_MAX : Infinity;
+function drawMeters(){ const n = usedPlaces(), m = maxPlaces(); for (const e of document.querySelectorAll('.meter')) { e.hidden = m === Infinity; e.classList.toggle('near', n >= m-2); e.querySelector('.cnt').textContent = `${n} of ${m}`; e.querySelector('.track i').style.setProperty('--v', Math.min(1, n/m)); } }
+function profile(){
+  drawMeters(); setSync(syncing.state); for (const e of whoBox.querySelectorAll('.uName')) e.textContent = sayName(me.name); const stars = LEVELS.reduce((t, _, i) => t+starsFor(i), 0);
+  $('uRecs').replaceChildren(...[['Level stars', `${stars} of ${LEVELS.length*3}`], ['Landmarks built', `${LANDS.filter(l => landsDone[l[0]]?.done).length} of ${LANDS.length}`], ['Badges', `${BADGES.filter(b => b[3]()).length} of ${BADGES.length}`], ['Day streak', String(daily().streak)]].map(([a, b]) => { const li = tag('li'); li.append(tag('span', a), tag('b', b)); return li; }));
+  $('uLinks').hidden = !(syncing.links > 0); $('uForget').hidden = syncing.state !== 'lapsed'; $('uOut').textContent = syncing.state === 'lapsed' ? 'Sign in again' : 'Sign out'; pieces(6, 6); ringTint(true); view('me');
 }
-async function joinWorld(){ me ||= newMe(); try { await ask('score', 'POST', { name:me.name, list:boards().filter(b => myBest(b) !== undefined).map(b => [b, myBest(b)]) }); me.on = true; if (!LOGIN) store('magnetica-me', me); drawWorld(); } catch(e) { $('wNote').textContent = e.message; } }
-async function leaveWorld(){ if (!confirm(`Delete your ${LOGIN ? 'account, ' : ''}name, records and saved progress from the server? What is on this device stays.`)) return; try { await ask('me', 'DELETE'); if (LOGIN) { acct = null; await sb.auth.signOut({ scope:'local' }); } me = null; localStorage.removeItem('magnetica-me'); $('wCode').textContent = ''; drawWorld('Deleted from the server.'); } catch(e) { $('wNote').textContent = e.message; } }
+async function openWho(why){
+  still(); audio(); if (owner && me && (syncing.state !== 'lapsed' || !why)) { profile(); return; } let c = null; try { c = JSON.parse(sessionStorage.getItem('magnetica-code') || localStorage.getItem('magnetica-code')); } catch(e) {}
+  if (!why && c && CLOUD.mail && Date.now()-c.at < 36e5 && /^\S+@\S+$/.test(c.mail)) { U.mail = c.mail; codeStep(Math.max(0, 60-Math.floor((Date.now()-c.at)/1000))); return; } startStep(why);
+}
+function startStep(why){
+  still(); clearInterval(uTick); pieces(0, 0); ringTint(false); gBusy(false); uErr('uErrG'); uErr('uErrM'); $('uMail').removeAttribute('aria-invalid'); $('uWhy').textContent = why || 'Playing never needs an account. Sign in to save online and open your builds on any device.';
+  const waits = () => { const g = authInfo ? !!authInfo.external?.google : true; $('uGoogle').hidden = !g || inApp; $('uForm').hidden = !CLOUD.mail; $('uOr').hidden = !CLOUD.mail || (!g && !inApp); if (inApp) uErr('uErrG', 'To use Google, open this page in Safari or Chrome.'); else if (!g && !CLOUD.mail) uErr('uErrG', 'Signing in is not ready yet. Please come back soon.'); };
+  waits(); view('start'); if (!authInfo) fetch(CLOUD.url+'/auth/v1/settings', { headers:{ apikey:CLOUD.key }, signal:AbortSignal.timeout?.(8000) }).then(r => r.ok ? r.json() : null).then(j => { authInfo = j; if (U.view === 'start') waits(); }).catch(() => {});
+  loadSb().catch(() => {});
+}
+function gBusy(on){ $('uGoogle').setAttribute('aria-busy', on); $('uGoogleT').textContent = on ? 'Opening Google…' : 'Continue with Google'; }
+$('uGoogle').onclick = async () => {
+  if ($('uGoogle').getAttribute('aria-busy') === 'true') return; uErr('uErrG'); gBusy(true); keepTable();
+  try { await loadSb(); const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:location.origin+location.pathname } }); if (error) throw error; } catch(e) { gBusy(false); uErr('uErrG', 'Google cannot be reached right now. Try again soon.'); }
+};
+$('uMail').oninput = () => { uErr('uErrM'); $('uMail').removeAttribute('aria-invalid'); };
+async function sendCode(){ await loadSb(); const { error } = await sb.auth.signInWithOtp({ email:U.mail, options:{ shouldCreateUser:true } }); if (error) throw error; try { localStorage.setItem('magnetica-code', JSON.stringify({ mail:U.mail, at:Date.now() })); } catch(e) {} }
+const mailSay = e => e?.status === 429 || /rate|seconds/i.test(e?.message || '') ? 'Too many codes right now. Try again later. Your builds are safe on this device.' : /invalid|valid email|not authorized/i.test(e?.message || '') ? 'This email address cannot be used here.' : 'The code could not be sent. Try again soon.';
+$('uForm').onsubmit = async e => {
+  e.preventDefault(); if (U.busy) return; const v = $('uMail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { uErr('uErrM', v ? 'That email address looks incomplete.' : 'Type your email address first.'); $('uMail').setAttribute('aria-invalid', true); $('uMail').focus(); return; }
+  U.mail = v; U.busy = true; $('uGo').textContent = 'Sending…'; try { await sendCode(); if (U.view === 'start') codeStep(60); } catch(x) { uErr('uErrM', mailSay(x)); } U.busy = false; $('uGo').textContent = 'Email me a code';
+};
+function codeStep(sec){ still(); $('uTo').textContent = U.mail; setCode(''); uErr('uErrC'); $('uBoxes').classList.remove('bad'); $('uCode').readOnly = false; ringTint(false); countDown(sec); view('code', 'uCode'); later(() => { if (!$('uCode').value) uErr('uErrC', 'Still coming? Look in your spam folder too.', true); }, 30000); }
+function countDown(n){ clearInterval(uTick); U.left = n; const f = () => { $('uAgain').disabled = U.left > 0; $('uAgain').textContent = U.left > 0 ? `New code in ${Math.floor(U.left/60)}:${String(U.left%60).padStart(2,'0')}` : 'Send a new code'; }; f(); if (n) uTick = setInterval(() => { U.left--; f(); if (U.left <= 0) clearInterval(uTick); }, 1000); }
+$('uAgain').onclick = async () => { setCode(''); countDown(60); uErr('uErrC', 'Sending…', true); $('uCode').focus(); try { await sendCode(); uErr('uErrC', 'New code sent.', true); } catch(e) { uErr('uErrC', mailSay(e)); } }; $('uOther').onclick = () => { localStorage.removeItem('magnetica-code'); startStep(); $('uMail').focus(); };
+let codeLen = 0; function setCode(v){ const c = $('uCode'); c.value = v; c.setSelectionRange(v.length, v.length); [...$('uBoxes').querySelectorAll('i')].forEach((b, i) => { if (b.textContent !== (v[i] || '')) b.innerHTML = v[i] ? `<b>${v[i]}</b>` : ''; b.classList.toggle('at', i === Math.min(v.length, 5)); }); for (let i = codeLen; i < v.length; i++) pluck(SCALE[i], (i-codeLen)*0.04, 0.09, 0.3); if (v.length > codeLen && ac) sfx('snap'); codeLen = v.length; pieces(v.length, 0, v.length === 6 ? 25 : 0); }
+$('uCode').oninput = () => { const v = $('uCode').value.replace(/\D/g,'').slice(0,6); $('uBoxes').classList.remove('bad'); if (v) uErr('uErrC'); setCode(v); if (v.length === 6) checkCode(v); };
+$('uCode').onselect = $('uCode').onclick = () => { const c = $('uCode'); if (c.selectionStart === c.selectionEnd) c.setSelectionRange(c.value.length, c.value.length); };
+async function checkCode(v){
+  $('uCode').readOnly = true; uErr('uErrC', 'Checking…', true); let r; try { await loadSb(); r = await sb.auth.verifyOtp({ email:U.mail, token:v, type:'email' }); } catch(e) { r = { error:{} }; } $('uCode').readOnly = false; if (U.view !== 'code') { if (r.data?.session) await sb.auth.signOut({ scope:'local' }); return; }
+  if (r.error || !r.data?.session) { setCode(''); uErr('uErrC', !r.error?.status ? 'The server cannot be reached right now.' : r.error.status === 429 ? 'Too many tries. Wait a moment.' : 'That code did not match, or it is too old.'); $('uBoxes').classList.remove('bad'); void $('uBoxes').offsetWidth; $('uBoxes').classList.add('bad'); jingle('no'); $('uCode').focus(); return; }
+  localStorage.removeItem('magnetica-code'); entered(r.data.session.user.id);
+}
+// ---- signed in: the ring closes, the ball takes the player's colour, and the window grows into the profile. Any tap skips it.
+function entered(id){
+  still(); clearInterval(uTick); localStorage.removeItem('magnetica-code'); const again = owner === uid12(id); if (!again) swapOwner(uid12(id)); me = { id, name:load('magnetica-name', null) || nameOf(id), on:!!load('magnetica-on', 0) }; setSync('saving'); syncing.pulled = false; for (const e of whoBox.querySelectorAll('.uName')) e.textContent = sayName(me.name); jingle('in');
+  const first = syncNow(true), end = () => { still(); pieces(6, 6); ringTint(true); drawBtn(true); const go = () => { const f = afterLogin; afterLogin = null; if (f) closeWho(f); else profile(); }; askGuest(go, first); };
+  if (document.body.dataset.screen === 'menu') goMenu(); if (calm) { if (!whoBox.open) view('ok'); end(); return; } const open = whoBox.open; view('ok'); if (!open) pieces(0, 0); void whoBox.offsetWidth; pieces(6, 6, 40); later(() => { ringTint(true); bump($('uMine'), 1.14, 300); bump($('uSpin'), 1.05, 300); }, 480); later(end, open ? 900 : 1300); uSkip = end;
+}
+for (const t of ['pointerdown','keydown']) whoBox.addEventListener(t, e => { if (uSkip && !['Tab','Shift'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); uSkip(); } }, true);
+function askStep(h, t, yes, no, onYes, onNo, risky){ $('h-ask').textContent = h; $('uAskT').textContent = t; uErr('uErrA'); $('uYes').textContent = yes; $('uNo').textContent = no; $('uYes').className = risky ? 'fat danger' : 'fat primary'; $('uYes').disabled = false; $('uYes').parentNode.append(...(risky ? [$('uNo'), $('uYes')] : [$('uYes'), $('uNo')])); $('uYes').onclick = onYes; $('uNo').onclick = onNo; view('ask', risky ? 'uNo' : 'uYes'); }
+
+// ---- two separate shelves on this device: the guest's and the account's
+const FILL = () => [[scores,'scores'],[best,'best-v4'],[weightBest,'weight'],[shadowsDone,'shadows'],[landsDone,'lands']];
+function swapOwner(o){
+  if (level && !demo) { saveWorld(); saveLand(); if (level.land || o && owner && owner !== o) goMenu(); } owner = o; try { if (o) localStorage.setItem('magnetica-owner', o); else localStorage.removeItem('magnetica-owner'); } catch(e) {}
+  for (const [obj, k] of FILL()) { for (const x in obj) delete obj[x]; Object.assign(obj, load('magnetica-'+k, {})); } designs = load('magnetica-designs', []); if (!Array.isArray(designs)) designs = []; current = null; autoAt = -1; runs = load('magnetica-runs', {}); if (o && level?.free && !demo) keepUnsaved();
+}
+const guestLoad = (k, d) => { const o = owner; owner = ''; try { return load(k, d); } finally { owner = o; } }, guestStore = (k, v) => { const o = owner; owner = ''; try { return store(k, v); } finally { owner = o; } };
+const slimKey = d => JSON.stringify(slim(d)), sameBuild = (a, b) => a.where === b.where && slimKey(a.data) === slimKey(b.data);
+const looseWorld = w => w?.rods?.length ? [{ id:Date.now().toString(36)+'w', name:'Unfinished build', when:w.when || Date.now(), thumb:'', where:'world', data:(({ of, when, ...d }) => d)(w) }] : [];
+function guestHas(){ const asked = new Set(load('magnetica-asked', [])), list = [...guestLoad('magnetica-designs', []), ...looseWorld(upgrade(guestLoad('magnetica-world', null)))].filter(d => d?.data && !asked.has(slimKey(d.data).length+':'+d.name) && !designs.some(x => sameBuild(x, d))); const n = ['scores','best-v4','weight','shadows','lands'].reduce((t, k) => t+Object.keys(guestLoad('magnetica-'+k, {})).length, 0); return { list, n }; }
+function askGuest(go, first){
+  const g = guestHas(), rec = g.n && !load('magnetica-askedRec', 0); if (!g.list.length && !rec) { go(); return; } const k = g.list.length, what = [k && `${k} build${k > 1 ? 's' : ''}`, rec && 'your records'].filter(Boolean).join(' and ');
+  const done = () => { store('magnetica-asked', [...load('magnetica-asked', []), ...g.list.map(d => slimKey(d.data).length+':'+d.name)]); store('magnetica-askedRec', 1); };
+  askStep('Bring your things along?', `This device has ${what} from before you signed in. Add ${k+(rec ? 1 : 0) > 1 ? 'them' : 'it'} to your account? The originals stay here.`, 'Yes, add them', 'No, they are not mine', async () => {
+    $('uYes').disabled = true; await first.catch(() => {}); if (rec) { mergeIn({ scores:guestLoad('magnetica-scores', {}), best:guestLoad('magnetica-best-v4', {}), weight:guestLoad('magnetica-weight', {}), shadows:guestLoad('magnetica-shadows', {}), lands:guestLoad('magnetica-lands', {}), daily:guestLoad('magnetica-daily', null) }); const r = guestLoad('magnetica-runs', {}); for (const b in r) if (!runs[b]) runs[b] = { ...r[b], sent:0 }; store('magnetica-runs', runs); }
+    let room = MEMBER_MAX-usedPlaces(); const add = g.list.filter(d => !designs.some(x => sameBuild(x, d))).map(d => ({ id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:freeName(d.name), when:d.when, thumb:d.thumb || '', where:d.where, data:d.data, dirty:1, ...(room-- > 0 ? {} : { solo:1 }) })); if (add.length && !keepDesigns([...add, ...designs])) { uErr('uErrA', 'The browser is out of storage space. Delete some old designs first.'); $('uYes').disabled = false; return; }
+    done(); if (document.body.dataset.screen === 'menu') goMenu(); syncNow(true); go(); }, () => { done(); go(); });
+}
+// Before the page leaves for Google, whatever stands on the table is put on the shelf.
+function keepTable(){ if (!level || demo) return; saveWorld(); saveLand(); if (level.free || !canSave() || !rods.length) return; const d = { id:Date.now().toString(36)+'t', name:freeName(level.title || 'Unfinished build'), when:Date.now(), thumb:'', where:place4(), data:snapshotNow() }; if (!designs.some(x => sameBuild(x, d))) keepDesigns([d, ...designs]); }
+
+// ---- signing out and deleting
+let goingOut = false; const unsaved = () => designs.filter(d => d.dirty && !d.solo).length + (worldHash() !== (load('magnetica-sync', {}).auto?.sent ?? 0) && worldHash() ? 1 : 0);
+async function leaveAccount(){
+  autoSave(true); $('uOut').disabled = true; $('uOut').textContent = 'Saving…'; await Promise.race([syncNow(true), new Promise(r => setTimeout(r, 12000))]); $('uOut').disabled = false; $('uOut').textContent = 'Sign out'; const n = unsaved();
+  if (n) { askStep('Sign out now?', `${n} change${n > 1 ? 's are' : ' is'} not online yet. If you sign out, ${n > 1 ? 'they stay' : 'it stays'} on this device as ${n > 1 ? 'guest builds' : 'a guest build'}.`, 'Sign out anyway', 'Stay signed in', () => goodbye(), profile, true); return; } goodbye();
+}
+async function goodbye(deleted){
+  goingOut = true; const o = owner, n = designs.filter(d => d.sid).length, w = savedWorld(), wHash = worldHash(), keep = [...designs.filter(d => deleted || d.solo || d.dirty), ...(deleted || wHash !== (load('magnetica-sync', {}).auto?.sent ?? 0) ? looseWorld(w) : [])].map(({ sid, rev, dirty, solo, prev, ...d }) => d), prog = deleted ? progressNow() : null;
+  if (!demo) goMenu(); swapOwner(''); const fresh = keep.filter(d => !designs.some(x => sameBuild(x, d))).map(d => ({ ...d, name:freeName(d.name) })); const safe = !fresh.length || keepDesigns([...fresh, ...designs]); if (prog) mergeIn(prog);
+  if (safe) for (const k of Object.keys(localStorage)) if (k.endsWith('@'+o)) localStorage.removeItem(k); me = null; syncing.pulled = false; syncing.links = 0; try { await loadSb(); await sb.auth.signOut({ scope:'local' }); } catch(e) {} localStorage.removeItem('magnetica-login'); goingOut = false; setSync('saved'); goMenu(); drawBtn(true);
+  $('h-bye').textContent = deleted ? 'Account deleted' : 'See you soon'; $('uByeT').textContent = deleted ? 'Everything we stored online is gone. Your builds are still on this device, and you can keep playing.' : `Your ${n ? `${n} build${n > 1 ? 's' : ''} and ` : ''}records are safe in your account. You can keep playing without signing in.`; $('uBack').hidden = !!deleted; ringTint(false); pieces(0, 0, 25, true); jingle('out'); view('bye', 'uPlay');
+}
+$('uForget').onclick = () => leaveAccount(); $('uOut').onclick = () => syncing.state === 'lapsed' ? startStep('Sign in again and your saving goes on where it stopped.') : leaveAccount();
+$('uDel').onclick = () => askStep('Delete your account?', `This removes your name, your records, your short links and your online builds for good. Copies of your builds stay on this device.`, 'Delete for good', 'Keep my account', async () => { $('uYes').disabled = true; try { await rpc('delete_me'); goodbye(true); } catch(e) { $('uYes').disabled = false; uErr('uErrA', e.message); } }, profile, true);
+$('uLinks').onclick = () => askStep('Delete your short links?', `${syncing.links} short link${syncing.links === 1 ? '' : 's'} will stop working for everyone you sent ${syncing.links === 1 ? 'it' : 'them'} to. Your builds stay.`, 'Delete the links', 'Keep them', async () => { $('uYes').disabled = true; try { await rpc('drop_links'); syncing.links = 0; profile(); } catch(e) { $('uYes').disabled = false; uErr('uErrA', e.message); } }, profile, true);
+$('uPlay').onclick = $('uX').onclick = () => { afterLogin = null; closeWho(); }; $('uBack').onclick = () => startStep(); $('acct').onclick = () => openWho();
+{ const out = e => { const r = whoBox.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; }; let down = false; whoBox.addEventListener('cancel', e => { e.preventDefault(); $('uX').click(); }); whoBox.addEventListener('pointerdown', e => { down = e.target === whoBox && out(e); }); whoBox.addEventListener('click', e => { if (down && e.target === whoBox && out(e)) $('uX').click(); down = false; }); }
+
+// ---- saving by itself
+const syncing = { state:'saved', busy:null, again:false, pulled:false, rev:0, sent:'', links:0, timer:0, last:0 }; let autoAt = -1;
+const worldPack = () => { const w = savedWorld(), l = load('magnetica-draft', null), bare = w?.rods?.length ? (({ of, when, ...d }) => slim(d))(w) : null; return bare || l ? { w:bare, l:l && { where:l.where, when:l.when, data:slim(l.data) } } : null; };
+const hashOf = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = h*33 ^ t.charCodeAt(i); return (h >>> 0)+':'+t.length; }, worldHash = () => { const p = worldPack(); return p ? hashOf(JSON.stringify([p.w, p.l && [p.l.where, p.l.data]])) : 0; };
+function autoSave(now){      // members only: an opened design saves into itself, anything else on the table is kept as unfinished work
+  if (!owner || !level || demo || mode !== 'build' || replay || clip || drag) return; if (autoAt === touchNo && !now) return; autoAt = touchNo;
+  const d = designs.find(x => x.id === current); if (d && canSave() && d.where === place4()) { const data = snapshotNow(); if (!same(data, d.data) && (rods.length || nodes.some(n => !n.base && !n.start))) { d.prev ||= { data:d.data, thumb:d.thumb }; d.data = data; d.when = Date.now(); d.dirty = 1; if (now) d.thumb = takePicture(); keepDesigns(designs); syncSoon(); } }
+  else if (!level.free && canSave() && rods.length) store('magnetica-draft', { where:place4(), when:Date.now(), data:snapshotNow() }); if (level.free) saveWorld(); if (worldHash() !== (load('magnetica-sync', {}).auto?.sent ?? 0)) syncSoon();
+}
+function syncSoon(ms=9000){ if (!owner) return; if (syncing.state === 'saved') setSync('saving'); clearTimeout(syncing.timer); syncing.timer = setTimeout(syncNow, Math.max(ms, Math.min(20000, syncing.last+20000-Date.now()))); }
+function syncNow(){ if (!owner || !me || !CLOUD) return Promise.resolve(); if (syncing.busy) { syncing.again = true; return syncing.busy.then(() => syncing.again ? syncNow() : 0); } clearTimeout(syncing.timer); syncing.again = false; const o = owner; syncing.last = Date.now(); if (syncing.state !== 'lapsed') setSync('saving');
+  return syncing.busy = (async () => { try { await syncAll(o); if (owner === o) setSync('saved'); } catch(e) { if (owner === o && e !== 0) { setSync(e.lapsed ? 'lapsed' : 'offline'); if (!e.lapsed) { clearTimeout(syncing.timer); syncing.timer = setTimeout(syncNow, 60000); } } } finally { syncing.busy = null; if (owner === o && syncing.again && syncing.state === 'saved') syncSoon(2000); } })(); }
+async function syncAll(o){
+  const ask = async (...a) => { if (owner !== o) throw 0; const r = await rpc(...a); if (owner !== o) throw 0; return r; };
+  // progress: the better value always wins, on every device
+  if (!syncing.pulled) { const q = await ask('load_progress'); syncing.rev = q.rev; syncing.links = q.links; syncing.sent = ''; if (q.name) { me.name = q.name; me.on = true; } else me.on = false; store('magnetica-name', me.name); store('magnetica-on', +me.on); if (q.data) mergeIn(q.data); syncing.pulled = true; if (document.body.dataset.screen === 'menu') menuTexts(); }
+  { const j = progressNow(), t = JSON.stringify(j); if (t !== syncing.sent) { const r = await ask('save_progress', { j, r:syncing.rev }); if (r.conflict) { syncing.pulled = false; syncing.again = true; } else { syncing.rev = r.rev; syncing.sent = t; } } }
+  // designs
+  const gone = load('magnetica-gone', []); for (const i of gone) await ask('drop_design', { i }); if (gone.length) store('magnetica-gone', load('magnetica-gone', []).filter(i => !gone.includes(i)));
+  const there = await ask('list_designs'), auto = there.find(d => d.auto), rows = new Map(there.filter(d => !d.auto).map(d => [d.id, d])), deleted = new Set(load('magnetica-gone', [])); let changed = false;
+  for (const d of [...designs]) { if (!d.sid) continue; const r = rows.get(d.sid);
+    if (!r) { if (d.dirty) { delete d.sid; delete d.rev; } else if (d.id !== current) designs = designs.filter(x => x !== d); else { delete d.sid; delete d.rev; d.dirty = 1; } changed = true; }      // deleted on another device: gone here too, unless it was changed or is open
+    else if (r.rev !== d.rev) { if (d.dirty || d.id === current && !demo) { delete d.sid; delete d.rev; d.dirty = 1; d.name = freeName(d.name.slice(0,24)+' (this device)'); } else { const g = await getDesign(ask, r.id); if (g) { Object.assign(d, g, { id:d.id }); delete d.prev; } } changed = true; } }
+  const have = new Set(designs.map(d => d.sid)); for (const r of rows.values()) if (!have.has(r.id) && !deleted.has(r.id)) { const g = await getDesign(ask, r.id); if (g) { designs = [...designs, g].sort((a, b) => b.when-a.when); changed = true; } } if (changed && !keepDesigns(designs)) { showMsg('', 'This browser is out of storage space for your online builds', 4000); }
+  for (const d of [...designs]) { if (d.solo || d.sid && !d.dirty) continue; const t = d.when, name = d.name.trim().slice(0,40) || 'My design', r = await ask('save_design', { i:d.sid || null, auto:false, r:d.rev || 0, name, place:d.where, body:plain64(await pack({ d:slim(d.data) })), thumb:await smallPic(d.thumb) });
+    if (r.full || r.big) { d.solo = r.big ? 2 : 1; delete d.dirty; } else if (r.gone || r.conflict) { syncing.again = true; continue; } else { d.sid = r.id; d.rev = r.rev; if (d.when === t && d.name.trim().slice(0,40) === name) delete d.dirty; else syncing.again = true; } keepDesigns(designs); changed = true; }
+  // unfinished work
+  const s = load('magnetica-sync', {}), mine = worldHash(), old = s.auto || {}; let rev = auto?.rev || 0;
+  if (auto && rev !== old.rev) { const playing = !demo && (level?.free || level && !level.land), q = await ask('load_design', { i:auto.id }).then(g => g && unpackLink(web64(g.body))).catch(e => { if (e === 0 || e.away || e.lapsed) throw e; return null; }), w = q?.w && cleanDesign({ name:'x', where:'world', when:0, data:plump(q.w) })?.data, l = q?.l && cleanDesign({ name:'x', where:String(q.l.where), when:0, data:plump(q.l.data || {}) });
+    if (!playing && (mine === (old.sent ?? 0) || !mine)) { if (w) store('magnetica-world', { ...w, when:Date.now() }); if (l) store('magnetica-draft', { where:l.where, when:+q.l.when || 0, data:l.data }); store('magnetica-sync', { auto:{ rev, sent:worldHash() } }); if (document.body.dataset.screen === 'menu') menuTexts(); }
+    else { for (const x of [w && { where:'world', data:w }, l && { where:l.where, data:l.data }]) if (x?.data.rods.length && !designs.some(d => sameBuild(d, x)) && slimKey(x.data) !== slimKey(savedWorld() || { balls:[], rods:[] })) keepDesigns([{ id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:freeName('Unfinished (other device)'), when:Date.now(), thumb:'', ...x, dirty:1, ...(usedPlaces() >= MEMBER_MAX ? { solo:1 } : {}) }, ...designs]); syncing.again = true; changed = true; } }
+  const p = worldPack(), h = worldHash(), at = load('magnetica-sync', {}).auto; if (p && h !== (at?.sent ?? 0)) { const r = await ask('save_design', { i:null, auto:true, r:rev, name:'Unfinished', place:'draft', body:plain64(await pack(p)), thumb:'' }); if (r.conflict) syncing.again = true; else store('magnetica-sync', { auto:{ rev:r.rev || rev, sent:h } }); }
+  await pushRuns(ask); if (changed && document.body.dataset.screen === 'designs' && !document.querySelector('#dsList input')) drawDesigns();
+}
+const plain64 = t => { const s = t.replace(/-/g,'+').replace(/_/g,'/'); return s+'='.repeat((4-s.length%4)%4); }, web64 = t => t.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function getDesign(ask, i){ const g = await ask('load_design', { i }); if (!g) return null; let q; try { q = await unpackLink(web64(g.body)); } catch(e) { return null; } const c = cleanDesign({ name:g.name, where:g.place, when:g.at, data:plump(q.d), thumb:g.thumb ? 'data:image/jpeg;base64,'+g.thumb : '' }); return c && { ...c, name:g.name, sid:g.id, rev:g.rev }; }
+async function smallPic(t){ if (!t) return ''; try { const i = new Image(); i.src = t; await i.decode(); const c = document.createElement('canvas'); c.width = 240; c.height = 150; c.getContext('2d').drawImage(i, 0, 0, 240, 150); for (const q of [0.7, 0.55, 0.4, 0.25]) { const u = c.toDataURL('image/jpeg', q).split(',')[1]; if (u.length < 16000) return u; } } catch(e) {} return ''; }
 function progressNow(){
-  const lands = {}; for (const k in landsDone) if (k !== 'text' && landsDone[k].done) lands[k] = { of:landsDone[k].of, stars:landsDone[k].stars || 0 };
-  return { v:1, scores, best, weight:weightBest, shadows:shadowsDone, lands, designs:designs.map(({ pic, picture, ...d }) => d) };
+  const lands = {}; for (const k in landsDone) if (k !== 'text' && landsDone[k].done) lands[k] = { of:landsDone[k].of, stars:landsDone[k].stars || 0 }; return { v:2, scores, best, weight:weightBest, shadows:shadowsDone, lands, daily:load('magnetica-daily', null) };
 }
-async function keepOnline(){
-  me ||= newMe();
-  try { await ask('progress', 'PUT', progressNow()); store('magnetica-me', me); $('wCode').textContent = me.id.match(/.{4}/g).join('-'); $('wNote').textContent = 'Saved. Type this code on your other device. Keep it to yourself: whoever has it can open your progress.'; $('wGone').hidden = false; } catch(e) { $('wNote').textContent = e.message; }
-}
-// A code can come from anyone, so what it brings is checked like a design file: known names, plain numbers, the better value wins.
+// Whatever arrives is checked: known names, plain numbers, the better value wins.
 function mergeIn(j){
   const num = v => typeof v === 'number' && isFinite(v) && v >= 0; let n = 0; const take = (to, from, ok, low) => { for (const k in from || {}) if (Object.hasOwn(from, k) && ok(k) && num(from[k]) && !(low(k) ? to[k] <= from[k] : to[k] >= from[k])) { to[k] = from[k]; n++; } };
-    take(scores, j.scores, k => CHALLENGES.some(c => c.id === k), k => CHALLENGES.find(c => c.id === k).kind === 'time'); take(best, j.best, k => !!LEVELS[k] && /^\d+$/.test(k), () => true); take(weightBest, j.weight, k => WEIGHTS.some(w => w.id === k), () => false); take(shadowsDone, j.shadows, k => SHADOWS.some(s => s.id === k), () => false);
-    for (const [k] of LANDS) { const l = j.lands?.[k]; if (l && k !== 'text' && !landsDone[k]?.done && typeof l.of === 'string' && /^[\w|.:,-]{1,80}\|(r[23]|a1)$/.test(l.of)) { landsDone[k] = { of:l.of, bits:'', ...landsDone[k], done:true, stars:Math.min(3, Math.max(0, l.stars | 0)) }; n++; } }
-    if (Array.isArray(j.designs)) for (const d of j.designs.slice(0, 200)) { const c = cleanDesign(d); if (c && !designs.some(x => x.name === c.name && x.where === c.where) && keepDesigns([c, ...designs])) n++; }
-    store('magnetica-scores', scores); store('magnetica-best-v4', best); store('magnetica-weight', weightBest); store('magnetica-shadows', shadowsDone); store('magnetica-lands', landsDone);
-  return n;
+  take(scores, j.scores, k => CHALLENGES.some(c => c.id === k), lowBoard); take(best, j.best, k => /^\d+$/.test(k) && !!LEVELS[k], () => true); take(weightBest, j.weight, k => WEIGHTS.some(w => w.id === k), () => false); take(shadowsDone, j.shadows, k => SHADOWS.some(s => s.id === k), () => false);
+  for (const [k] of LANDS) { const l = j.lands?.[k]; if (l && k !== 'text' && (!landsDone[k]?.done || (landsDone[k].stars || 0) < l.stars) && typeof l.of === 'string' && /^[\w|.:,-]{1,80}\|(r[23]|a1)$/.test(l.of)) { landsDone[k] = { of:l.of, bits:'', ...landsDone[k], done:true, stars:Math.min(3, Math.max(0, l.stars | 0)) }; n++; } }
+  const a = load('magnetica-daily', { last:-9, streak:0 }), b = j.daily; if (b && Number.isInteger(b.last) && Number.isInteger(b.streak) && b.last <= today()+1 && b.streak > 0 && b.streak < 20000) { const [x, y] = b.last > a.last ? [b, a] : [a, b], s = x.last === y.last ? Math.max(x.streak, y.streak) : x.last-y.last < x.streak ? x.streak : x.last-x.streak === y.last ? x.streak+y.streak : x.streak; store('magnetica-daily', { last:x.last, streak:s }); }
+  store('magnetica-scores', scores); store('magnetica-best-v4', best); store('magnetica-weight', weightBest); store('magnetica-shadows', shadowsDone); store('magnetica-lands', landsDone); return n;
 }
-async function bringBack(){
-  const id = $('wIn').value.toLowerCase().replace(/[^0-9a-f]/g, ''); if (id.length !== 32) { $('wNote').textContent = 'A code has 32 letters and numbers.'; return; } const was = me; me = { id, name:newName(), on:false };
-  try {
-    const q = await ask('progress'); if (q.name) Object.assign(me, { name:q.name, on:true }); const n = mergeIn(q.data);
-    store('magnetica-me', me); $('wIn').value = ''; drawWorld(n ? `Welcome back. ${n} thing${n > 1 ? 's' : ''} added to this device.` : 'This device already has everything.');
-  } catch(e) { me = was; $('wNote').textContent = e.message; }
+setInterval(autoSave, 8000); document.addEventListener('visibilitychange', () => { if (document.hidden) { autoSave(true); if (syncing.state === 'saving') syncNow(); } else if (owner && Date.now()-syncing.last > 60000) syncNow(); }); addEventListener('online', () => syncNow());
+
+// ---- world records
+let runs = load('magnetica-runs', {}); const weekNo = () => Math.floor((Date.now()/864e5+3)/7);
+function openRun(b){ if (cloud && owner && me?.on) rpc('start_run', { b }).catch(() => {}); }
+function sendRecord(b, v){
+  worldAt = b; put($('rPlace'), ''); $('rPlace').classList.remove('in'); $('rWorld').hidden = !cloud; if (!CLOUD) return; const p = proofNow(), r = runs[b], low = lowBoard(b); $('rWorld').textContent = owner && me?.on ? 'World records' : 'Put it on the world list';
+  if (p && (!r || (low ? v < r.v : v > r.v) || r.sent && (r.week !== weekNo() || !r.wk))) { runs[b] = { v, p, week:weekNo(), sent:0 }; store('magnetica-runs', runs); if (owner && me?.on) pushRuns(rpc).then(() => showPlace(b)).catch(() => {}); }
 }
-$('wSign').onclick = signIn; $('wOut').onclick = signOut; $('rWorld').onclick = $('chWorld').onclick = $('fWorld').onclick = goWorld; $('wBoard').onchange = () => drawWorld(); $('wJoin').onclick = joinWorld; $('wGone').onclick = leaveWorld; $('wKeep').onclick = keepOnline; $('wBack').onclick = bringBack; $('wName').onclick = async () => { const n = newName(); try { await ask('score', 'POST', { name:n, list:[] }); me.name = n; if (!LOGIN) store('magnetica-me', me); drawWorld(); } catch(e) { $('wNote').textContent = e.message; } };
-if (wantCloud) { $('privacy').hidden = false; (LOGIN ? startLogin() : Promise.resolve()).then(() => ask('hello')).then(j => { cloud = !!j.ok; for (const e of ['chWorld','fWorld']) $(e).hidden = !cloud; count('open'); }).catch(() => {}); }
+async function pushRuns(ask){ if (!me?.on) return; for (const b in runs) { const r = runs[b]; if (r.sent) continue; const q = await ask('send_score', { b, v:r.v, proof:r.p }); r.sent = 1; r.wk = q.ok ? 1 : 0; r.p = 0; store('magnetica-runs', runs); if (q.no) { console.info('Record not accepted:', b, q.no); if (worldAt === b) put($('rPlace'), 'The world list did not accept this run. Your own record stays.'); } } }
+async function showPlace(b){ if (!runs[b]?.wk) return; const l = await rpc('top_list', { b, week:true }, 'any'); if (worldAt !== b || document.body.dataset.screen !== 'result' || !l.rank) return; put($('rPlace'), l.rank === 1 ? 'You lead this list this week!' : `Your place this week: ${l.rank}`); $('rPlace').classList.add('in'); if (l.rank <= 3) jingle('badge'); }
+async function goWorld(){ if (!demo) goMenu(); $('wBoard').innerHTML = boards().map(b => `<option value="${b}">${boardName(b)}</option>`).join(''); $('wBoard').value = worldAt; press2('wSeg', worldWeek ? '1' : '0'); backTo = 'menu'; show('world'); drawBadges(); drawPod(); drawWorld(); }
+async function drawPod(){
+  let j; try { j = await rpc('week_best', {}, 'any'); } catch(e) { $('wPod').replaceChildren(tag('p', 'The lists cannot be reached right now. Your records are safe on this device.')); $('wRest').replaceChildren(); put($('wLast'), ''); put($('wEnds'), ''); return; }
+  const d = Math.floor(j.ends/86400), h = Math.floor(j.ends%86400/3600); put($('wEnds'), `Ends in ${d ? `${d} day${d > 1 ? 's' : ''} ` : ''}${h} h. Play challenges and heavy weights to collect points.`);
+  const pod = (p, i) => { const e = tag('div', undefined, `pod p${i+1}${p.me ? ' me' : ''}`); e.style.setProperty('--d', [0.3, 0.15, 0][i]+'s'); e.innerHTML = avatar(p.name); const s = tag('small', `${p.pts} points`); e.append(tag('b', sayName(p.name)), s, tag('i', i+1)); return e; };
+  $('wPod').replaceChildren(...(j.now.length ? [1,0,2].filter(i => j.now[i]).map(i => pod(j.now[i], i)) : [tag('p', 'Nobody has points yet this week. Be the first.')])); $('wRest').replaceChildren(...j.now.slice(3).map(p => tag('li', `${sayName(p.name)}, ${p.pts} point${p.pts === 1 ? '' : 's'}`, p.me ? 'meRow' : ''))); put($('wLast'), j.last.length ? `Last week: ${j.last.map((p, i) => `${['🥇','🥈','🥉'][i]} ${sayName(p.name)}`).join('  ')}` : '');
+}
+async function drawWorld(note=''){
+  const b = worldAt = $('wBoard').value, wk = worldWeek, on = owner && me?.on; $('wNote').textContent = note; $('wMe').textContent = on ? `You are ${sayName(me.name)}.` : owner ? 'You are not on the lists. Joining shows your records under a made-up name, and nothing else about you.' : 'Sign in to join the lists. Everyone gets a made-up name.'; $('wJoin').textContent = owner ? 'Join with a made-up name' : 'Sign in to join'; for (const [id, v] of [['wJoin', !on], ['wName', on], ['wGone', on]]) $(id).hidden = !v;
+  let l; try { l = await rpc('top_list', { b, week:wk }, 'any'); } catch(e) { $('wTop').replaceChildren(tag('li', 'The list cannot be reached right now.')); return; } if (worldAt !== b || worldWeek !== wk) return;
+  const rows = l.top.map((t, i) => { const li = tag('li', undefined, t.me ? 'me' : ''); li.append(tag('i', i+1), tag('b', sayName(t.name)), tag('span', sayValue(b, t.v))); return li; }); if (!rows.length) rows.push(tag('li', wk ? 'Nobody is on this list yet this week. Be the first.' : 'Nobody is on this list yet. Be the first.')); $('wTop').replaceChildren(...rows);
+  const mine = myBest(b); if (!note) $('wNote').textContent = l.rank ? `Your place: ${l.rank >= 1000 ? 'below 1000' : l.rank}` : mine === undefined ? 'You have no record here yet.' : `Your record on this device: ${sayValue(b, mine)}${on ? '. Play it again to enter it.' : ''}`;
+}
+async function joinWorld(){ if (!owner || syncing.state === 'lapsed') { afterLogin = goWorld; openWho('Sign in to put your records on the world lists, under a made-up name.'); return; } try { const [a, b, n] = me.name; await rpc('join_lists', { a, b, n }); me.on = true; store('magnetica-on', 1); await pushRuns(rpc); drawPod(); drawWorld(); } catch(e) { $('wNote').textContent = e.message; } }
+$('rWorld').onclick = async () => { if (owner && me?.on) { goWorld(); return; } goWorld(); if (!owner) joinWorld(); }; $('chWorld').onclick = $('fWorld').onclick = $('mRecords').onclick = goWorld; $('wBoard').onchange = () => drawWorld(); $('wJoin').onclick = joinWorld; for (const b of $('wSeg').children) b.onclick = () => { worldWeek = b.dataset.v === '1'; press2('wSeg', b.dataset.v); drawWorld(); };
+$('wPlay').onclick = () => { const b = $('wBoard').value; if (b.startsWith('weight-')) playWeight(b.slice(7)); else playChallenge(CHALLENGES.find(c => c.id === b)); };
+$('wName').onclick = async () => { const n = newName(); try { await rpc('join_lists', { a:n[0], b:n[1], n:n[2] }); me.name = n; store('magnetica-name', n); drawBtn(true); drawPod(); drawWorld(); } catch(e) { $('wNote').textContent = e.message; } };
+$('wGone').onclick = async () => { if (!confirm('Take your name and records off the world lists? Your builds and your account stay.')) return; try { await rpc('leave_lists'); me.on = false; store('magnetica-on', 0); for (const b in runs) delete runs[b]; store('magnetica-runs', runs); drawPod(); drawWorld('You are off the lists.'); } catch(e) { $('wNote').textContent = e.message; } };
+
+// ---- badges, worked out on this device from what is already kept
+const medals = m => CHALLENGES.filter(c => medalOf(c, scores[c.id]) >= m).length, landsN = () => LANDS.filter(l => landsDone[l[0]]?.done).length, BADGES = [
+  ['first', 'First steps', 'Finish a level', () => Object.keys(best).length > 0], ['ten', 'Good hands', 'Finish 10 levels', () => Object.keys(best).length >= 10], ['stars', 'Tidy builder', 'Get 3 stars on 10 levels', () => LEVELS.filter((_, i) => starsFor(i) === 3).length >= 10], ['land', 'Landmark', 'Build a landmark', () => landsN() >= 1], ['lands', 'World tour', 'Build 10 landmarks', () => landsN() >= 10],
+  ['medal', 'On the podium', 'Win a medal in a challenge', () => medals(1) >= 1], ['gold', 'Gold', 'Win a gold medal', () => medals(3) >= 1], ['golds', 'Gold rush', 'Win 5 gold medals', () => medals(3) >= 5], ['weight', 'Strong back', 'Hold 20 weights', () => Object.values(weightBest).some(v => v >= 20)], ['shadow', 'Shadow player', 'Match 3 shadows', () => Object.keys(shadowsDone).length >= 3], ['day3', 'Three in a row', 'Today\'s challenge, 3 days in a row', () => daily().streak >= 3], ['day7', 'Whole week', 'Today\'s challenge, 7 days in a row', () => daily().streak >= 7]];
+function drawBadges(){ $('wBadges').replaceChildren(...BADGES.map(([k, n, how, f]) => { const li = tag('li', undefined, f() ? '' : 'no'); li.append(tag('b', n), document.createTextNode(how)); return li; })); }
+function newBadges(){ const old = load('magnetica-badges', null), now = BADGES.filter(b => b[3]()).map(b => b[0]); if (!old) { store('magnetica-badges', now); return; } const add = now.filter(k => !old.includes(k)); if (!add.length) return; store('magnetica-badges', [...old, ...add]); const b = BADGES.find(x => x[0] === add[0]); if ($('rBadge')) { put($('rBadge'), `New badge: ${b[1]}`); $('rBadge').hidden = false; setTimeout(() => jingle('badge'), 700); } }
+
+// ---- short links
+async function shortLink(url){ const m = url.match(/#b=([\w-]+)$/); if (!m) return null; const r = await rpc('make_link', { body:plain64(m[1]) }); if (!r.code) return r; syncing.links = Math.max(1, syncing.links); syncing.pulled = false; return { url:location.origin+location.pathname+'#s='+r.code }; }
+
+if (CLOUD) {
+  cloud = true; document.body.classList.add('cloud'); $('privacy').hidden = false; for (const e of ['chWorld','fWorld','mRecords']) $(e).hidden = false; setTimeout(() => count('open'), 1500);
+  rpc('week_best', {}, 'any').then(j => { if (j.now[0]) put($('mBestN'), `Best this week: ${sayName(j.now[0].name)}`); }).catch(() => {});
+  const back = /[?&]code=|[?&#]error=/.test(location.href), failed = /[?&#]error=/.test(location.href);
+  if (owner || back) loadSb().then(() => sb.auth.getSession()).then(({ data }) => {
+    if (back) window.history.replaceState(null, '', location.pathname); const id = data.session?.user?.id;
+    if (id && (back || owner !== uid12(id))) entered(id); else if (id) { me = { id, name:load('magnetica-name', null) || nameOf(id), on:!!load('magnetica-on', 0) }; setSync('saving'); syncNow(); } else if (owner) { me = { id:owner, name:load('magnetica-name', null) || nameOf(owner.padEnd(32,'0')), on:false }; setSync('lapsed'); }
+    else if (failed || back) { startStep(); uErr('uErrG', 'Google was closed or did not answer. Nothing changed.'); } }).catch(() => { if (owner) { me = { id:owner, name:load('magnetica-name', null) || nameOf(owner.padEnd(32,'0')), on:!!load('magnetica-on', 0) }; setSync('offline'); } });
+  drawBtn();
+}
+
+// The build as it stood when Test was pressed, or null when there is no test to speak of. Same format as snapshotNow().
+// During a test nothing is added to or taken from `nodes`, `rods` and `panes`: rods that snap only get r.broken, balls that fly off only move, glass that shatters only gets p.gone.
+// So it needs no hook of its own: `snapshot` (set by toggleTest before the drop challenges tilt the build) still holds every ball's place.
+function proofNow(){
+  if (mode !== 'test' || !snapshot || snapshot.length !== nodes.length || level.free || level.land) return null;
+  const f = v => +v.toFixed(4), d = snapshotNow(), balls = nodes.map((n, i) => [n, snapshot[i]]).filter(([n]) => !n.base);
+  balls.forEach(([, s], i) => { for (let k = 0; k < 3; k++) d.balls[i][k] = f(s[k]); });
+  rods.forEach((r, i) => { if (r.curved && r.bulge0) ['x','y','z'].forEach((k, j) => { d.rods[i][6+j] = f(r.bulge0[k]); }); });
+  return { balls:d.balls, rods:d.rods, ...(d.glass ? { glass:d.glass } : {}) };
+}
 
 // ---------- picture quality ----------
 // The game watches how long its pictures really take and draws a little less finely when a device cannot keep up, and finer again when it can.
