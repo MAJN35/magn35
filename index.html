@@ -914,7 +914,7 @@ renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.prepend(renderer.domElement);
-const canvas = renderer.domElement;
+const canvas = renderer.domElement; renderer.debug.checkShaderErrors = navigator.webdriver;      // asking for the log of every shader makes the page wait for it
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 0.1, 200);
@@ -974,10 +974,10 @@ function panoramaTexture(when='day'){
   const img = g.getImageData(0,0,w,h), a = Float32Array.from(img.data), b = new Float32Array(a.length), rad = 4;
   for (let p = 0; p < 6; p++) {                                   // separable box blur ×3 ≈ gaussian, running sums
     const horiz = p%2 === 0, [src, dst] = horiz ? [a, b] : [b, a], n = horiz ? w : h, m = horiz ? h : w;
-    const at = (i, line) => { const q = horiz ? (i+n)%n : Math.min(n-1, Math.max(0,i)); return (horiz ? line*w+q : q*w+line)*4; };
+    const step = horiz ? 4 : w*4, jump = horiz ? w*4 : 4, add = new Int32Array(n), sub = new Int32Array(n), q = i => (horiz ? (i+n)%n : Math.min(n-1, Math.max(0,i)))*step; for (let i = 0; i < n; i++) { add[i] = q(i+rad+1); sub[i] = q(i-rad); }
     for (let line = 0; line < m; line++) for (let ch = 0; ch < 4; ch++) {
-      let v = 0; for (let t = -rad; t <= rad; t++) v += src[at(t,line)+ch];
-      for (let i = 0; i < n; i++) { dst[at(i,line)+ch] = v/(2*rad+1); v += src[at(i+rad+1,line)+ch] - src[at(i-rad,line)+ch]; }
+      const o = line*jump+ch; let v = 0; for (let t = -rad; t <= rad; t++) v += src[o+q(t)];
+      for (let i = 0, k = o; i < n; i++, k += step) { dst[k] = v/(2*rad+1); v += src[o+add[i]] - src[o+sub[i]]; }
     }
   }
   img.data.set(a); g.putImageData(img,0,0);
@@ -1008,6 +1008,11 @@ function noise(u, v, px, py, s=0){
   const h = (i,j) => hash((i%px+px)%px, (j%py+py)%py, s);
   return (h(x0,y0)*(1-fx)+h(x0+1,y0)*fx)*(1-fy) + (h(x0,y0+1)*(1-fx)+h(x0+1,y0+1)*fx)*fy;
 }
+// The same noise for many points: its lattice is worked out once.
+function noiseOf(px, py, s){
+  const T = new Float64Array(px*py); for (let j = 0; j < py; j++) for (let i = 0; i < px; i++) T[j*px+i] = hash(i, j, s);
+  return (u, v) => { const x = u*px, y = v*py, x0 = Math.floor(x), y0 = Math.floor(y); let fx = x-x0, fy = y-y0; fx = fx*fx*(3-2*fx); fy = fy*fy*(3-2*fy); const a = x0%px, b = (x0+1)%px, c = y0%py*px, d = (y0+1)%py*px; return (T[c+a]*(1-fx)+T[c+b]*fx)*(1-fy) + (T[d+a]*(1-fx)+T[d+b]*fx)*fy; };
+}
 function canvasTex(w, h, fill, srgb){
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), img = g.createImageData(w,h);
   fill(img.data); g.putImageData(img,0,0);
@@ -1025,15 +1030,15 @@ function normalFrom(height, w, h, strength){
 // Oak planks, 8 × 4 world units per tile.
 const WOOD_W = 1024, WOOD_H = 1024, PLANKS = 5;
 const wood = (() => {
-  const W = WOOD_W, H = WOOD_H, hgt = new Float32Array(W*H), col = new Float32Array(W*H*3);
+  const W = WOOD_W, H = WOOD_H, hgt = new Float32Array(W*H), col = new Float32Array(W*H*3), five = [0,1,2,3,4], warps = five.map(p => noiseOf(5,10,p)), bends = five.map(p => noiseOf(14,30,p+9)), tones = five.map(p => 0.92 + hash(p,1,2)*0.16), fibreA = noiseOf(40,512,3), fibreB = noiseOf(110,1024,4), pores = noiseOf(60,420,7);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const u = x/W, v = y/H, p = Math.floor(v*PLANKS), f = v*PLANKS-p;
-    const warp = noise(u,v,5,10,p)*0.55 + noise(u,v,14,30,p+9)*0.12;
+    const warp = warps[p](u,v)*0.55 + bends[p](u,v)*0.12;
     const ring = Math.pow(0.5+0.5*Math.sin((f*2.2 + warp*2.6 + p*1.7)*Math.PI*4), 2.2);
-    const fibre = noise(u,v,40,512,3)*0.6 + noise(u,v,110,1024,4)*0.4;
-    const pore = Math.max(0, noise(u,v,60,420,7)-0.74)*3.2;
+    const fibre = fibreA(u,v)*0.6 + fibreB(u,v)*0.4;
+    const pore = Math.max(0, pores(u,v)-0.74)*3.2;
     const seam = Math.min(1, Math.min(f,1-f)*H/PLANKS/2.2);
-    let t = 0.34*ring + 0.34*fibre + 0.5*pore; const tone = 0.92 + hash(p,1,2)*0.16;
+    let t = 0.34*ring + 0.34*fibre + 0.5*pore; const tone = tones[p];
     const i = y*W+x; hgt[i] = -(pore*0.6 + fibre*0.25) - (1-seam)*2.5;
     for (let c = 0; c < 3; c++) col[i*3+c] = ([205,160,110][c]*(1-t) + [124,80,44][c]*t)*tone*(0.35+0.65*seam);
   }
@@ -1044,14 +1049,14 @@ const wood = (() => {
 })();
 // Dimples moulded into the plastic: 6 faces around × one repeat along.
 const plastic = (() => {
-  const W = 768, H = 512, hgt = new Float32Array(W*H), shade = new Float32Array(W*H).fill(1);
+  const W = 768, H = 512, hgt = new Float32Array(W*H), shade = new Float32Array(W*H).fill(1), grain = noiseOf(48,32,5);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const face = Math.floor(x/128), lx = x%128-64, i = y*W+x;
     let dy = y - (face%2 ? 0.75 : 0.25)*H; dy -= Math.round(dy/H)*H;
     let d = Math.hypot(lx/25, dy/38), in1 = 1 - THREE.MathUtils.smoothstep(d, 0.72, 1.05);
     let dn = y - (face%2 ? 0.25 : 0.75)*H; dn -= Math.round(dn/H)*H;                    // small notch between holes
     const in2 = 1 - THREE.MathUtils.smoothstep(Math.hypot(lx/34, dn/9), 0.6, 1.1);
-    hgt[i] = -in1*9 - in2*4 + noise(x/W,y/H,48,32,5)*0.35;
+    hgt[i] = -in1*9 - in2*4 + grain(x/W,y/H)*0.35;
     shade[i] = 1 - in1*(0.62 - 0.25*Math.max(0,dy/38)) - in2*0.28;
   }
   return { map: canvasTex(W,H,d => { for (let i = 0; i < W*H; i++) { d[i*4]=d[i*4+1]=d[i*4+2]=shade[i]*255; d[i*4+3]=255; } }, true), normalMap: normalFrom(hgt,W,H,0.55) };
@@ -1186,12 +1191,12 @@ function placeBlob(m, x, y, z, dx=0, dz=0){
 let blobs = null; const blobMat = new THREE.MeshBasicMaterial({ color:0x1d0f05, map:blobTex, transparent:true, depthWrite:false });
 blobMat.onBeforeCompile = sh => { sh.vertexShader = 'attribute float dark; varying float vDark;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vDark = dark;'); sh.fragmentShader = 'varying float vDark;\n'+sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= vDark;'); };
 function drawBlobs(){
-  const all = lean(), max = nodes.length+rods.length; if (blobs) blobs.count = 0; if (!all) { if (blobs) blobs.visible = false; return; }
+  const max = nodes.length+rods.length, had = blobs ? blobs.count : -1;
   if (!blobs || blobs.instanceMatrix.count < max) { if (blobs) { scene.remove(blobs); blobs.geometry.dispose(); blobs.dispose(); } const n = Math.ceil(max*1.4)+200; blobs = new THREE.InstancedMesh(blobGeo.clone(), blobMat, n); blobs.geometry.setAttribute('dark', new THREE.InstancedBufferAttribute(new Float32Array(n), 1)); blobs.frustumCulled = false; blobs.count = 0; scene.add(blobs); }
-  const M = blobs.instanceMatrix, D = blobs.geometry.attributes.dark, q = M.array; let k = 0;
-  const put = b => { b.layers.mask = 0; if (!b.visible) return; const o = k*16, c = Math.cos(b.rotation.y), s = Math.sin(b.rotation.y), p = b.position, x = b.scale.x, z = b.scale.z; q[o] = c*x; q[o+1] = 0; q[o+2] = -s*x; q[o+3] = 0; q[o+4] = 0; q[o+5] = 1; q[o+6] = 0; q[o+7] = 0; q[o+8] = s*z; q[o+9] = 0; q[o+10] = c*z; q[o+11] = 0; q[o+12] = p.x; q[o+13] = p.y; q[o+14] = p.z; q[o+15] = 1; D.array[k++] = b.material.opacity; };
+  const M = blobs.instanceMatrix, D = blobs.geometry.attributes.dark, q = M.array; let k = 0, news = false;
+  const put = b => { b.layers.mask = 0; if (!b.visible) return; const o = k*16, c = Math.cos(b.rotation.y), s = Math.sin(b.rotation.y), p = b.position, x = b.scale.x, z = b.scale.z, dark = Math.fround(b.material.opacity); if (q[o] === Math.fround(c*x) && q[o+2] === Math.fround(-s*x) && q[o+10] === Math.fround(c*z) && q[o+12] === Math.fround(p.x) && q[o+14] === Math.fround(p.z) && q[o+15] === 1 && D.array[k] === dark) { k++; return; } news = true; q[o] = c*x; q[o+1] = 0; q[o+2] = -s*x; q[o+3] = 0; q[o+4] = 0; q[o+5] = 1; q[o+6] = 0; q[o+7] = 0; q[o+8] = s*z; q[o+9] = 0; q[o+10] = c*z; q[o+11] = 0; q[o+12] = p.x; q[o+13] = p.y; q[o+14] = p.z; q[o+15] = 1; D.array[k++] = dark; };
   for (const r of rods) put(r.blob); for (const n of nodes) put(n.blob);
-  blobs.count = k; blobs.visible = k > 0; M.clearUpdateRanges(); M.addUpdateRange(0, k*16); M.needsUpdate = true; D.clearUpdateRanges(); D.addUpdateRange(0, k); D.needsUpdate = true;
+  blobs.count = k; blobs.visible = k > 0; if (news || k !== had) { M.clearUpdateRanges(); M.addUpdateRange(0, k*16); M.needsUpdate = true; D.clearUpdateRanges(); D.addUpdateRange(0, k); D.needsUpdate = true; }
 }
 
 // ghost preview
@@ -1219,21 +1224,28 @@ function standsStill(){
 }
 function touchReflections(){ touchNo++; if (level && lean()) { if (nodes.length) nodes[0].stale = 2; return; } for (const n of nodes) n.stale = 2; }   // twice, so balls also settle inside each other
 function captureBall(n){
-  probe.renderTarget = n.cube; probe.position.set(n.x, n.y, n.z); n.mesh.visible = backdrop.visible = false;
-  scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; probe.update(renderer, scene); scene.matrixWorldAutoUpdate = true; n.mesh.material.envMap = n.cube.texture; n.mesh.visible = backdrop.visible = true; n.fresh = false; if (n.stale) n.stale--;
+  const own = n.mesh.material; probe.renderTarget = n.cube; probe.position.set(n.x, n.y, n.z); n.mesh.material = insideMat; backdrop.visible = false;      // the ball stays for its shadow; from inside it cannot be seen
+  scene.matrixWorldAutoUpdate = false; probe.update(renderer, scene); scene.matrixWorldAutoUpdate = true; n.mesh.material = own; own.envMap = n.cube.texture; backdrop.visible = true; n.fresh = false; if (n.stale) n.stale--;
 }
-let wasPeace = false;
+let wasPeace = false, shadeDue = true, shadeWas = 0; const insideMat = new THREE.MeshBasicMaterial();
+// Has anything that casts a shadow, or the sun, moved since the shadows were last drawn?
+function casters(o){
+  if (!o.visible) return; const p = o.position, q = o.quaternion, s = o.scale;
+  if (o.isMesh && o.castShadow && o.layers.mask & 1 || o.children.length) { mix(o.id); mix(p.x); mix(p.y); mix(p.z); if (stars.includes(o)) { mix(Math.round(o.children[0].rotation.y*25)); return; } mix(q.x); mix(q.y); mix(q.z); mix(q.w); mix(s.x); mix(s.y); mix(s.z); if (o.isMesh && o.castShadow) { mix(o.geometry.id); if (o.isInstancedMesh) { mix(o.count); mix(o.instanceMatrix.version); } } }
+  for (const c of o.children) casters(c);
+}
+function shadeNews(){ const c = sun.shadow.camera; mark = 7; mix(sun.position.x); mix(sun.position.y); mix(sun.position.z); mix(c.right); mix(c.top); mix(c.bottom); for (const o of scene.children) if (o !== backdrop) casters(o); if (mark !== shadeWas) { shadeWas = mark; shadeDue = true; } }
 function updateReflections(){
   if (!nodes.length) return; if (lean()) { landReflections(); return; }
   const ai = AIDS(), av = ai.map(o => o.visible); ai.forEach(o => { o.visible = false; }); const gr = ghostRod.visible, gb = ghostBall.visible; const gp = sheetGroup.visible; sheetGroup.visible = false; const ga = aids.visible, gs = streaks.visible; streaks.visible = false; ghostRod.visible = ghostBall.visible = aids.visible = false;
-  let first = true, budget = nodes.length > 14 ? 1 : 2; const peace = atPeace(), moving = mode === 'test' && !peace && frameNo%look().probe === 0; if (peace && !wasPeace) for (const n of nodes) n.stale = Math.max(n.stale, 1); wasPeace = peace;
-  const shoot = n => { renderer.shadowMap.autoUpdate = first; first = false; captureBall(n); };
+  let first = true, budget = nodes.length > 14 || look().taps < 1 ? 1 : 2; const peace = atPeace(), moving = mode === 'test' && !peace && frameNo%look().probe === 0; if (peace && !wasPeace) for (const n of nodes) n.stale = Math.max(n.stale, 1); wasPeace = peace;
+  const shoot = n => { if (first) { scene.updateMatrixWorld(); if (adaptive) for (const m of few.values()) m.geometry = coarser(m.userData.fine, 1); } first = false; renderer.shadowMap.autoUpdate = false; if (shadeDue) { renderer.shadowMap.needsUpdate = true; shadeDue = false; } captureBall(n); };
   for (const n of nodes) if (n.fresh && budget) { shoot(n); budget--; }
   for (let i = 0; i < nodes.length && budget; i++) {
     const n = nodes[probeAt++ % nodes.length];
     if (n.stale || moving) { shoot(n); budget--; }
   }
-  renderer.shadowMap.autoUpdate = true; aids.visible = ga; sheetGroup.visible = gp; streaks.visible = gs; ghostRod.visible = gr; ghostBall.visible = gb; ai.forEach((o,i) => { o.visible = av[i]; });
+  for (const m of few.values()) m.geometry = m.userData.fine; renderer.shadowMap.autoUpdate = true; aids.visible = ga; sheetGroup.visible = gp; streaks.visible = gs; ghostRod.visible = gr; ghostBall.visible = gb; ai.forEach((o,i) => { o.visible = av[i]; });
 }
 
 // ---------- state ----------
@@ -1263,7 +1275,7 @@ function steelMat(){
 const lean = () => !!level.land || !!level.heavy;     // big builds share their materials and are drawn in batches
 const solo = r => r.solo ??= !!r.curved;      // pieces that no batch holds
 function addNode(x, y, z, { base=false, locked=false, start=false, side=0, color=SILVER } = {}){
-  const lite = lean(); if (lite) landBalls.forEach(m => { m.envMap ||= roomCube.texture; }); const cube = lite ? null : new THREE.WebGLCubeRenderTarget(nodes.length < 36 ? 256 : 128, { type:THREE.HalfFloatType, generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter });
+  const lite = lean(); if (lite) landBalls.forEach(m => { m.envMap ||= roomCube.texture; }); const cube = lite ? null : new THREE.WebGLCubeRenderTarget(nodes.length < 36 && !(adaptive && fingers) ? 256 : 128, { type:THREE.HalfFloatType, generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter });
   // A plain cube-map lookup is a perfect mirror, which is what a polished ball is. It shows the room until its own capture is ready.
   const mesh = new THREE.Mesh(lite ? landBallGeo : ballGeo, lite ? landBalls[color] : steelMat());
   mesh.castShadow = true;
@@ -1338,19 +1350,21 @@ function findRings(pts, pairs){
 // Of all rings, the ones on the outside: look at the build from many directions and keep what is seen from enough of them.
 const LOOKS = Array.from({ length:44 }, (_,i) => { const y = 1-(i+0.5)/44*1.25, r = Math.sqrt(1-y*y), a = i*2.39996; return [Math.cos(a)*r, y, Math.sin(a)*r]; });
 function outerRings(pts, rings){
-  const seen = new Uint8Array(rings.length), tris = []; rings.forEach((f,i) => { for (let k = 2; k < f.ring.length; k++) tris.push([i, pts[f.ring[0]], pts[f.ring[k-1]], pts[f.ring[k]]]); });
+  const seen = new Uint8Array(rings.length), tris = []; rings.forEach((f,i) => { for (let k = 2; k < f.ring.length; k++) tris.push(i, f.ring[0], f.ring[k-1], f.ring[k]); }); const PX = new Float64Array(pts.length), PY = new Float64Array(pts.length), PZ = new Float64Array(pts.length);
   for (const d of LOOKS) {
-    const ux = d[2], uz = -d[0], ul = Math.hypot(ux, uz) || 1, U = [ux/ul, 0, uz/ul], V = [d[1]*U[2]-d[2]*U[1], d[2]*U[0]-d[0]*U[2], d[0]*U[1]-d[1]*U[0]], cells = new Map();
-    const sx = p => p[0]*U[0]+p[1]*U[1]+p[2]*U[2], sy = p => p[0]*V[0]+p[1]*V[1]+p[2]*V[2], sz = p => p[0]*d[0]+p[1]*d[1]+p[2]*d[2], key = (x,y) => (x+500)*1000+y+500;
-    for (const t of tris) {
-      const A = [1,2,3].map(k => sx(t[k])), B = [1,2,3].map(k => sy(t[k])), q = [t[0], A[0],B[0],sz(t[1]), A[1],B[1],sz(t[2]), A[2],B[2],sz(t[3])];
-      for (let x = Math.floor(Math.min(...A)); x <= Math.floor(Math.max(...A)); x++) for (let y = Math.floor(Math.min(...B)); y <= Math.floor(Math.max(...B)); y++) { const k = key(x,y), l = cells.get(k); l ? l.push(q) : cells.set(k, [q]); }
+    const ux = d[2], uz = -d[0], ul = Math.hypot(ux, uz) || 1, U = [ux/ul, 0, uz/ul], V = [d[1]*U[2]-d[2]*U[1], d[2]*U[0]-d[0]*U[2], d[0]*U[1]-d[1]*U[0]];
+    const sx = p => p[0]*U[0]+p[1]*U[1]+p[2]*U[2], sy = p => p[0]*V[0]+p[1]*V[1]+p[2]*V[2], sz = p => p[0]*d[0]+p[1]*d[1]+p[2]*d[2];
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; pts.forEach((p,i) => { const x = PX[i] = sx(p), y = PY[i] = sy(p); PZ[i] = sz(p); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }); x0 = Math.floor(x0); y0 = Math.floor(y0);
+    const w = Math.floor(x1)-x0+1, cells = Array.from({ length:w*(Math.floor(y1)-y0+1) }, () => []);      // which triangles lie over each square of the picture
+    for (let t = 0; t < tris.length; t += 4) {
+      const a = tris[t+1], b = tris[t+2], c = tris[t+3], u = Math.floor(Math.max(PX[a], PX[b], PX[c])), v = Math.floor(Math.max(PY[a], PY[b], PY[c]));
+      for (let x = Math.floor(Math.min(PX[a], PX[b], PX[c])); x <= u; x++) for (let y = Math.floor(Math.min(PY[a], PY[b], PY[c])); y <= v; y++) cells[(y-y0)*w+x-x0].push(t);
     }
     rings.forEach((f,i) => {
-      if (Math.abs(f.n[0]*d[0]+f.n[1]*d[1]+f.n[2]*d[2]) < 0.3) return; const x = sx(f.c), y = sy(f.c), z = sz(f.c)+0.06;
-      for (const [j,x0,y0,z0,x1,y1,z1,x2,y2,z2] of cells.get(key(Math.floor(x), Math.floor(y))) || []) {
-        if (j === i) continue; const D = (y1-y2)*(x0-x2)+(x2-x1)*(y0-y2); if (Math.abs(D) < 1e-6) continue;
-        const a = ((y1-y2)*(x-x2)+(x2-x1)*(y-y2))/D, b = ((y2-y0)*(x-x2)+(x0-x2)*(y-y2))/D, c = 1-a-b; if (a > 0 && b > 0 && c > 0 && a*z0+b*z1+c*z2 > z) return;
+      if (Math.abs(f.n[0]*d[0]+f.n[1]*d[1]+f.n[2]*d[2]) < 0.3) return; const x = sx(f.c), y = sy(f.c), z = sz(f.c)+0.06, l = cells[(Math.floor(y)-y0)*w+Math.floor(x)-x0] || [];
+      for (let e = 0; e < l.length; e++) {
+        const t = l[e]; if (tris[t] === i) continue; const a = tris[t+1], b = tris[t+2], c = tris[t+3], x0 = PX[a], y0 = PY[a], x1 = PX[b], y1 = PY[b], x2 = PX[c], y2 = PY[c], D = (y1-y2)*(x0-x2)+(x2-x1)*(y0-y2); if (Math.abs(D) < 1e-6) continue;
+        const k = ((y1-y2)*(x-x2)+(x2-x1)*(y-y2))/D, m = ((y2-y0)*(x-x2)+(x0-x2)*(y-y2))/D, n = 1-k-m; if (k > 0 && m > 0 && n > 0 && k*PZ[a]+m*PZ[b]+n*PZ[c] > z) return;
       }
       seen[i]++;
     });
@@ -1491,7 +1505,7 @@ function letFall(p, at, v, wild){
 }
 // Breaks a plate into pointed pieces that fly out from where it was hit.
 function shatter(p, x, y, z, v=[0,0,0], hard=1.6){
-  if (p.gone) return; const at = p.fall ? p.fall.at : inset(p.ring.map(m => m), cutPane(p).by), n = at.length; p.gone = true; braces = braces.filter(b => b.p !== p); gripRods(); clink(); if (shards.length > 1600) return;
+  if (p.gone) return; const at = p.fall ? p.fall.at : inset(p.ring.map(m => m), cutPane(p).by), n = at.length; p.gone = true; braces = braces.filter(b => b.p !== p); gripRods(); clink(x, y, z); if (shards.length > 1600) return;
   for (let i = 0; i < n; i++) { const a = at[i], b = at[(i+1)%n], m = [0,1,2].map(k => (a[k]+b[k])/2);
     for (const t of [[a, m, [x,y,z]], [m, b, [x,y,z]]]) { const o = [0,1,2].map(k => (t[0][k]+t[1][k]+t[2][k])/3-[x,y,z][k]), l = Math.hypot(...o) || 1, s = { shard:true, ring:{ length:3 }, color:p.color, age:1, cut:{ by:0, e:0, r:0, room:0.1 } }; letFall(s, t.map(q => [q[0], q[1], q[2], 0]), v.map((w,k) => w*0.6+o[k]/l*hard*(0.4+Math.random())), 9); shards.push(s); } }
 }
@@ -1519,10 +1533,7 @@ function runGlass(dt){
   for (const s of shards) dropFall(s.fall, dt); if (lost) gripRods();
 }
 let clinkAt = 0;
-function clink(){      // breaking glass: a few short high notes
-  if (!ac || performance.now()-clinkAt < 60) return; clinkAt = performance.now(); const now = ac.currentTime;
-  for (let i = 0; i < 6; i++) { const o = ac.createOscillator(), g = ac.createGain(), t = now+Math.random()*0.12; o.frequency.value = 2600+Math.random()*5200; o.connect(g); g.connect(master); g.gain.setValueAtTime(0.0001, now); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0004, t+0.09); o.start(now); o.stop(t+0.1); }
-}
+function clink(x, y, z){ if (!ac || performance.now()-clinkAt < 45) return; clinkAt = performance.now(); knock('glass', 9, { x, y, z }); }      // breaking glass
 const glassQ = new THREE.Quaternion(), glassV = new THREE.Vector3(), glassU = new THREE.Vector3();
 const resetGlass = () => { shards = []; braces = []; for (const p of panes) { p.fall = null; p.wide = null; p.crack = p.gone = false; } for (const r of rods) r.hold = 1; landPanesAt = ''; paneNo++; };
 // ---- saving: [colour, ball, ball, ball, …]
@@ -1815,7 +1826,7 @@ function bulgeFor(a, b){
 const newLook = (a, b, len, curved=tool.curved) => ({ len, curved, color:nextColor(tool.color), metal:tool.metal, bulge:bulgeFor(a,b) });
 
 // ---------- input ----------
-const ray = new THREE.Raycaster(), plane = new THREE.Plane(), ndc = new THREE.Vector2(), hit = new THREE.Vector3(), tmp = new THREE.Vector3();
+const ray = new THREE.Raycaster(); ray.layers.enable(1); const plane = new THREE.Plane(), ndc = new THREE.Vector2(), hit = new THREE.Vector3(), tmp = new THREE.Vector3();
 const benchPlane = new THREE.Plane(new THREE.Vector3(0,1,0), -R);
 
 const controls = new OrbitControls(camera, canvas);
@@ -2058,7 +2069,7 @@ function freePoint(e, s){
 function updateGhost(e){
   if (surfOn()) { aimOnSurf(e); return; }
   const s = drag.start; let S = SIZES[tool.size];
-  const target = pick(nodes.filter(n => n !== s && !connected(s,n) && dist(s,n) < 1.95), e, R*1.5, touchy ? 26 : 18);
+  const target = pick(nodes.filter(n => n !== s && dist(s,n) < 1.95 && !connected(s,n)), e, R*1.5, touchy ? 26 : 18);
   const spot = target ? null : pick(drag.spots, e, 0.13, touchy ? guideAim(s) ? 40 : 24 : 14);
   let end, valid = rodsLeft() > 0, why = valid ? '' : 'No rods left', len = S;
   if (target) { end = { x:target.x, y:target.y, z:target.z }; len = dist(s,target); if (!spans(len)) { valid = false; why = why || (anyLen() ? 'That gap is out of reach' : level.fixed ? 'No rod size fits that gap' : 'No fixed size fits that gap. Try Any length'); } }
@@ -2230,7 +2241,7 @@ function place({ start, target, end, len }, linkAll){
   if (!b) { b = addNode(end.x, end.y, end.z, { color:nextColor(tool.ball) }); step.addN.push(b); }
   step.addR.push(addRod(start, b, newLook(start, b, len)));
   if (linkAll && !target) for (const n of nodes) if (n !== b && rodsLeft() > 0 && Math.abs(dist(n,b)-len) < 0.04 && !connected(n,b) && !rodClash(n, b, tool)) step.addR.push(addRod(n, b, newLook(n, b, dist(n,b))));
-  follow(step); b.pop = start.pop = 1; sfx('snap'); commit(step);
+  follow(step); b.pop = start.pop = 1; sfx('snap', step.addR[0]); commit(step);
 }
 addEventListener('keydown', e => {
   if ($('saveBox').open || $('shotBox').open || $('shareBox').open || $('gotBox').open || $('giveBox').open || $('who').open || e.target.matches?.('input[type=text],input[type=email]')) return;
@@ -2503,12 +2514,30 @@ function drawBatches(){
   }
   lod = 0; for (const m of batches.values()) { m.visible = m.count > 0; if (m.visible) { for (const [a, k] of [[m.instanceMatrix,16],[m.instanceColor,3]]) if (a && (hue || k === 16)) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count*k); a.needsUpdate = true; } } }
 }
+// The rods of a small build: one batch for each model and material. The pieces themselves stay in the scene, for clicks, on a layer the camera does not see.
+const few = new Map(), fewMetal = new THREE.MeshStandardMaterial({ metalness:1, roughness:0.07, envMapIntensity:1.35 });
+function fewOf(o, mat, need){
+  const key = o.geometry.id+'|'+mat.id, old = few.get(key); if (old && old.instanceMatrix.count >= need) return old; if (old) { scene.remove(old); old.dispose(); }
+  const m = new THREE.InstancedMesh(o.geometry, mat, Math.max(32, Math.ceil(need*1.4))); m.frustumCulled = false; m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.setColorAt(0, WHITE); m.count = m.had = 0; m.userData.fine = o.geometry; scene.add(m); few.set(key, m); return m;
+}
+function drawFew(){
+  const big = lean(), apart = big || stressOn || sheetGroup.visible && tool.fade; for (const m of few.values()) { m.had = m.count; m.count = 0; m.news = false; }
+  if (!big) for (const r of rods) {
+    if (!apart) r.mesh.updateMatrixWorld();
+    for (const o of r.mesh.children) {
+      if (apart) { o.layers.mask = 1; continue; } o.layers.mask = 2; const body = o === r.mesh.children[0], m = fewOf(o, body ? r.metal ? fewMetal : batchMat[0] : o.material, body ? rods.length : rods.length*2), M = m.instanceMatrix.array, C = m.instanceColor.array, e = o.matrixWorld.elements, c = body ? o.material.color : WHITE, k = m.count++;
+      for (let i = 0, p = k*16; i < 16; i++, p++) { const v = Math.fround(e[i]); if (M[p] !== v) { M[p] = v; m.news = true; } }
+      if (C[k*3] !== Math.fround(c.r) || C[k*3+1] !== Math.fround(c.g) || C[k*3+2] !== Math.fround(c.b)) { c.toArray(C, k*3); m.news = true; }
+    }
+  }
+  for (const m of few.values()) { m.visible = m.count > 0; if (m.visible && (m.news || m.count !== m.had)) for (const [a, k] of [[m.instanceMatrix,16],[m.instanceColor,3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count*k); a.needsUpdate = true; } }
+}
 // One shared reflection of the room and the build for all balls of a landmark.
 const WHITE = new THREE.Color(0xffffff); let landShotAt = 0;
 function landReflections(){
   const now = performance.now(); if (!nodes.some(n => n.stale) || now-landShotAt < 350) return; landShotAt = now;
   const hide = [...AIDS(), aids, spot, ghostRod, ghostBall, sheetGroup, streaks, backdrop, hot, edge, ...hints, ...nodes.map(n => n.mesh), ...[...batches].filter(([k]) => k.startsWith('ball')).map(([,m]) => m)], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
-  probe.renderTarget = landCube; probe.position.set(0.6, Math.max(...nodes.map(n => n.y))*0.55+0.4, Math.max(...nodes.map(n => n.z))+0.9); probe.update(renderer, scene); landBalls.forEach(m => { m.envMap = landCube.texture; });
+  probe.renderTarget = landCube; probe.position.set(0.6, Math.max(...nodes.map(n => n.y))*0.55+0.4, Math.max(...nodes.map(n => n.z))+0.9); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; probe.update(renderer, scene); renderer.shadowMap.autoUpdate = shadeDue = true; landBalls.forEach(m => { m.envMap = landCube.texture; });
   hide.forEach((o,i) => { o.visible = was[i]; }); nodes.forEach(n => { n.stale = 0; });
 }
 
@@ -2528,10 +2557,11 @@ function syncLand(){
   const { plan } = land; land.rodAt = new Map(rods.map(r => [r.plan, r])); land.nodeAt = new Map(nodes.map(n => [n.plan, n]));
   const i = plan.rods.findIndex((_,i) => !land.rodAt.has(i)); land.stage = i < 0 ? plan.stages.length : plan.rods[i][3]; land.ready = [];
   const show = mode === 'build' && !demo && !watch && land.how !== 'expert', n = [0,0,0], hand = land.how === 'hands';
-  plan.rods.forEach(([a,b,h,st,,mt], i) => {
-    if (land.rodAt.has(i)) return; const k = st > land.stage ? 2 : land.nodeAt.has(a) || land.nodeAt.has(b) ? 0 : 1; if (!k) land.ready.push(i); if (hand && k === 2) return;
-    layHint(dotM, plan.pts[a], plan.pts[b], k === 0 ? 1.15 : 1); hints[k].setMatrixAt(n[k], dotM); if (!k) edge.setMatrixAt(n[0], dotM); hints[k].setColorAt(n[k]++, hintC.set(COLORS[h][mt ? 'm' : 'p']));
-  });
+  const H = show && (plan.hints ??= plan.rods.map(([a,b,h,,,mt]) => { const m = f => { layHint(dotM, plan.pts[a], plan.pts[b], f); return Float32Array.from(dotM.elements); }; return [m(1.15), m(1), new Float32Array(hintC.set(COLORS[h][mt ? 'm' : 'p']).toArray())]; }));      // worked out once per design, and only while the outline shows
+  for (let i = 0; i < plan.rods.length; i++) {
+    if (land.rodAt.has(i)) continue; const [a, b,, st] = plan.rods[i], k = st > land.stage ? 2 : land.nodeAt.has(a) || land.nodeAt.has(b) ? 0 : 1; if (!k) land.ready.push(i); if (hand && k === 2 || !show) continue;
+    const q = H[i], m = q[k ? 1 : 0]; hints[k].instanceMatrix.array.set(m, n[k]*16); if (!k) edge.instanceMatrix.array.set(m, n[0]*16); hints[k].instanceColor.array.set(q[2], n[k]++*3);
+  }
   edge.count = n[0]; edge.visible = show && n[0] > 0; edge.instanceMatrix.needsUpdate = true;
   drawTray(); hints.forEach((m,k) => { m.count = n[k]; m.visible = show && n[k] > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }); hot.visible = false;
 }
@@ -2581,9 +2611,10 @@ function finishStage(){   // builds the rest of this stage, rod by rod
   stopWatch();
   if (helper) { stopHelper(); return; } if (mode !== 'build' || land.stage >= land.plan.stages.length) return;
   const st = land.stage, per = Math.max(1, Math.round(land.plan.rods.filter(r => r[3] === st).length/60)); land.auto = blank();
-  helper = setInterval(() => { for (let k = 0; k < per; k++) if (land.stage === st && land.ready.length) { layRod(land.ready[0], land.auto); syncLand(); } sfx('snap'); updateUI(); if (land.stage !== st || !land.ready.length) { stopHelper(); landFull(); } }, 40);
+  helper = setInterval(() => { for (let k = 0; k < per; k++) { const i = firstReady(st); if (i < 0) break; layRod(i, land.auto); } sfx('snap'); updateUI(); if (land.stage !== st || !land.ready.length) { stopHelper(); landFull(); } }, 40);
   updateUI();
 }
+const firstReady = st => land.plan.rods.findIndex(([a,b,,s], i) => s === st && !land.rodAt.has(i) && (land.nodeAt.has(a) || land.nodeAt.has(b)));      // what syncLand would put first on its list
 const landWhole = () => land.rodAt.size === land.plan.rods.length;
 function landFull(){ if (!landWhole() || mode !== 'build') return; const at = land; showMsg('All rods in place', 'Now for the wind', 1100); setTimeout(() => { if (land === at && landWhole() && mode === 'build' && document.body.dataset.screen === 'game') toggleTest(); }, 1200); }
 function saveLand(){
@@ -2796,7 +2827,7 @@ function runCamera(dt){
 // ---------- photos & video ----------
 function cleanRender(){   // the build and the room, without any building aids
   const hide = [...AIDS(), aids, spot, ghostRod, ghostBall, sheetGroup, hot, edge, ...hints, ...(gridLines ? [gridLines] : [])], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
-  sun.shadow.radius = 1; viewShift(''); if (lean()) { sortDetail(true); wasRapid = false; drawBatches(); wasRapid = false; } renderer.render(scene, camera); hide.forEach((o,i) => { o.visible = was[i]; }); viewShift(); wake = 9;
+  sun.shadow.radius = 1; viewShift(''); if (lean()) { sortDetail(true); wasRapid = false; drawBatches(); wasRapid = false; } else drawFew(); shadeWas = 0; renderer.render(scene, camera); hide.forEach((o,i) => { o.visible = was[i]; }); viewShift(); wake = 9;
 }
 let shot = null;   // { blob, url, name, video }
 const shotName = ext => `${(level.title || 'MAGN35').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')}-${new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')}.${ext}`;
@@ -2980,10 +3011,10 @@ function shove(n, pen, e=0){
 let tapAt = 0;
 // Pieces that already rest on something stay silent: a hit counts only after a moment out of contact, at real speed.
 const HUSH = 0.25;
-function freshHit(o, speed){ const quiet = simT-(o.hitAt ?? -1) > HUSH; o.hitAt = simT; if (quiet) tapSound(speed); }
-function tapSound(speed){ const t = performance.now(); if (speed < 0.9 || t-tapAt < 45) return; tapAt = t; thud(Math.min(1, speed/5)); }
+function freshHit(o, speed, kind){ const d = simT-(o.hitAt ?? -1); o.hitAt = simT; if (d > HUSH || d < 0) tapSound(speed, kind, o); }
+function tapSound(speed, kind, o){ if (speed < (kind && kind !== 'steel' ? 1.5 : 0.9) || !ac) return; const t = performance.now(); if (t-tapAt < 45) { knock(kind || 'ball', speed, o); return; } tapAt = t; thud(Math.min(1, speed/5), kind, o, speed); }
 function collideGround(n, first){
-  const hitBy = pen => { if (first) { const v = -((n.x-n.ox)*sd.x+(n.y-n.oy)*sd.y+(n.z-n.oz)*sd.z)*120; freshHit(n, v); } rub(n, sd.x, sd.y, sd.z, shove(n, pen, first && OAK[1])); };
+  const hitBy = pen => { if (first) { const v = -((n.x-n.ox)*sd.x+(n.y-n.oy)*sd.y+(n.z-n.oz)*sd.z)*120; freshHit(n, v); if (!n.held) rollBy(n); } rub(n, sd.x, sd.y, sd.z, shove(n, pen, first && OAK[1])); };
   if (n.y < FLOOR+R) { sd.x = sd.z = 0; sd.y = 1; hitBy(FLOOR+R-n.y); }
   if (n.y >= solidTop+R) return;
   for (const b of solids) if (boxDistance(b, n.x, n.y, n.z) < R) { boxNormal(b, n.x, n.y, n.z); hitBy(R-sd.d); }
@@ -3008,7 +3039,7 @@ function collideRod(r, first){
     const s = deep.s, wa = inv(r.a), wb = inv(r.b), sum = (1-s)*(1-s)*wa + s*s*wb;
     if (r.curved) { const f = 4*r.bow*s*(1-s); if (f > 0.03) { const k = pen*0.5/f; r.bulge.x += sd.x*k; r.bulge.y += sd.y*k; r.bulge.z += sd.z*k; squareBow(r); } }   // a bow rolls out of the way first
     if (sum < 1e-6) return; const { a, b } = r, ka = (1-s)*wa/sum, kb = s*wb/sum, { x, y, z } = sd;
-    let dx = (1-s)*(a.x-a.ox)+s*(b.x-b.ox), dy = (1-s)*(a.y-a.oy)+s*(b.y-b.oy), dz = (1-s)*(a.z-a.oz)+s*(b.z-b.oz); const v = -(dx*x+dy*y+dz*z), up = first ? spring(v, OAK[+!!r.metal])*v : 0, k = r.debris ? pen : reachOf(pen, v), c = calmOf(k, v, up);
+    let dx = (1-s)*(a.x-a.ox)+s*(b.x-b.ox), dy = (1-s)*(a.y-a.oy)+s*(b.y-b.oy), dz = (1-s)*(a.z-a.oz)+s*(b.z-b.oz); const v = -(dx*x+dy*y+dz*z), up = first ? spring(v, OAK[+!!r.metal])*v : 0, k = r.debris ? pen : reachOf(pen, v), c = calmOf(k, v, up); if (first && r.L) freshHit(r, v*120, r.metal ? 'tube' : 'rod');
     dx = (1-s)*(a.x-a.v0x)+s*(b.x-b.v0x); dy = (1-s)*(a.y-a.v0y)+s*(b.y-b.v0y); dz = (1-s)*(a.z-a.v0z)+s*(b.z-b.v0z); const h = dx*x+dy*y+dz*z; dx -= x*h; dy -= y*h; dz -= z*h; const t = hyp(dx,dy,dz), f = t < 1e-9 ? 0 : Math.min(1, MU*(up ? v+up : k)/t), mx = x*k-dx*f, my = y*k-dy*f, mz = z*k-dz*f; if (!r.debris) lean2(r, s, (mx-x*c)/sum, (my-y*c)/sum, (mz-z*c)/sum);
     a.x += mx*ka; a.y += my*ka; a.z += mz*ka; b.x += mx*kb; b.y += my*kb; b.z += mz*kb;
     if (c) { a.ox += x*c*ka; a.oy += y*c*ka; a.oz += z*c*ka; b.ox += x*c*kb; b.oy += y*c*kb; b.oz += z*c*kb; }
@@ -3049,17 +3080,30 @@ function gapAt(p, q, s, t, chord=false){
   const a = p.a, b = p.b, c = q.a || q, d = q.b || q;
   cp.s = s; cp.t = t;
   cp.x = c.x+(d.x-c.x)*t - a.x-(b.x-a.x)*s; cp.y = c.y+(d.y-c.y)*t - a.y-(b.y-a.y)*s; cp.z = c.z+(d.z-c.z)*t - a.z-(b.z-a.z)*s;
-  if (!chord) for (const [r, f, sign] of [[p,s,-1],[q,t,1]]) if (r.curved) { const h = sign*4*r.bow*f*(1-f); cp.x += r.bulge.x*h; cp.y += r.bulge.y*h; cp.z += r.bulge.z*h; }
+  if (!chord) { if (p.curved) bowOut(p, s, -1); if (q.curved) bowOut(q, t, 1); }
   return cp.d = hyp(cp.x, cp.y, cp.z);
+}
+function bowOut(r, f, sign){ const h = sign*4*r.bow*f*(1-f), u = r.bulge; cp.x += u.x*h; cp.y += u.y*h; cp.z += u.z*h; }
+// Is there surely more than `far` between two pieces? Looks only at the boxes round them, bows included. It may miss a gap, but it never sees one that is not there.
+function apart(p, q, far){
+  const a = p.a, b = p.b, c = q.a || q, d = q.b || q; far += 1e-9;
+  for (let i = 0; i < 3; i++) {
+    let l, h, m, n, u, v; if (i === 0) { u = a.x; v = b.x; m = c.x; n = d.x; } else if (i === 1) { u = a.y; v = b.y; m = c.y; n = d.y; } else { u = a.z; v = b.z; m = c.z; n = d.z; }
+    if (u < v) { l = u; h = v; } else { l = v; h = u; } if (m > n) { const k = m; m = n; n = k; }
+    if (p.curved) { const k = p.bow*(i === 0 ? p.bulge.x : i === 1 ? p.bulge.y : p.bulge.z); if (k < 0) l += k; else h += k; } if (q.curved) { const k = q.bow*(i === 0 ? q.bulge.x : i === 1 ? q.bulge.y : q.bulge.z); if (k < 0) m += k; else n += k; }
+    if (m-h > far || l-n > far) return true;
+  }
+  return false;
 }
 // Points along a rod: its two ends, or five points on the bow.
 function pathOf(r){
-  if (r.curved) r.path.forEach((o,i) => { const s = i/4, h = 4*r.bow*s*(1-s); for (const k of ['x','y','z']) o[k] = r.a[k]+(r.b[k]-r.a[k])*s + r.bulge[k]*h; });
+  if (r.curved) { const { a, b, bulge:u, path:P, bow } = r; for (let i = 0; i < 5; i++) { const o = P[i], s = i/4, h = 4*bow*s*(1-s); o.x = a.x+(b.x-a.x)*s + u.x*h; o.y = a.y+(b.y-a.y)*s + u.y*h; o.z = a.z+(b.z-a.z)*s + u.z*h; } }
   return r.path;
 }
 // Closest approach of two rods (or a rod and a ball), piece by piece when curved.
-function closest(p, q){
-  const P = pathOf(p), Q = pathOf(q), np = P.length-1, nq = Q.length-1; let bestD = Infinity, S = 0, T = 0;
+// `drawn`: the points of both are up to date already.
+function closest(p, q, drawn=false){
+  const P = drawn ? p.path : pathOf(p), Q = drawn ? q.path : pathOf(q), np = P.length-1, nq = Q.length-1; let bestD = Infinity, best2 = Infinity, S = 0, T = 0;
   for (let i = 0; i < np; i++) for (let j = 0; j < nq; j++) {
     const a = P[i], b = P[i+1], c = Q[j], d = Q[j+1];
     const ux = b.x-a.x, uy = b.y-a.y, uz = b.z-a.z, vx = d.x-c.x, vy = d.y-c.y, vz = d.z-c.z, wx = a.x-c.x, wy = a.y-c.y, wz = a.z-c.z;
@@ -3067,8 +3111,9 @@ function closest(p, q){
     let s = den > 1e-6*uu*vv && vv > 0 ? clamp01((uv*vw-vv*uw)/den) : 0.5, t = 0;
     if (vv > 0) t = clamp01((uv*s+vw)/vv);
     s = clamp01((uv*t-uw)/uu);
-    const D = np*nq === 1 ? 0 : Math.hypot(wx+ux*s-vx*t, wy+uy*s-vy*t, wz+uz*s-vz*t);
-    if (D < bestD) { bestD = D; S = (i+s)/np; T = (j+t)/nq; }
+    if (np*nq === 1) { S = 0+s; T = 0+t; break; }
+    const x = wx+ux*s-vx*t, y = wy+uy*s-vy*t, z = wz+uz*s-vz*t, d2 = x*x+y*y+z*z; if (d2 > best2) continue;      // surely no nearer: no need for the slow exact root
+    const D = Math.hypot(x, y, z); if (D < bestD) { bestD = D; best2 = d2*(1+1e-12); S = (i+s)/np; T = (j+t)/nq; }
   }
   return gapAt(p, q, S, T);
 }
@@ -3081,9 +3126,9 @@ function buildContacts(){
       if (hub) {   // same ball: keep the angle open, measured at equal distance from the hub (close in, along the bow, for curves)
         const bent = p.curved || q.curved, m = bent ? 0.35 : Math.min(p.L, q.L), s = p.a === hub ? m/p.L : 1-m/p.L, t = q.a === hub ? m/q.L : 1-m/q.L;
         contacts.push({ p, q, s, t, hub, bent, min:Math.min(gapAt(p,q,s,t,!bent), 2*m*Math.sin(minAngle(p,q)/2)) });
-      } else contacts.push({ p, q, min:withinReach({ p, q }, 0.2) ? Math.min(closest(p,q), rodRadius(p)+rodRadius(q)) : rodRadius(p)+rodRadius(q) });
+      } else contacts.push({ p, q, min:withinReach(p, q, 0.2) ? Math.min(closest(p,q), rodRadius(p)+rodRadius(q)) : rodRadius(p)+rodRadius(q) });
     }
-    for (const n of nodes) if (n !== p.a && n !== p.b) contacts.push({ p, q:n, min:withinReach({ p, q:n }, 0.3) ? Math.min(closest(p,n), R+rodRadius(p)) : R+rodRadius(p) });
+    for (const n of nodes) if (n !== p.a && n !== p.b) contacts.push({ p, q:n, min:withinReach(p, n, 0.3) ? Math.min(closest(p,n), R+rodRadius(p)) : R+rodRadius(p) });
   }
 }
 // ---------- does a new piece physically fit? ----------
@@ -3122,13 +3167,15 @@ function rodClash(a, b, look){
 
 // Cheap per-step filter: only pairs that could touch.
 function nearContacts(){
-  if (links.length) { const own = c => c.p.debris && (c.p.n[0] === c.q || c.p.n[1] === c.q); if (allContacts) return contacts.filter(c => !c.p.broken && !c.q.broken && !own(c) && (c.hub ? gapAt(c.p, c.q, c.s, c.t, !c.bent) : closest(c.p, c.q)) < c.min+0.05); return contacts.filter(c => !c.p.broken && !c.q.broken && !own(c) && (c.hub || withinReach(c, 0.3))); }
-  if (allContacts) return contacts.filter(c => !c.p.broken && !c.q.broken && (c.hub ? gapAt(c.p, c.q, c.s, c.t, !c.bent) : closest(c.p, c.q)) < c.min+0.05);      // one look per step is enough
-  return contacts.filter(({ p, q, hub }) => {
-    return !p.broken && !q.broken && (hub || withinReach({ p, q }, 0.3));
-  });
+  const near = [], held = links.length > 0, once = !!allContacts; if (once) drawPaths();      // in big builds one look per step is enough
+  for (let i = 0; i < contacts.length; i++) {
+    const c = contacts[i], { p, q } = c; if (p.broken || q.broken || held && p.debris && (p.n[0] === q || p.n[1] === q)) continue;
+    if (once ? c.hub ? gapAt(p, q, c.s, c.t, !c.bent) < c.min+0.05 : !apart(p, q, c.min+0.05) && closest(p, q, true) < c.min+0.05 : c.hub || withinReach(p, q, 0.3)) near.push(c);
+  }
+  return near;
 }
-function withinReach({ p, q }, extra){
+const drawPaths = () => { for (const r of rods) if (r.curved) pathOf(r); for (const r of bridges) if (r.curved) pathOf(r); for (const r of debris) if (r.curved) pathOf(r); };
+function withinReach(p, q, extra){
   const c = q.a || q, d = q.b || q, reach = (p.L + (q.L || 0))/2 + extra + p.bow + (q.bow || 0);
   const x = (p.a.x+p.b.x-c.x-d.x)/2, y = (p.a.y+p.b.y-c.y-d.y)/2, z = (p.a.z+p.b.z-c.z-d.z)/2;
   return x*x+y*y+z*z < reach*reach;
@@ -3143,14 +3190,15 @@ function meetAt(a, b, s, c, d, t, pen, len, grip, e, pr, qr){
 }
 function push(n, k){ k *= inv(n); if (k) { n.x += cp.x*k; n.y += cp.y*k; n.z += cp.z*k; } }
 function solveContact(c, first){
-  const { p, q } = c, d = c.hub ? gapAt(p, q, c.s, c.t, !c.bent) : closest(p, q);
+  const { p, q } = c; if (!c.hub && !(first && rush) && apart(p, q, c.min)) return;
+  const d = c.hub ? gapAt(p, q, c.s, c.t, !c.bent) : closest(p, q);
   if (first && rush && !c.hub) {
     const e = q.a || q, f = q.b || q, { s, t, x, y, z } = cp, was = (k, o) => cp[k]-(1-t)*(e[k]-e[o])-t*(f[k]-f[o])+(1-s)*(p.a[k]-p.a[o])+s*(p.b[k]-p.b[o]);
     if (passed(x, y, z, was('x','ox'), was('y','oy'), was('z','oz'), c.min)) { cp.x = -x; cp.y = -y; cp.z = -z; meetAt(p.a, p.b, s, e, f, t, c.min+d, d || 1e-6, 0, SPRING[+!!p.metal+(!q.a || q.metal ? 1 : 0)], p, q); return; }
   }
   if (d >= c.min || d < 1e-6) return;
   const { s, t } = cp, w = inv, ball = !q.a;
-  if (!c.hub) { const m = +!!p.metal+(ball || q.metal ? 1 : 0); meetAt(p.a, p.b, s, q.a || q, q.b || q, t, c.min-d, d, ball && q.held === 0 ? ROLL : HOLDS[m], first && SPRING[m], p, q); return; }
+  if (!c.hub) { const m = +!!p.metal+(ball || q.metal ? 1 : 0); if (first) knockPair(p, q, closing(p, q, s, t, d), m); meetAt(p.a, p.b, s, q.a || q, q.b || q, t, c.min-d, d, ball && q.held === 0 ? ROLL : HOLDS[m], first && SPRING[m], p, q); return; }
   const sum = (1-s)*(1-s)*w(p.a) + s*s*w(p.b) + (ball ? w(q) : (1-t)*(1-t)*w(q.a) + t*t*w(q.b)); if (sum < 1e-6) return;
   const k = Math.min(c.min-d, 0.05)/d/sum;
   push(p.a, -k*(1-s)); push(p.b, -k*s); if (!c.hub) { if (!p.debris) lean2(p, s, -cp.x*k, -cp.y*k, -cp.z*k); if (!ball && !q.debris) lean2(q, t, cp.x*k, cp.y*k, cp.z*k); }
@@ -3219,13 +3267,15 @@ function eachNear(list, reach, found){
   const put = (map, o, x, y, z) => { const k = cellOf(x,y,z), g = map.get(k); if (g) g.push(o); else map.set(k, [o]); }, G = new Map(), B = new Map();
   for (const r of list) { r.mx = (r.a.x+r.b.x)/2; r.my = (r.a.y+r.b.y)/2; r.mz = (r.a.z+r.b.z)/2; r.go = reach(r); } for (const n of nodes) n.go = reach(n);
   list.sort((p, q) => q.go-p.go).forEach((r,i) => { r.near = i; put(G, r, r.mx, r.my, r.mz); }); for (const n of nodes) put(B, n, n.x, n.y, n.z);
-  const around = (x, y, z, d, map, f) => { const u = Math.floor((x-d)/GRIDC), U = Math.floor((x+d)/GRIDC), v = Math.floor((y-d)/GRIDC), V = Math.floor((y+d)/GRIDC), w = Math.floor((z-d)/GRIDC), W = Math.floor((z+d)/GRIDC); for (let i = u; i <= U; i++) for (let j = v; j <= V; j++) for (let k = w; k <= W; k++) { const g = map.get((i+512)*1048576+(j+512)*1024+k+512); if (g) for (const o of g) f(o); } };
+  const hits = []; let many = 0;      // the pieces of every cell within d, cell by cell
+  const around = (x, y, z, d, map) => { many = 0; const u = Math.floor((x-d)/GRIDC), U = Math.floor((x+d)/GRIDC), v = Math.floor((y-d)/GRIDC), V = Math.floor((y+d)/GRIDC), w = Math.floor((z-d)/GRIDC), W = Math.floor((z+d)/GRIDC); for (let i = u; i <= U; i++) for (let j = v; j <= V; j++) for (let k = w; k <= W; k++) { const g = map.get((i+512)*1048576+(j+512)*1024+k+512); if (g) for (let e = 0; e < g.length; e++) hits[many++] = g[e]; } };
   const meet = (p, n) => { if (n === p.a || n === p.b) return; const x = p.mx-n.x, y = p.my-n.y, z = p.mz-n.z, w = p.L/2+0.24+p.go+n.go+p.bow; if (x*x+y*y+z*z < w*w) found(p, n, p.go+n.go); };
   for (const p of list) {
-    around(p.mx, p.my, p.mz, p.L/2+p.bow+1.02+2*p.go, G, q => { if (q.near <= p.near) return; const x = p.mx-q.mx, y = p.my-q.my, z = p.mz-q.mz, w = (p.L+q.L)/2+0.15+p.go+q.go+p.bow+q.bow; if (x*x+y*y+z*z < w*w) found(p, q, p.go+q.go); });
-    around(p.mx, p.my, p.mz, p.L/2+p.bow+0.24+2*p.go, B, n => { if (n.go <= p.go) meet(p, n); });
+    const { mx, my, mz, near, go, bow, L } = p; around(mx, my, mz, L/2+bow+1.02+2*go, G);
+    for (let i = 0; i < many; i++) { const q = hits[i]; if (q.near <= near) continue; const x = mx-q.mx, y = my-q.my, z = mz-q.mz, w = (L+q.L)/2+0.15+go+q.go+bow+q.bow; if (x*x+y*y+z*z < w*w) found(p, q, go+q.go); }
+    around(mx, my, mz, L/2+bow+0.24+2*go, B); for (let i = 0; i < many; i++) { const n = hits[i]; if (n.go <= go) meet(p, n); }
   }
-  for (const n of nodes) if (n.go > 0.0601) around(n.x, n.y, n.z, 1.4+2*n.go, G, p => { if (n.go > p.go) meet(p, n); });
+  for (const n of nodes) if (n.go > 0.0601) { around(n.x, n.y, n.z, 1.4+2*n.go, G); for (let i = 0; i < many; i++) { const p = hits[i]; if (n.go > p.go) meet(p, n); } }
 }
 const pairKey = (p, q) => { const a = p.no ??= ++pieceNo, b = q.no ??= ++pieceNo; return a < b ? a*4194304+b : b*4194304+a; };
 const hubOf = (p, q) => !q.a ? null : p.a === q.a || p.a === q.b ? p.a : p.b === q.a || p.b === q.b ? p.b : null;
@@ -3237,7 +3287,7 @@ function startNear(){
     if (hub) {
       const bent = p.curved || q.curved, m = bent ? 0.35 : Math.min(p.L, q.L), s = p.a === hub ? m/p.L : 1-m/p.L, t = q.a === hub ? m/q.L : 1-m/q.L;
       allContacts.set(pairKey(p,q), { p, q, s, t, hub, bent, min:Math.min(gapAt(p,q,s,t,!bent), 2*m*Math.sin(minAngle(p,q)/2)) });
-    } else { const d = closest(p, q); if (d < full) allContacts.set(pairKey(p,q), { p, q, min:d }); }
+    } else if (!apart(p, q, full)) { const d = closest(p, q); if (d < full) allContacts.set(pairKey(p,q), { p, q, min:d }); }
   });
 }
 let asleep = false, restT = 0;
@@ -3248,10 +3298,11 @@ function sortNear(){
   // a heap that has come to rest stays put, which also gives the computer a rest
   if (debris.length) { const all = nodes.map(paceOf).concat(debris.map(d => paceOf(d.a))).sort((a,b) => a-b); restT = all[Math.floor(all.length*0.93)] < 0.25 ? restT+wait : 0; if (restT > 1) { asleep = true; for (const n of nodes.concat(debris.flatMap(d => [d.a, d.b]))) { n.ox = n.v0x = n.x; n.oy = n.v0y = n.y; n.oz = n.v0z = n.z; } return; } }
   const reach = o => Math.min(0.5, 0.06+(o.a ? Math.max(speedOf(o.a), speedOf(o.b)) : speedOf(o))*wait*1.3);
-  eachNear(rods.filter(r => !r.broken).concat(bridges, debris.filter(d => !d.bridge)), reach, (p, q, room) => {
+  drawPaths(); eachNear(rods.filter(r => !r.broken).concat(bridges, debris.filter(d => !d.bridge)), reach, (p, q, room) => {
+    if (apart(p, q, 0.2221+room)) return;      // two rods on one ball are never apart, and no pair needs more room than a rod and a ball
     const k = pairKey(p,q); let c = allContacts.get(k); if (!c && (p.d || q.d) && q.a && !p.debris && !q.debris && hubOf(p, q)) allContacts.set(k, c = pairUp(p, q));
     if (c?.hub) { if (gapAt(p, q, c.s, c.t, !c.bent) < c.min*1.5) contacts.push(c); return; }
-    if (closest(p, q) > (c ? c.min : 0.22)+room) return;
+    if (closest(p, q, true) > (c ? c.min : 0.22)+room) return;
     if (!c) allContacts.set(k, c = { p, q, min:rodRadius(p)+(q.a ? rodRadius(q) : R) }); contacts.push(c);
   });
   loosePairs = []; const line = [...nodes].sort((a,b) => a.x-b.x);      // balls that no rod joins can bump into each other
@@ -3322,12 +3373,11 @@ function quickPairs(wait, first=false){
     vel[i*4+3] = Math.sqrt(spin);
   }
   order.sort((p, q) => lo[p*3]-lo[q*3]);
+  quickGrid(order);
   for (let x = 0, N = order.length; x < N; x++) {
-    const i = order[x], i3 = i*3, end = hi[i3], hy = hi[i3+1], ly = lo[i3+1], hz = hi[i3+2], lz = lo[i3+2], ai = A[i], bi = B[i];
-    for (let y = x+1; y < N; y++) {
-      const j = order[y], j3 = j*3; if (lo[j3] > end) break;
-      if (lo[j3+1] > hy || hi[j3+1] < ly || lo[j3+2] > hz || hi[j3+2] < lz) continue;
-      const aj = A[j], bj = B[j], hub = ai === aj || ai === bj ? ai : bi === aj || bi === bj ? bi : -1;
+    const i = order[x], ai = A[i], bi = B[i], many = quickLook(x);
+    for (let e = 0; e < many; e++) {
+      const j = order[qg.hits[e]], aj = A[j], bj = B[j], hub = ai === aj || ai === bj ? ai : bi === aj || bi === bj ? bi : -1;
       let s = -1, t = -1, min = rad[i]+rad[j];
       if (hub >= 0) {
         if (i >= n0 && i < n0+n || j >= n0 && j < n0+n) continue;      // a rod and the ball it holds on to
@@ -3346,6 +3396,29 @@ function quickPairs(wait, first=false){
     }
   }
   Q.nc = nc;
+}
+// Pieces sorted along x, and filed in cells of height and depth. For piece x: every later one whose box overlaps its own, in the order of the sorting.
+const QG = 32, QS = 1.5, qg = { room:0, at:new Int32Array(QG*QG+1), next:new Int32Array(QG*QG), hits:[] };
+const qCell = (v, base) => { const c = (v-base)/QS | 0; return c < 0 ? 0 : c > QG-1 ? QG-1 : c; };
+function quickGrid(order){
+  const { lo, hi } = quick, N = order.length, g = qg; if (g.room < N) { g.room = N*2; g.box = new Float64Array(g.room*6); g.cell = new Uint8Array(g.room*4); g.seen = new Int32Array(g.room); }
+  const { box, cell, at, next } = g; at.fill(0); g.seen.fill(-1);
+  for (let x = 0; x < N; x++) {
+    const i = order[x]*3, k = x*6, c = x*4; box[k] = lo[i]; box[k+1] = hi[i]; box[k+2] = lo[i+1]; box[k+3] = hi[i+1]; box[k+4] = lo[i+2]; box[k+5] = hi[i+2];
+    const u = cell[c] = qCell(lo[i+1], FLOOR-1), U = cell[c+1] = qCell(hi[i+1], FLOOR-1), v = cell[c+2] = qCell(lo[i+2], -24), V = cell[c+3] = qCell(hi[i+2], -24); for (let y = u; y <= U; y++) for (let z = v; z <= V; z++) at[y*QG+z+1]++;
+  }
+  for (let c = 0; c < QG*QG; c++) { at[c+1] += at[c]; next[c] = at[c]; } const all = at[QG*QG]; if (!(g.list?.length >= all)) g.list = new Int32Array(all*2); const list = g.list;
+  for (let x = 0; x < N; x++) { const c = x*4; for (let y = cell[c]; y <= cell[c+1]; y++) for (let z = cell[c+2]; z <= cell[c+3]; z++) list[next[y*QG+z]++] = x; }
+  for (let c = 0; c < QG*QG; c++) next[c] = at[c];
+}
+function quickLook(x){
+  const { box, cell, at, next, list, seen, hits } = qg, k = x*6, c = x*4, end = box[k+1], ly = box[k+2], hy = box[k+3], lz = box[k+4], hz = box[k+5]; let n = 0;
+  for (let y = cell[c]; y <= cell[c+1]; y++) for (let z = cell[c+2]; z <= cell[c+3]; z++) {
+    const g = y*QG+z, stop = at[g+1], had = n;
+    for (let e = ++next[g]; e < stop; e++) { const j = list[e], m = j*6; if (box[m] > end) break; if (seen[j] === x || box[m+2] > hy || box[m+3] < ly || box[m+4] > hz || box[m+5] < lz) continue; seen[j] = x; hits[n++] = j; }
+    if (had) for (let e = had; e < n; e++) { const j = hits[e]; let f = e-1; while (f >= 0 && hits[f] > j) { hits[f+1] = hits[f]; f--; } hits[f+1] = j; }
+  }
+  return n;
 }
 function quickGap(X, a, b, c, d){      // squared distance between two capsules' centre lines
   const ux = X[b]-X[a], uy = X[b+1]-X[a+1], uz = X[b+2]-X[a+2], vx = X[d]-X[c], vy = X[d+1]-X[c+1], vz = X[d+2]-X[c+2], wx = X[a]-X[c], wy = X[a+1]-X[c+1], wz = X[a+2]-X[c+2];
@@ -3368,12 +3441,12 @@ function quickContacts(first){
     if (first && fast && cs[c] < 0 && passed(x, y, z, x-(1-t)*(X[e]-O[e])-t*(X[f]-O[f])+(1-s)*(X[a]-O[a])+s*(X[b]-O[b]), y-(1-t)*(X[e+1]-O[e+1])-t*(X[f+1]-O[f+1])+(1-s)*(X[a+1]-O[a+1])+s*(X[b+1]-O[b+1]), z-(1-t)*(X[e+2]-O[e+2])-t*(X[f+2]-O[f+2])+(1-s)*(X[a+2]-O[a+2])+s*(X[b+2]-O[b+2]), min)) { x = -x; y = -y; z = -z; through = 2*Math.sqrt(d2); }
     if (d2 >= min*min && !through) { if (first && d2 > (min+0.05)*(min+0.05)) off[c] = 1; continue; } if (d2 < 1e-12) continue;
     const d = Math.sqrt(d2), k0 = (1-s)*W[pa], k1 = s*W[pb], k2 = (1-t)*W[qa], k3 = t*W[qb], sum = (1-s)*k0+s*k1+(1-t)*k2+t*k3; if (sum < 1e-6) continue;
-    if (first && i >= n0 && j >= n0 && i < n0+n && j < n0+n) freshHit(quick.pts[pa], (min-d)*60);
+    if (first && i >= n0 && j >= n0 && i < n0+n && j < n0+n) freshHit(quick.pts[pa], (min-d)*60, 'steel');
     let k = Math.min(min-d, 0.05)/d/sum, gx = x*k, gy = y*k, gz = z*k;
     if (cs[c] < 0) {      // the same as meetAt
       const nx = x/d, ny = y/d, nz = z/d, s1 = 1-s, t1 = 1-t, m = steel[i]+steel[j], rolls = i >= n0 && i < n0+n && !pts[pa].held || j >= n0 && j < n0+n && !pts[qa].held;
       let dx = t1*(X[e]-O[e])+t*(X[f]-O[f])-s1*(X[a]-O[a])-s*(X[b]-O[b]), dy = t1*(X[e+1]-O[e+1])+t*(X[f+1]-O[f+1])-s1*(X[a+1]-O[a+1])-s*(X[b+1]-O[b+1]), dz = t1*(X[e+2]-O[e+2])+t*(X[f+2]-O[f+2])-s1*(X[a+2]-O[a+2])-s*(X[b+2]-O[b+2]);
-      const v = -(dx*nx+dy*ny+dz*nz), up = first ? spring(v, SPRING[m])*v : 0, l = calmOf(k = reachOf(min-d+through, v), v, up)/sum;
+      const v = -(dx*nx+dy*ny+dz*nz), up = first ? spring(v, SPRING[m])*v : 0, l = calmOf(k = reachOf(min-d+through, v), v, up)/sum; if (first && (i < n0 || i >= n0+n || j < n0 || j >= n0+n)) knockPair(obj[i], obj[j], v*120, m);
       dx = t1*(X[e]-V[e])+t*(X[f]-V[f])-s1*(X[a]-V[a])-s*(X[b]-V[b]); dy = t1*(X[e+1]-V[e+1])+t*(X[f+1]-V[f+1])-s1*(X[a+1]-V[a+1])-s*(X[b+1]-V[b+1]); dz = t1*(X[e+2]-V[e+2])+t*(X[f+2]-V[f+2])-s1*(X[a+2]-V[a+2])-s*(X[b+2]-V[b+2]); const h = dx*nx+dy*ny+dz*nz; dx -= nx*h; dy -= ny*h; dz -= nz*h;
       const q = Math.sqrt(dx*dx+dy*dy+dz*dz), g = q < 1e-9 ? 0 : Math.min(1, (rolls ? ROLL : HOLDS[m])*(up ? v+up : k)/q); gx = (nx*k-dx*g)/sum; gy = (ny*k-dy*g)/sum; gz = (nz*k-dz*g)/sum; const px = gx-nx*l, py = gy-ny*l, pz = gz-nz*l; if (i < n0) lean2(obj[i], s, -px, -py, -pz); if (j < n0) lean2(obj[j], t, px, py, pz);
       if (l) { const lx = nx*l, ly = ny*l, lz = nz*l; O[a] -= lx*k0; O[a+1] -= ly*k0; O[a+2] -= lz*k0; O[b] -= lx*k1; O[b+1] -= ly*k1; O[b+2] -= lz*k1; O[e] += lx*k2; O[e+1] += ly*k2; O[e+2] += lz*k2; O[f] += lx*k3; O[f+1] += ly*k3; O[f+2] += lz*k3; }
@@ -3392,7 +3465,7 @@ function quickSolids(list, first){      // rods against the table and the floor
     const y1 = ay < by ? by : ay, x0 = Math.min(X[a], X[b]), x1 = Math.max(X[a], X[b]), z0 = Math.min(X[a+2], X[b+2]), z1 = Math.max(X[a+2], X[b+2]);
     for (let k = 0; k < solids.length; k++) { const s = solids[k]; if (y0 < s.y1+0.1 && y1 > s.y0-0.1 && x0 < s.x1+0.1 && x1 > s.x0-0.1 && z0 < s.z1+0.1 && z1 > s.z0-0.1) { near = true; break; } }
     if (near) { quickOut(A[i]); quickOut(B[i]); collideRod(obj[i], first); quickIn(A[i]); quickIn(B[i]); }
-    else if (i >= n0) { const e = first && OAK[steel[i]]; if (ay < FLOOR+rad[i]) quickFloor(a, rad[i], e); if (by < FLOOR+rad[i]) quickFloor(b, rad[i], e); }
+    else if (i >= n0) { const e = first && OAK[steel[i]]; if (first && y0 < FLOOR+rad[i]) freshHit(obj[i], Math.max(quick.O[a+1]-ay, quick.O[b+1]-by)*120, steel[i] ? 'tube' : 'rod'); if (ay < FLOOR+rad[i]) quickFloor(a, rad[i], e); if (by < FLOOR+rad[i]) quickFloor(b, rad[i], e); }
   }
 }
 function quickRods(list, pull){      // every rod back to its own length
@@ -3417,7 +3490,7 @@ function quickStep(dt){
     const v = []; let top = 0; for (let i = 0; i < n; i++) { const k = i*3, x = X[k]-O[k], y = X[k+1]-O[k+1], z = X[k+2]-O[k+2], s = Math.sqrt(x*x+y*y+z*z)*120; v.push(s); if (s > top) top = s; }
     const wait = top > 1.5 ? 0.05 : 0.15; Q.next = simT+wait; Q.fast = top > 8 || !!lab?.ball || debris.some(d => speedOf(d.a) > 8);
     // a heap that has come to rest stays put, which also gives the computer a rest
-    if (debris.length) { v.length = 0; for (const p of nodes) v.push(paceOf(p)); for (const d of debris) v.push(paceOf(d.a)); v.sort((a,b) => a-b); restT = v[Math.floor(v.length*0.93)] < 0.25 ? restT+wait : 0; if (restT > 1) { asleep = true; for (const p of pts) { p.ox = p.v0x = p.x; p.oy = p.v0y = p.y; p.oz = p.v0z = p.z; } return; } }
+    if (debris.length) { v.length = 0; for (const p of nodes) v.push(paceOf(p)); for (const d of debris) v.push(paceOf(d.a)); restT = Float64Array.from(v).sort()[Math.floor(v.length*0.93)] < 0.25 ? restT+wait : 0; if (restT > 1) { asleep = true; for (const p of pts) { p.ox = p.v0x = p.x; p.oy = p.v0y = p.y; p.oz = p.v0z = p.z; } return; } }
     quickPairs(wait*1.25);
   }
   const wx = wind.x*dt*dt, wy = (G+wind.y)*dt*dt, wz = wind.z*dt*dt;
@@ -3429,6 +3502,7 @@ function quickStep(dt){
   pull.fill(0); quickRods(Q.loose, null);
   for (let it = 0; it < ITER; it++) {
     quickRods(Q.live, pull); if (braces.length) quickBraces();
+    if (wreckNear) wreckPush(it === 0);
     if (it % 4 === 3) { quickContacts(it === 3); quickRods(Q.loose, null); if (links.length) quickLinks(); quickSolids(Q.live, it === 3); quickSolids(Q.loose, it === 3); }
     for (let i = 0; i < n; i++) {
       const k = i*3, y = X[k+1]; if (y >= solidTop+R || !W[i]) continue; const x = X[k], z = X[k+2]; let near = y < FLOOR+R && (!it || !pts[i].held);
@@ -3437,9 +3511,9 @@ function quickStep(dt){
     }
   }
   if (links.length) quickLinks(); quickScatter(); settle(pts); if (braces.length) strainGlass(dt); if (debris.length) checkLinks(dt); let snapped = false;
-  for (const i of [...Q.live]) {
-    const r = obj[i]; if (letsGo(r, pull[i], dt)) { if (r.d) { unbridge(r.d, weakEnd(r)); sfx('snap'); snapped = true; continue; } r.broken = true; dropRod(r); sfx('snap'); snapped = true; }
-  }
+  relinkOnce(() => { for (const i of [...Q.live]) {
+    const r = obj[i]; if (letsGo(r, pull[i], dt)) { if (r.d) { unbridge(r.d, weakEnd(r)); sfx('snap', r, 'off'); snapped = true; continue; } r.broken = true; dropRod(r); sfx('snap', r, 'off'); snapped = true; }
+  } });
   if (snapped) { Q.live = Q.live.filter(i => !dead[i]); Q.next = Math.min(Q.next, simT+0.03); }
 }
 function quickDrop(r, d){      // rod r came loose and is now the free body d
@@ -3459,22 +3533,24 @@ function step(dt){
   for (let it = 0; it < ITER; it++) {
     for (const r of moving) { const d = dist(r.a, r.b) || 1e-6, w = inv(r.a)+inv(r.b); if (w) r.pull += (d-r.L)/w; separate(r.a, r.b, r.L, d); }
     for (const e of braces) { const d = dist(e.a, e.b) || 1e-6, w = inv(e.a)+inv(e.b); if (w) e.pull += (d-e.L)/w; separate(e.a, e.b, e.L, d); }
-    for (const pr of loosePairs) { const [a, b] = pr, d = dist(a, b); if (d < 2*R && d > 1e-6) { if (!it) freshHit(pr, (2*R-d)*60); cp.x = b.x-a.x; cp.y = b.y-a.y; cp.z = b.z-a.z; meetAt(a, a, 0, b, b, 0, 2*R-d, d, a.held && b.held ? HOLDS[2] : ROLL, !it && SPRING[2]); } }
+    for (const pr of loosePairs) { const [a, b] = pr, d = dist(a, b); if (d < 2*R && d > 1e-6) { if (!it) freshHit(pr, (2*R-d)*60, 'steel'); cp.x = b.x-a.x; cp.y = b.y-a.y; cp.z = b.z-a.z; meetAt(a, a, 0, b, b, 0, 2*R-d, d, a.held && b.held ? HOLDS[2] : ROLL, !it && SPRING[2]); } }
+    if (wreckNear) wreckPush(it === 0);
     if (it % 4 === 3) { for (const c of near) solveContact(c, it === 3); if (links.length) solveLinks(); for (const r of moving) collideRod(r, it === 3); }
     for (const n of nodes) if (!n.pinned) collideGround(n, !it);
   }
   if (links.length) solveLinks(); settle(points); if (braces.length) strainGlass(dt); if (debris.length) checkLinks(dt);
-  for (const r of live) {
-    if (letsGo(r, r.pull, dt)) { if (r.d) { unbridge(r.d, weakEnd(r)); sfx('snap'); continue; } r.broken = true; dropRod(r); sfx('snap'); }
-  }
+  relinkOnce(() => { for (const r of live) {
+    if (letsGo(r, r.pull, dt)) { if (r.d) { unbridge(r.d, weakEnd(r)); sfx('snap', r, 'off'); continue; } r.broken = true; dropRod(r); sfx('snap', r, 'off'); }
+  } });
 }
 
 // A rod that lets go becomes a loose body with two light ends of its own, solid to balls, rods, blocks and other loose rods.
 function dropRod(r){
+  const no = rods.indexOf(r);
   looseGlass(r); carry2(r, -1); r.a.held--; r.b.held--;
   const rad = rodRadius(r), s0 = (R+rad)/r.L, h0 = 4*r.bow*s0*(1-s0), { a, b, bulge } = r;
-  const end = (p, q) => { const e = { w:2/rodWeight(r), pinned:false, v:{} }; for (const k of ['x','y','z']) { e[k] = p[k]+(q[k]-p[k])*s0 + bulge[k]*h0; e['o'+k] = e[k] - (p[k]-p['o'+k]) - ((q[k]-q['o'+k])-(p[k]-p['o'+k]))*s0 + (fixedRoll((rods.indexOf(r)*6+(p === b ? 3 : 0)+'xyz'.indexOf(k))*7919)()-0.5)*0.004; e['v0'+k] = e[k]; } return e; };
-  const d = { a:end(a,b), b:end(b,a), curved:r.curved, metal:r.metal, bulge, bow:r.bow-h0, debris:true, s0, h0, r, n:[null,null], free:[0,0], tired:[0,0], slack:[0,0], tug:[0,0], slip:[0,0], J:[new Float64Array(3), new Float64Array(3)], load:0, hold:1, bridge:null }; d.ends = [d.a, d.b]; const no = rods.indexOf(r), let2 = weakEnd(r, no); r.pole = d.pole = fixedRoll(no*31+7)() < 0.5 ? 1 : -1; showPoles(r);
+  const end = (p, q) => { const e = { w:2/rodWeight(r), pinned:false, v:{} }; for (const k of ['x','y','z']) { e[k] = p[k]+(q[k]-p[k])*s0 + bulge[k]*h0; e['o'+k] = e[k] - (p[k]-p['o'+k]) - ((q[k]-q['o'+k])-(p[k]-p['o'+k]))*s0 + (fixedRoll((no*6+(p === b ? 3 : 0)+'xyz'.indexOf(k))*7919)()-0.5)*0.004; e['v0'+k] = p['v0'+k]+(q['v0'+k]-p['v0'+k])*s0 + bulge[k]*h0 + e[k]-(p[k]+(q[k]-p[k])*s0 + bulge[k]*h0); } return e; };      // v0: drawn from where it was a step ago, like everything else
+  const d = { a:end(a,b), b:end(b,a), curved:r.curved, metal:r.metal, bulge, bow:r.bow-h0, debris:true, s0, h0, r, n:[null,null], free:[0,0], tired:[0,0], slack:[0,0], tug:[0,0], slip:[0,0], J:[new Float64Array(3), new Float64Array(3)], load:0, hold:1, bridge:null }; d.ends = [d.a, d.b]; const let2 = weakEnd(r, no); r.pole = d.pole = fixedRoll(no*31+7)() < 0.5 ? 1 : -1; showPoles(r);
   d.L = dist(d.a, d.b); d.path = r.curved ? Array.from({ length:5 }, () => ({ x:0, y:0, z:0 })) : [d.a, d.b];
   const hold = () => { d.n[let2] = let2 ? b : a; d.n[let2].held++; letEnd(d, let2); hang(d, 1-let2, let2 ? a : b, 0); relink(); };      // one end lets go, the other hangs on
   if (quick) { quickDrop(r, d); debris.push(d); r.fall = d; hold(); return; }
@@ -3494,7 +3570,8 @@ let links = [], bridges = [], poleNear = [], poleNext = 0, starOf = null;      /
 const fades = g => { if (g <= 0) return 1; const q = FADE/(FADE+g), s = q*q; return s*s; };
 function noMagnets(){ links = []; bridges = []; poleNear = []; poleNext = 0; starOf = null; for (const r of rods) if (r.mesh && r.poled) { r.poled = false; for (const i of [1,2]) if (r.mesh.children[i]) r.mesh.children[i].material = magnetMat; } }
 function showPoles(r){ if (r.metal || !r.mesh) return; r.poled = true; r.mesh.children[1].material = r.pole > 0 ? poleN : poleS; r.mesh.children[2].material = r.pole > 0 ? poleS : poleN; }
-const relink = () => { links = []; for (const d of debris) if (!d.bridge) for (const e of [0,1]) if (d.n[e]) links.push({ d, e, n:d.n[e], p:d.ends[e], q:d.ends[1-e], k:d.s0/(1-2*d.s0), J:d.J[e] }); if (quick) { quick.next = Math.min(quick.next, simT+0.03); quickHubs(); } };
+let linkLater = false, linkDue = false; const relinkOnce = f => { linkLater = true; linkDue = false; f(); linkLater = false; if (linkDue) relink(); };
+const relink = () => { if (linkLater) { linkDue = true; return; } links = []; for (const d of debris) if (!d.bridge) for (const e of [0,1]) if (d.n[e]) links.push({ d, e, n:d.n[e], p:d.ends[e], q:d.ends[1-e], k:d.s0/(1-2*d.s0), J:d.J[e] }); if (quick) { quick.next = Math.min(quick.next, simT+0.03); quickHubs(); } };
 function quickHubs(){ const Q = quick; for (const d of debris) if (!d.bridge) { Q.HA[d.qi] = d.n[0] ? d.n[0].qi : d.a.qi; Q.HB[d.qi] = d.n[1] ? d.n[1].qi : d.b.qi; } }
 function hang(d, e, n, slack){ d.n[e] = n; n.held++; d.slack[e] = slack; d.tug[e] = d.slip[e] = 0; d.J[e].fill(0); }
 function letEnd(d, e){ const n = d.n[e]; if (!n) return; n.held--; d.n[e] = null; d.ends[e].keep = undefined; d.free[e] = simT+0.25*2**Math.min(6, d.tired[e]++); }      // every time an end lets go it waits longer before it catches again
@@ -3541,7 +3618,7 @@ function magnets(dt){      // before every step; both engines read a moved old p
     const x = t.x-p.x, y = t.y-p.y, z = t.z-p.z, D = Math.sqrt(x*x+y*y+z*z) || 1e-6, gap = D-rodRadius(d)-(n ? R : rodRadius(q.d)); if (gap > POLE_FAR) continue;
     if (n && gap < CATCH && d.n[1-o.e] !== n) {
       const f = d.ends[1-o.e], v = hyp(t.x-t.ox-p.x+p.ox, t.y-t.oy-p.y+p.oy, t.z-t.oz-p.z+p.oz)*120;
-      const m = d.n[1-o.e]; if (v < CATCH_SPEED) { if (m && Math.abs(dist(m, n)-d.r.L) > CATCH) { } else if (hasRoom(n, d, f.x-n.x, f.y-n.y, f.z-n.z)) { const k = d.s0/(1-2*d.s0), h = d.h0, u = d.bulge; hang(d, o.e, n, hyp(p.x+(p.x-f.x)*k-(h ? u.x*h : 0)-n.x, p.y+(p.y-f.y)*k-(h ? u.y*h : 0)-n.y, p.z+(p.z-f.z)*k-(h ? u.z*h : 0)-n.z)); changed = true; sfx('snap'); if (m) { d.slack[0] = d.slack[1] = 0; bridge(d); } continue; } else { d.free[o.e] = simT+0.3; continue; } }
+      const m = d.n[1-o.e]; if (v < CATCH_SPEED) { if (m && Math.abs(dist(m, n)-d.r.L) > CATCH) { } else if (hasRoom(n, d, f.x-n.x, f.y-n.y, f.z-n.z)) { const k = d.s0/(1-2*d.s0), h = d.h0, u = d.bulge; hang(d, o.e, n, hyp(p.x+(p.x-f.x)*k-(h ? u.x*h : 0)-n.x, p.y+(p.y-f.y)*k-(h ? u.y*h : 0)-n.y, p.z+(p.z-f.z)*k-(h ? u.z*h : 0)-n.z)); changed = true; sfx('snap', n, 'on', v < 0.7 || d.tired[o.e] > 2); if (m) { d.slack[0] = d.slack[1] = 0; bridge(d); } continue; } else { d.free[o.e] = simT+0.3; continue; } }
     }
     const F = g/D*(n ? Math.min(PULL_BALL, STRENGTH*fades(gap)) : (o.s === q.s ? -1 : 1)*Math.min(PULL_POLE, POLE_POWER*fades(gap))), a = F*inv(p), b = F*inv(t);
     p.ox -= x*a; p.oy -= y*a; p.oz -= z*a; t.ox += x*b; t.oy += y*b; t.oz += z*b;
@@ -3570,7 +3647,7 @@ function checkLinks(dt){      // after every step: which ends let go, and which 
     const h = d.h0, u = d.bulge, off = hyp(n.x-p.x+x*k+(h ? u.x*h : 0), n.y-p.y+y*k+(h ? u.y*h : 0), n.z-p.z+z*k+(h ? u.z*h : 0));
     if (d.slack[e] > 0) { d.tug[e] = now; d.slip[e] = side; if (off > d.slack[e]+BREAK) { letEnd(d, e); changed = true; } else d.slack[e] = Math.max(0, d.slack[e]-CATCH_STEP); continue; }
     const a = Math.max(0, now-d.tug[e]), b = Math.max(0, side-d.slip[e]), w = (1+k)*(1+k)*inv(p)+k*k*inv(q)+inv(n); d.tug[e] += (now-d.tug[e])*0.25; d.slip[e] += (side-d.slip[e])*0.25; d.load = Math.max(0, d.tug[e])+d.slip[e]/SLIDE;
-    if (d.load > STRENGTH || (a*a+b*b)*w > JOLT*JOLT || off > BREAK) { letEnd(d, e); changed = true; sfx('snap'); } else if (d.n[1-e] && !d.slack[1-e]) whole.add(d);
+    if (d.load > STRENGTH || (a*a+b*b)*w > JOLT*JOLT || off > BREAK) { letEnd(d, e); changed = true; sfx('snap', d, 'off'); } else if (d.n[1-e] && !d.slack[1-e]) whole.add(d);
   }
   for (const d of whole) if (d.n[0] && d.n[1] && !d.slack[0] && !d.slack[1] && Math.abs(dist(d.n[0], d.n[1])-d.r.L) < CATCH*1.5) { bridge(d); changed = true; }
   if (changed) relink();
@@ -3645,7 +3722,7 @@ function updateUI(){
   const t = $('test'); face('test', mode === 'build' ? 'play' : 'stop', mode === 'build' ? 'Test' : 'Stop', mode === 'build' ? 'Test: switch gravity on' : 'Stop the test'); t.className = mode === 'build' ? 'primary' : '';
   $('undo').disabled = !!watch || mode !== 'build' || !history.length;
   if (gridLines) gridLines.visible = tool.grid && mode === 'build' && !demo;
-  if (level.land) { if (land) { syncLand(); landStats(); if (mode === 'build') { clearTimeout(saveTimer); saveTimer = setTimeout(saveLand, 400); } } return; }
+  if (level.land) { if (land) { const k = mode === 'test' ? [touchNo, land.how, land.plan.key].join() : ''; if (!k || k !== land.synced) syncLand(); land.synced = k; landStats(); if (mode === 'build') { clearTimeout(saveTimer); saveTimer = setTimeout(saveLand, 400); } } return; }
   if (level.fun) { funStats(); return; } if (level.kind) { challengeStats(); return; }
   const status = mode === 'build' ? '' : won ? 'Solved' : level.free ? 'Testing' : holdT > 0 ? `Holding ${holdT.toFixed(1)} of ${level.hold || HOLD} s` : 'Testing';
   $('stats').innerHTML = `<b>Rods</b> ${usedRods()}${level.free ? '' : ` of ${level.rods}`}<br>${level.free ? `<b>Balls</b> ${nodes.length}${weightStats()}` : `<b>Par</b> ${level.par}${best[li] ? ` · <b>Best</b> ${best[li]}` : ''}`}${status ? `<br>${status}` : ''}`;
@@ -3661,39 +3738,122 @@ function showMsg(big, small='', ms=0){
 function hideMsg(){ document.getElementById('msg').style.opacity = 0; }
 
 // ---------- sound ----------
-let ac, master;
-function audio(){ if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination); } catch(e){} }
-function clack(){
-  const now = ac.currentTime;
-  for (const [f, v, d] of [[2350,.13,.05],[3870,.09,.07],[5630,.06,.09],[8120,.03,.05]]) {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.value = f*(0.97 + Math.random()*0.06); o.connect(g); g.connect(master);
-    g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(0.0005, now + d);
-    o.start(now); o.stop(now + d + 0.02);
-  }
+let ac, master, bus;
+// Everything is made here from numbers, no files. A hit is a short push (the contact) that sets a few modes ringing: [Hz, strength, seconds until it is 60 dB quieter].
+// Each hit is worked out once into a small buffer, a few every moment after the first touch, and only played after that. bus -> a very small room -> limiter -> ceiling -> master, which the film tape listens to.
+function audio(){
+  if (ac) { wakeSound(); return; }
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination); bus = ac.createGain(); const lim = ac.createDynamicsCompressor(), top = ac.createWaveShaper(), trim = ac.createGain(), room = ac.createConvolver(), wet = ac.createGain();
+    for (const [k, v] of [['threshold',-9],['knee',6],['ratio',12],['attack',0.002],['release',0.14]]) lim[k].value = v; trim.gain.value = 0.62;      // browsers add gain after their limiter: taken off again here
+    top.curve = Float32Array.from({ length:2049 }, (_,i) => { const x = i/1024-1, a = Math.abs(x); return Math.sign(x)*(a < 0.7 ? a : 0.7+0.22*Math.tanh((a-0.7)/0.22)); });      // straight up to 0.7, never above 0.92
+    const sr = ac.sampleRate, n = sr*0.16 | 0, ir = ac.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let v = 0; for (let i = sr*0.004 | 0; i < n; i++) { const t = i/sr; v += ((Math.random()*2-1)-v)*(0.75-t*3.2); d[i] = v*Math.exp(-t*38); } for (const t of c ? [5.3,8.9,13.7,19.1] : [4.1,7.7,11.9,21.3]) d[t*sr/1000 | 0] += 1.4*Math.exp(-t/14); }
+    room.buffer = ir; wet.gain.value = 0.3; bus.connect(lim); bus.connect(room); room.connect(wet); wet.connect(lim); lim.connect(trim); trim.connect(top); top.connect(master); bakeOn();
+  } catch(e){}
 }
-// Steel ball on wood: a short low knock.
+function wakeSound(){ if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume?.()?.catch?.(() => {}); }
+for (const e of ['pointerup','touchend','click','keydown']) addEventListener(e, wakeSound, true);      // phones only let a finished tap switch sound on, and take it away after a call
+// ---- making the hits
+const { any, bankOf, bakeOn, strike, knock, rollBy } = (() => {
+const any = (a, b) => a+Math.random()*(b-a);
+function ringOut(out, push, n, sr, modes){      // push: the force on the thing, n samples long
+  const N = out.length; for (const [f, g, t] of modes) { if (f > sr*0.45) continue; const r = Math.exp(-6.91/(t*sr)), w = 2*Math.PI*f/sr, a = 2*r*Math.cos(w), b = r*r, k = g*Math.sin(w), end = Math.min(N, n+t*sr*1.2 | 0); let y1 = 0, y2 = 0; for (let i = 0; i < end; i++) { const y = a*y1-b*y2+(i < n ? k*push[i] : 0); out[i] += y; y2 = y1; y1 = y; } }
+}
+// One contact at second `at`, `tc` seconds long: the shorter, the brighter. `click` is the snap of the contact itself, `grit` the rough noise of two surfaces.
+function contact(out, sr, at, amp, tc, modes, click, grit){
+  const i0 = at*sr | 0, n = Math.max(3, tc*sr | 0), m = Math.min(out.length-i0, n*8+sr*0.004 | 0), p = new Float32Array(n), part = new Float32Array(out.length-i0); let sum = 0, was = 0, v = 0; for (let i = 0; i < n; i++) sum += p[i] = Math.sin(Math.PI*(i+0.5)/n)**1.5;
+  for (let i = 0; i < n; i++) p[i] /= sum; ringOut(part, p, n, sr, modes.map(([f, g, t]) => [f*any(0.985, 1.015), g*any(0.55, 1.35), t*any(0.85, 1.15)]));
+  for (let i = 0; i < m; i++) { const q = i < n ? p[i]*n : 0, z = Math.random()*2-1; part[i] += click*(q-was)*n*0.12+grit*(z-v)*Math.exp(-i/(n+sr*0.0006))*0.5; was = q; v = z; } for (let i = 0; i < part.length; i++) out[i0+i] += part[i]*amp;
+}
+const by = (f, ratios, g, t, fall=0.7) => ratios.map((r, i) => [f*r, g/(1+i*0.45), t/r**fall]), SPHERE = [1,1.295,1.464,1.483,1.898,2.06], BAR = [1,2.756,5.404,8.933];      // how the modes of a steel ball and of a free rod lie
+const TABLE = [[118,0.35,0.15],[176,0.7,0.14],[247,0.7,0.12],[331,0.85,0.1],[446,0.95,0.08],[604,0.95,0.062],[812,0.9,0.048],[1130,0.8,0.036],[1590,0.65,0.026],[2260,0.5,0.018]], less = (l, k, lo=0) => l.filter(m => m[0] > lo).map(([f, g, t]) => [f, g*k, t]);
+const body = (o, sr, at, amp, tc) => contact(o, sr, at, amp, tc, [...by(1480, BAR, 0.55, 0.034), ...by(2150, [1,1.62], 0.3, 0.02), ...by(560, [1,1.9], 0.18, 0.03)], 0.3, 0.16), pipe = (o, sr, at, amp, tc) => contact(o, sr, at, amp, tc, [...by(1930, BAR, 0.6, 0.24), ...by(1985, BAR, 0.3, 0.2), ...by(3300, [1,1.4], 0.12, 0.05)], 0.35, 0.1);
+const ball = (o, sr, at, amp, tc, t) => contact(o, sr, at, amp, tc, by(3850, SPHERE, 0.5, t), 0.55, 0.12), hard = i => i%2;      // odd takes are hard hits, even ones soft
+// name: [takes, seconds, how loud, maker]
+const SOUNDS = {
+  on:[4, 0.16, 0.5, (o, sr) => { const b = any(0.009, 0.015); ball(o, sr, 0, 0.5, 0.00012, 0.045); body(o, sr, 0, 0.35, 0.0002); ball(o, sr, b, 0.95, 0.00009, 0.085); body(o, sr, b, 0.5, 0.00015); contact(o, sr, b, 0.5, 0.0007, less(TABLE, 0.5, 200), 0, 0); }],
+  off:[4, 0.2, 0.4, (o, sr) => { ball(o, sr, 0, 0.55, 0.0001, 0.035); contact(o, sr, 0, 0.8, 0.00016, [...by(any(1650, 2000), BAR, 0.6, 0.075), ...by(930, [1], 0.2, 0.03)], 0.45, 0.22); }],
+  steel:[4, 0.22, 0.46, (o, sr, i) => { ball(o, sr, 0, 1, hard(i) ? 0.00008 : 0.0002, hard(i) ? 0.14 : 0.1); }],
+  ball:[6, 0.26, 0.62, (o, sr, i) => { contact(o, sr, 0, 1, hard(i) ? 0.0006 : 0.0019, TABLE, hard(i) ? 0.2 : 0.04, hard(i) ? 0.12 : 0.03); if (hard(i)) ball(o, sr, 0, 0.18, 0.0002, 0.03); }],
+  rod:[6, 0.26, 0.5, (o, sr, i) => { const b = any(0.022, 0.06), tap = (at, k) => { contact(o, sr, at, k, hard(i) ? 0.0004 : 0.001, less(TABLE, 0.32, 170), 0.05, 0.05); body(o, sr, at, k, hard(i) ? 0.0002 : 0.0005); }; tap(0, 1); tap(b, any(0.3, 0.6)); if (hard(i)) tap(b+any(0.02, 0.04), any(0.12, 0.25)); }],
+  rods:[6, 0.12, 0.4, (o, sr, i) => { body(o, sr, 0, 1, hard(i) ? 0.00014 : 0.0004); body(o, sr, any(0.002, 0.006), 0.4, 0.0002); }],
+  tube:[4, 0.32, 0.46, (o, sr, i) => { const b = any(0.025, 0.06); for (const [at, k] of [[0, 1], [b, any(0.3, 0.5)]]) { contact(o, sr, at, k, 0.0005, less(TABLE, 0.4, 170), 0.05, 0.03); pipe(o, sr, at, 0.8*k, hard(i) ? 0.00012 : 0.0003); } }],
+  tubes:[4, 0.3, 0.36, (o, sr, i) => { pipe(o, sr, 0, 1, hard(i) ? 0.00009 : 0.00025); }],
+  glass:[3, 0.95, 0.62, (o, sr) => {      // the crack, then pieces that ring by themselves, thinning out
+    for (const [at, k] of [[0, 1.5], [any(0.003, 0.007), 0.9], [any(0.01, 0.018), 0.6]]) contact(o, sr, at, k, 0.00008, by(any(1700, 2300), [1,1.48,2.11,2.79,3.71,4.65], 0.35, 0.12), 0.5, 0.75);
+    for (let i = 0, t = 0.012; i < 26 && t < 0.7; i++, t += -Math.log(1-Math.random())*(0.008+i*0.0022)) contact(o, sr, t, 0.55*any(0.3, 1)*Math.exp(-t*2.6), 0.00007, by(any(2300, 7200), [1,1.73,2.33], 0.5, any(0.08, 0.24), 0.5), 0.2, 0.08);
+  }],
+  iron:[2, 0.9, 0.95, (o, sr) => { contact(o, sr, 0, 1, 0.0022, [[58,0.8,0.7],[83,1,0.6],[121,0.95,0.45],[178,0.9,0.36],[263,0.75,0.28],[391,0.6,0.2],[575,0.45,0.15]], 0.02, 0.05); contact(o, sr, 0.001, 0.7, 0.0004, [[742,0.8,0.3],[1187,0.7,0.24],[1730,0.6,0.18],[2415,0.5,0.13],[3320,0.35,0.09]], 0.2, 0.3); }],
+  crash:[4, 0.5, 0.6, (o, sr) => {      // many real pieces at once, as one buffer: takes from above, each at its own time, pitch and strength
+    const mix = ['rods','rod','rods','rod','ball','rods','steel','rod','off']; for (let i = 0; i < 20; i++) { const b = bankOf(mix[i%mix.length], i*7+(Math.random()*4 | 0)).getChannelData(0), t = i ? Math.random()**1.25*0.3 : 0, k = i ? (0.75*Math.random()**1.6+0.12)*(1-t) : 0.8, s = any(0.8, 1.3), i0 = t*sr | 0, n = Math.min(o.length-i0, b.length/s-1 | 0); for (let j = 0; j < n; j++) { const x = j*s, q = x | 0; o[i0+j] += k*(b[q]+(b[q+1]-b[q])*(x-q)); } }
+  }],
+  chime:[1, 1.7, 1, (o, sr) => { contact(o, sr, 0, 1, 0.0003, [[784,1,1.7],[785.6,0.3,1.4],[784*2.756,0.3,0.6],[784*5.404,0.14,0.22]], 0.03, 0.012); }],
+  // loops: the tail runs on into the start, so there is no seam
+  roll:[1, 1.6, 1, (o, sr) => { const p = new Float32Array(o.length); let v = 0; for (let i = 0; i < p.length; i++) { v += (Math.random()*2-1-v)*0.12; p[i] = v*0.05; if (Math.random()*sr < 130) { const k = any(0.1, 1)**2; for (let j = 0; j < 60 && i+j < p.length; j++) p[i+j] += k*Math.sin(Math.PI*j/60)*0.05; } } loop(o, p, sr, [...less(TABLE, 1), [3100,0.2,0.01]]); }],
+  quake:[1, 2.4, 1, (o, sr) => { const p = new Float32Array(o.length), T = o.length/sr*0.8; let v = 0; for (let i = 0; i < p.length; i++) { const t = i/sr*2*Math.PI/T; v += (Math.random()*2-1-v)*0.05; p[i] = v*(0.55+0.3*Math.sin(t*5)+0.25*Math.sin(t*11+1)); } loop(o, p, sr, [[31,1,0.3],[44,1,0.3],[62,1,0.25],[87,0.9,0.22],[118,0.8,0.18],[171,0.65,0.13],[243,0.5,0.1],[352,0.36,0.07],[520,0.22,0.05]]); }],
+  air:[1, 3.2, 1, (o, sr) => { let a = 0, b = 0, c = 0; const n = o.length*0.8 | 0; for (let i = 0; i < o.length; i++) { const z = Math.random()*2-1; a = 0.99*a+z*0.02; b = 0.97*b+z*0.06; c = 0.8*c+z*0.09; o[i] = a+b+c; } seam(o, n, true); }],
+};
+function loop(o, p, sr, modes){ ringOut(o, p, p.length, sr, modes); seam(o, o.length*0.8 | 0, true); }
+function seam(o, n, blend){ for (let i = n; i < o.length; i++) { const k = (i-n)/(o.length-n); o[i-n] = o[i-n]*Math.sqrt(k)+o[i]*Math.sqrt(1-k); o[i] = 0; } }
+const bank = {}, LOOPS = { roll:1, quake:1, air:1 };
+function bankOf(name, i){      // made when it is first needed, if it is not there yet
+  const [takes, len, , make] = SOUNDS[name], no = i%takes, l = bank[name] ||= []; if (l[no]) return l[no]; const sr = ac.sampleRate, o = new Float32Array(len*sr | 0); make(o, sr, no); let top = 0; for (const v of o) top = Math.max(top, Math.abs(v)); const n = LOOPS[name] ? o.length*0.8 | 0 : o.length, fade = LOOPS[name] ? 0 : sr*0.02 | 0;
+  for (let i = 0; i < n; i++) o[i] *= (n-i < fade ? (n-i)/fade : 1)/(top || 1); const b = ac.createBuffer(1, n, sr); b.getChannelData(0).set(o.subarray(0, n)); return l[no] = b;
+}
+function bakeOn(){ const todo = Object.keys(SOUNDS).flatMap(k => Array.from({ length:SOUNDS[k][0] }, (_,i) => [k, i])), next = () => { const t = todo.shift(); if (!t) return; bankOf(...t); setTimeout(next, 25); }; setTimeout(next, 60); }
+// ---- playing them: 24 voices that are used again and again, so a hit costs one small node
+const VOICES = 24, voices = []; let lastTake = 0;
+function strike(name, gain, pan, rate, at, take=lastTake += 1+(Math.random()*2 | 0)){
+  const now = ac.currentTime, b = bankOf(name, take); let v = null, low = Infinity; if (at < now) at = now;
+  if (voices.length < VOICES) { v = { g:ac.createGain(), p:ac.createStereoPanner?.(), s:null, at:0, end:-1, loud:0, len:1 }; if (v.p) { v.g.connect(v.p); v.p.connect(bus); } else v.g.connect(bus); voices.push(v); }
+  else { for (const q of voices) { if (q.end <= now) { v = q; low = 0; break; } const l = q.at > now ? q.loud : q.loud*Math.exp(-5*(now-q.at)/q.len); if (l < low) { low = l; v = q; } } if (low > gain*0.7) return false; }      // all busy: the quietest one gives way, but only to something louder
+  const p = v.g.gain; p.cancelScheduledValues(now); if (v.end > now) { p.setTargetAtTime(0, now, 0.0008); if (at < now+0.004) at = now+0.004; v.s.stop(at); } p.setValueAtTime(gain, at); if (v.p) v.p.pan.setValueAtTime(pan, at);
+  const s = v.s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(v.g); s.start(at); v.at = at; v.len = b.duration/rate; v.end = at+v.len; v.loud = gain; return true;
+}
+// Hits of one picture are gathered and played together after it: the strongest few as themselves, spread over the time they took, the rest as one clatter of many pieces.
+const HITS = 48, hits = Array.from({ length:HITS }, () => ({ kind:'', speed:0, o:null, t:0, loud:0 })), MOST = 5; let hitN = 0, more = 0, flushAt = 0, crashAt = 0, asked = false, frozen = -1, rollSum = 0, rollFast = 0, rolling = null;
+const loudOf = (kind, speed) => SOUNDS[kind][2]*Math.min(1, speed/11)**0.75;
+function ask(){ if (!asked) { asked = true; queueMicrotask(playHits); } }
+function knock(kind, speed=6, o=null){
+  if (!ac) return; ask(); const loud = loudOf(kind, speed); let h; if (hitN < HITS) h = hits[hitN++]; else { more++; h = hits[Math.random()*HITS | 0]; if (h.loud >= loud) return; } h.kind = kind; h.speed = speed; h.o = o; h.t = simT; h.loud = loud;
+}
+const ears = { pan:0, near:1 };
+function heard(o){      // where on the screen, and how near compared with the middle of the picture
+  ears.pan = 0; ears.near = 1; if (!o) return; const p = o.a || o[0] || o, q = o.b || o[1] || p, c = camera.position, e = camera.matrixWorld.elements, x = (p.x+q.x)/2-c.x, y = (p.y+q.y)/2-c.y, z = (p.z+q.z)/2-c.z, d = Math.sqrt(x*x+y*y+z*z) || 1; if (!(d < 1e6)) return;
+  ears.pan = Math.max(-0.8, Math.min(0.8, (x*e[0]+y*e[1]+z*e[2])/d*1.7)); ears.near = Math.max(0.5, Math.min(1.25, c.distanceTo(controls.target)/d));
+}
+const sizeOf = o => o?.L ? Math.max(0.8, Math.min(1.35, Math.sqrt(1.22/o.L))) : o?.iron > 1 ? Math.max(0.7, o.iron**-0.12) : 1;      // long rods and heavy balls sound lower
+function playHits(){
+  asked = false; const n = hitN, now = ac.currentTime; hitN = 0; const rest = more+Math.max(0, n-MOST); more = 0; if (ac.state !== 'running') { rollSum = 0; if (frozen === now) { for (let i = 0; i < n; i++) hits[i].o = null; return; } frozen = now; }      // still locked: keep one picture's worth, not a heap that goes off at once
+  if (rollSum) rollOn(now); if (!n) return; const span = Math.max(0.008, Math.min(0.07, now-flushAt)), busy = 1/Math.sqrt(1+voices.reduce((t, v) => t+(v.end > now), 0)/14); flushAt = now;
+  if (n > 1) { let t0 = Infinity, t1 = 0; for (let i = 0; i < n; i++) { t0 = Math.min(t0, hits[i].t); t1 = Math.max(t1, hits[i].t); } for (let i = 0; i < n; i++) hits[i].t = n < 3 ? Math.min(0.05, hits[i].t-t0) : (hits[i].t-t0+Math.random()/120)/(t1-t0+1/120)*span; } else hits[0].t = 0;
+  let sum = 0, mid = 0; for (let k = 0; k < Math.min(MOST, n); k++) { let b = k; for (let i = k+1; i < n; i++) if (hits[i].loud > hits[b].loud) b = i; const h = hits[b]; hits[b] = hits[k]; hits[k] = h; heard(h.o); mid += ears.pan; const fast = h.speed > any(3, 8); strike(h.kind, h.loud*ears.near*busy*any(0.75, 1.1), ears.pan, sizeOf(h.o)*(h.o ? any(0.86, 1.17) : any(0.95, 1.06))*(0.97+Math.min(0.06, h.speed*0.005)), now+h.t, (Math.random()*4 | 0)*2+fast); }
+  for (let i = MOST; i < n; i++) sum += hits[i].loud; for (let i = 0; i < n; i++) hits[i].o = null;
+  if (rest > 2 && now > crashAt) { crashAt = now+any(0.07, 0.19); strike('crash', Math.min(0.75, 0.2+sum/(n-MOST || 1)*Math.sqrt(rest)*0.35)*busy, mid/MOST, any(0.82, 1.2), now+Math.random()*span); }
+}
+// Balls that roll on wood: one loop for all of them. It has to be asked for again and again, or it dies out by itself.
+function rollBy(n){ const x = n.x-n.ox, z = n.z-n.oz, v = Math.sqrt(x*x+z*z)*120; if (!ac || v < 0.5) return; rollSum += Math.min(12, v); rollFast = Math.max(rollFast, v); ask(); }
+function rollOn(now){
+  const l = 0.2*(1-Math.exp(-rollSum/2/18)), k = Math.max(0.65, Math.min(1.35, 0.6+rollFast*0.07)); rollSum = rollFast = 0; if (rolling && rolling.end <= now) rolling = null; if (!rolling) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bankOf('roll', 0); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(bus); s.start(); rolling = { s, g, end:0 }; }
+  const { s, g } = rolling; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(l, now, 0.04); g.gain.setTargetAtTime(0, now+0.1, 0.05); s.playbackRate.setTargetAtTime(k, now, 0.08); s.stop(rolling.end = now+0.6);
+}
+return { any, bankOf, bakeOn, strike, knock, rollBy };
+})();
+// Two pieces meet at `speed`. Pieces that already lean on each other stay silent; steel: how many of the two are steel.
+function knockPair(p, q, speed, steel){ const a = simT-(p.rubAt ?? -1), b = simT-(q.rubAt ?? -1); p.rubAt = q.rubAt = simT; if (speed > 1.5 && (a > HUSH || a < 0 || b > HUSH || b < 0)) knock(steel < 2 ? 'rods' : 'tubes', speed, p); }
+function closing(p, q, s, t, d){ const c = q.a || q, e = q.b || q, go = (k, o) => (1-t)*(c[k]-c[o])+t*(e[k]-e[o])-(1-s)*(p.a[k]-p.a[o])-s*(p.b[k]-p.b[o]); return -(go('x','ox')*cp.x+go('y','oy')*cp.y+go('z','oz')*cp.z)/d*120; }
+function clack(){ knock('on', 7); }
+// Something meets wood, or what is said in the other arguments: kind, piece, speed.
 function thud(v){
-  if (!ac) return; const now = ac.currentTime;
-  for (const [f, g0, d] of [[190,.22,.07],[430,.1,.045],[1900,.03,.02]]) {
-    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f*(0.92+Math.random()*0.16), now); o.frequency.exponentialRampToValueAtTime(f*0.7, now+d);
-    o.connect(g); g.connect(master); g.gain.setValueAtTime(Math.max(0.001, g0*v), now); g.gain.exponentialRampToValueAtTime(0.0005, now+d); o.start(now); o.stop(now+d+0.02);
-  }
+  if (!ac) return; const [, kind='ball', o, speed=v*6] = arguments; knock(kind, speed, o);
 }
-let snapAt = 0;
-function sfx(t){
+let snapAt = 0, snapGap = 38;
+function sfx(t){      // snap: a magnet finds its ball; with a piece as second argument it says where, and with 'off' as third that it lets go. Fourth: true for a silent one, like an end that creeps back in a heap at rest
   if (!ac) return;
-  if (t === 'snap') { const at = performance.now(); if (at-snapAt < 38) return; snapAt = at; clack(); return; }
-  const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
-  o.connect(g); g.connect(master);
-  const f = { bad:170, break:300, win:660, win2:880, win3:1320 }[t];
-  o.type = t === 'break' ? 'square' : 'sine';
-  o.frequency.setValueAtTime(f, now);
-  if (t === 'break') o.frequency.exponentialRampToValueAtTime(80, now + 0.15);
-  const dur = t.startsWith('win') ? 0.5 : 0.12;
-  g.gain.setValueAtTime(t === 'break' ? 0.08 : 0.22, now);
-  g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-  o.start(now); o.stop(now + dur + 0.05);
+  if (t === 'snap') { if (arguments[1]) { if (!arguments[3]) knock(arguments[2] || 'on', 7, arguments[1]); return; } const at = performance.now(); if (at-snapAt < snapGap) return; snapAt = at; snapGap = any(38, 75); clack(); return; }
+  const now = ac.currentTime; if (t === 'bad') { strike('rod', 0.34, 0, 0.62, now, 0); strike('ball', 0.3, 0, 0.8, now+0.085, 0); return; }
+  if (t === 'break') { strike('off', 0.4, 0, 1, now); strike('crash', 0.45, 0, 1, now+0.02); return; }
+  const f = { win:660, win2:880, win3:1320 }[t]; if (f) pluck(f, 0, 0.24, 1);
 }
 
 // ---------- changing the time of day, and light from inside glass ----------
@@ -3777,33 +3937,61 @@ const ironMat = new THREE.MeshStandardMaterial({ color:0x3a3c40, metalness:0.85,
 wreckBall.castShadow = wreckRope.castShadow = true; wreck.add(wreckBall, wreckRope, wreckEye); wreck.visible = false; scene.add(wreck);
 function hangBall(P){
   const top = Math.max(...nodes.map(n => n.y)), rad = 0.3+0.05*P+top*0.008, y = Math.max(rad+0.25, top*0.55), near = nodes.filter(n => Math.abs(n.y-y) < 1), all = near.length ? near : nodes, face = Math.min(...all.map(n => n.x)), cz = all.reduce((t,n) => t+n.z, 0)/all.length;
-  const L = Math.max(5, top-y+3), a = 0.2+0.085*P, px = face-rad*0.6; return { L, rad, m:(rad/R)**3, px, py:y+L, pz:cz, x:px-Math.sin(a)*L, y:y+L-Math.cos(a)*L, z:cz, ox:px-Math.sin(a)*L, oy:y+L-Math.cos(a)*L, oz:cz, held:true };
+  const L = Math.max(5, top-y+3), a = 0.2+0.085*P, px = face-rad-R-0.05; return { L, rad, m:(rad/R)**3, px, py:y+L, pz:cz, x:px-Math.sin(a)*L, y:y+L-Math.cos(a)*L, z:cz, ox:px-Math.sin(a)*L, oy:y+L-Math.cos(a)*L, oz:cz, held:true };
 }
+// Before every step the ball and its rope move on as if alone; then `step` or `quickStep` solves their touches in the same rounds as the rods, so a wall pushes back with all that stands behind it.
+// The rope is a straight steel line from its hook to the ball: a push on it at a share t of the way down moves the ball by t. It drags and cuts like the ball does, instead of passing through.
+const WRECK_E = 0.5, WRECK_GRIP = 0.15, ROPE_R = 0.028, ROPE_FADE = 0.0001, ROPE_RUB = 0.03;      // share of the speed that comes back from iron on steel or plastic; friction of smooth iron, which is no magnet; what the bending rope takes off the swing: a share per step and a steady bit (units per second, per second)
+let wreckNear = null; const wreckLine = { a:null, b:null, curved:false, bow:0, path:null };
 function swingBall(dt){
-  const b = lab.ball; if (b.held) { if (lab.t < LAB_WAIT) return; b.held = false; }
-  if (lab.over && asleep && hyp(b.x-b.ox, b.y-b.oy, b.z-b.oz)*120 < 0.05) return;
-  const wb = 1/b.m, speed = hyp(b.x-b.ox, b.y-b.oy, b.z-b.oz)/dt, slow = (lab.over ? 0.99 : 1)-RHO/2*DRAG_BALL*Math.PI*b.rad*b.rad*wb*speed*dt, vx = (b.x-b.ox)*slow, vy = (b.y-b.oy)*slow, vz = (b.z-b.oz)*slow, was = b.oy; b.ox = b.x; b.oy = b.y; b.oz = b.z; b.x += vx; b.y += vy+G*dt*dt; b.z += vz; let struck = false;
-  const give = (p, x, y, z, k, c) => { const v = k-c; p.x += x*c; p.y += y*c; p.z += z*c; p.ox -= x*v; p.oy -= y*v; p.oz -= z*v; };      // c moves it, k is the change of its speed
-  // A hit stops the two from closing in on each other, shared by weight, and no more: soft like a joint that gives. What still overlaps is eased apart without adding speed.
-  const push = (px, py, pz, ux, uy, uz, reach, w, f) => {
-    let x = px-b.x, y = py-b.y, z = pz-b.z; const d2 = x*x+y*y+z*z; if (d2 >= reach*reach || d2 < 1e-9) return; const d = Math.sqrt(d2); x /= d; y /= d; z /= d;
-    const k = Math.max(0, (b.x-b.ox-ux)*x+(b.y-b.oy-uy)*y+(b.z-b.oz-uz)*z)/(w+wb), c = Math.min(reach-d, 0.05)/(w+wb); f(x, y, z, k, c); give(b, -x, -y, -z, k*wb, c*wb); struck = true; if (k*(w+wb)*120 > 0.3) { asleep = false; restT = 0; }
-  };
-  for (const n of nodes) { if (Math.abs(n.x-b.x) > 1.4 || Math.abs(n.y-b.y) > 1.4) continue; const w = inv(n); push(n.x, n.y, n.z, n.x-n.ox, n.y-n.oy, n.z-n.oz, R+b.rad, w, (x,y,z,k,c) => give(n, x, y, z, k*w, c*w)); }
-  const beam = (r, rr) => {
-    const p = r.a, q = r.b, far = b.rad+rr; if (Math.min(p.x,q.x) > b.x+far || Math.max(p.x,q.x) < b.x-far || Math.min(p.y,q.y) > b.y+far || Math.max(p.y,q.y) < b.y-far) return;
-    const ux = q.x-p.x, uy = q.y-p.y, uz = q.z-p.z, t = clamp01(((b.x-p.x)*ux+(b.y-p.y)*uy+(b.z-p.z)*uz)/(ux*ux+uy*uy+uz*uz || 1)), k0 = (1-t)*inv(p), k1 = t*inv(q), w = (1-t)*k0+t*k1;
-    push(p.x+ux*t, p.y+uy*t, p.z+uz*t, (p.x-p.ox)*(1-t)+(q.x-q.ox)*t, (p.y-p.oy)*(1-t)+(q.y-q.oy)*t, (p.z-p.oz)*(1-t)+(q.z-q.oz)*t, far, w, (x,y,z,k,c) => { give(p, x, y, z, k*k0, c*k0); give(q, x, y, z, k*k1, c*k1); if (!r.debris) lean2(r, t, x*k, y*k, z*k); });
-  };
-  for (const r of rods) if (!r.broken) beam(r, rodRadius(r)); for (const d of debris) beam(d, rodRadius(d));
-  for (const p of panes) { if (p.gone || p.fall) continue; const l = p.ring; if (Math.abs(l[0].x-b.x) > 3 || Math.abs(l[0].y-b.y) > 3) continue; if (ballOnPane(l, b)) { shatter(p, b.x, b.y, b.z, [vx/dt, vy/dt, vz/dt], 2.2); const k = Math.min(0.5, 0.6*wb*paneMass(p)); b.ox += vx*k; b.oy += vy*k; b.oz += vz*k; } }      // the pieces fly off at 0.6 of its speed, and it pays for that
-  const x = b.x-b.px, y = b.y-b.py, z = b.z-b.pz, d = hyp(x,y,z); if (d > b.L) {      // the rope turns it but does no work: unless it hit something, its speed follows from its height alone
-    const k = b.L/d; b.x = b.px+x*k; b.y = b.py+y*k; b.z = b.pz+z*k; if (!struck) { const u = b.x-b.ox, v = b.y-b.oy, w = b.z-b.oz, l = u*u+v*v+w*w, want = vx*vx+vy*vy+vz*vz+G*dt*dt*(b.y-was); if (l > 1e-12 && want > 0) { const f = Math.sqrt(want/l); b.ox = b.x-u*f; b.oy = b.y-v*f; b.oz = b.z-w*f; } }
+  const b = lab.ball; wreckNear = null; if (b.held) { if (lab.t < LAB_WAIT) return; b.held = false; } if (b.still && asleep) return; b.still = false;
+  const wb = b.w = 1/b.m, speed = hyp(b.x-b.ox, b.y-b.oy, b.z-b.oz)/dt, slow = Math.max(0, 1-ROPE_FADE-ROPE_RUB*dt/(speed+1e-6)-RHO/2*DRAG_BALL*Math.PI*b.rad*b.rad*wb*speed*dt), vx = (b.x-b.ox)*slow, vy = (b.y-b.oy)*slow, vz = (b.z-b.oz)*slow;
+  const top = b.top ||= { pinned:true }; top.x = top.ox = top.v0x = b.px; top.y = top.oy = top.v0y = b.py; top.z = top.oz = top.v0z = b.pz; b.path ||= [b, b]; b.pinned = false; wreckLine.a = top; wreckLine.b = b; wreckLine.path = [top, b];
+  const rx = b.x-b.px, ry = b.y-b.py, rz = b.z-b.pz, was = b.taut ?? true;
+  b.ox = b.v0x = b.x; b.oy = b.v0y = b.y; b.oz = b.v0z = b.z; b.x += vx; b.y += vy+G*dt*dt; b.z += vz;
+  if (pullRope(b) && !was) {      // the rope goes tight: the jerk takes away the speed along it
+    const x = (b.x-b.px)/b.L, y = (b.y-b.py)/b.L, z = (b.z-b.pz)/b.L, v = vy+G*dt*dt, o = vx*x+v*y+vz*z; b.ox = b.x-vx+x*o; b.oy = b.y-v+y*o; b.oz = b.z-vz+z*o;
+  } else if (b.taut) {      // a tight rope turns the ball but does no work: its speed follows from its height alone
+    const u = b.x-b.ox, v = b.y-b.oy, w = b.z-b.oz, l = u*u+v*v+w*w, want = vx*vx+vy*vy+vz*vz+G*dt*dt*(b.y-b.oy+vy); if (l > 1e-12 && want > 0) { const f = Math.sqrt(want/l); b.ox = b.x-u*f; b.oy = b.y-v*f; b.oz = b.z-w*f; }
   }
-  if (struck && speed > 1.5 && simT-(b.hit || -1) > 0.35) { b.hit = simT; if (ac) { thud(1); thud(0.8); } }
+  for (const p of panes) { if (p.gone || p.fall) continue; const l = p.ring, o = l[0], t = clamp01(((o.x-b.px)*rx+(o.y-b.py)*ry+(o.z-b.pz)*rz)/(rx*rx+ry*ry+rz*rz)); if (Math.abs(b.px+rx*t-o.x) > 3 || Math.abs(b.py+ry*t-o.y) > 3 || Math.abs(b.pz+rz*t-o.z) > 3) continue; const hit = ballOnPane(l, b); if (hit || ropeInPane(l, b)) { const s = hit ? 1 : t; shatter(p, hit ? b.x : b.px+rx*t, hit ? b.y : b.py+ry*t, hit ? b.z : b.pz+rz*t, [vx/dt*s, vy/dt*s, vz/dt*s], 2.2); const k = Math.min(0.5, 0.6*wb*paneMass(p))*s*s; b.ox += vx*k; b.oy += vy*k; b.oz += vz*k; } }      // the pieces fly off at 0.6 of its speed, and it pays for that
+  // what the ball or the rope could reach within this step
+  const near = [], x0 = b.x-b.px, y0 = b.y-b.py, z0 = b.z-b.pz, l2 = x0*x0+y0*y0+z0*z0, room = 0.3;
+  const look = (p, x, y, z, half, rr) => { const u = x-b.x, v = y-b.y, w = z-b.z, far = half+rr+b.rad+room; if (u*u+v*v+w*w < far*far) near.push({ p, q:b, min:rr+b.rad, off:false }); const t = clamp01(((x-b.px)*x0+(y-b.py)*y0+(z-b.pz)*z0)/l2), i = b.px+x0*t-x, j = b.py+y0*t-y, k = b.pz+z0*t-z, f = half+rr+ROPE_R+room; if (i*i+j*j+k*k < f*f) near.push({ p, q:wreckLine, min:rr+ROPE_R, off:false }); };
+  for (const n of nodes) look(n, n.x, n.y, n.z, 0, R); const rod = r => look(r, (r.a.x+r.b.x)/2, (r.a.y+r.b.y)/2, (r.a.z+r.b.z)/2, r.L/2+r.bow, rodRadius(r)); for (const r of rods) if (!r.broken) rod(r); for (const r of bridges) rod(r); for (const d of debris) if (!d.bridge) rod(d);
+  if (b.struck && speed > 1.5 && simT-(b.hit || -1) > 0.35) { b.hit = simT; if (ac) { thud(1, 'iron', b, 4+speed); thud(0.8, 'crash', b, 3+speed*0.7); } } b.struck = false;
+  if (asleep) {      // a heap at rest is a rock to a ball that only leans on it, and wakes up when it is hit
+    for (const c of near) { const d = wreckGap(c); if (d >= c.min || d < 1e-6) continue; const s = c.p.a ? 1 : -1, k = (c.q === b ? 1 : cp.t)*s/d, x = cp.x*k, y = cp.y*k, z = cp.z*k, v = -((b.x-b.ox)*x+(b.y-b.oy)*y+(b.z-b.oz)*z); if (v*120 > 0.3) { asleep = false; restT = 0; break; } b.x += x*(c.min-d); b.y += y*(c.min-d); b.z += z*(c.min-d); }
+    if (asleep) { pullRope(b); b.idle = hyp(b.x-b.v0x, b.y-b.v0y, b.z-b.v0z)*120 < 0.03 ? (b.idle || 0)+1 : 0; if (lab.over && b.idle > 90) { b.still = true; b.ox = b.v0x = b.x; b.oy = b.v0y = b.y; b.oz = b.v0z = b.z; } return; }
+  }
+  wreckNear = near;
+}
+function pullRope(b){ const x = b.x-b.px, y = b.y-b.py, z = b.z-b.pz, d = hyp(x,y,z); if (!(b.taut = d > b.L*(1-1e-9))) return false; const k = b.L/d; b.x = b.px+x*k; b.y = b.py+y*k; b.z = b.pz+z*k; return true; }
+// The gap between a piece and the ball or its rope; cp points from the first to the second. For a ball of the build the rope or the iron ball comes first.
+function wreckGap(c){ const { p, q } = c; if (p.a) return closest(p, q); if (q.a) { const d = closest(q, p); cp.t = cp.s; return d; } cp.s = cp.t = 0; cp.x = p.x-q.x; cp.y = p.y-q.y; cp.z = p.z-q.z; return cp.d = hyp(cp.x, cp.y, cp.z); }
+function wreckPush(first){
+  const b = lab?.ball; if (!b || b.held || wreckLine.b !== b) { wreckNear = null; return; }      // no ball, or a fresh one that has not moved yet
+  for (const c of wreckNear) {
+    if (c.off) continue; const { p, q, min } = c, rod = !!p.a, e = rod ? p.a : p, f = rod ? p.b : p, line = q !== b; if (rod && p.broken && !p.debris) { c.off = true; continue; } if (quick) { quickOut(e.qi); if (rod) quickOut(f.qi); }
+    let d = wreckGap(c), pen = min-d; if (first && d > min+0.25) { c.off = true; continue; }
+    const s = rod ? cp.s : 0, t = line ? cp.t : 0; if (line && t*hyp(b.x-b.px, b.y-b.py, b.z-b.pz) > b.L-b.rad) continue;      // there the ball itself is in the way
+    if (first && line) {      // so thin and fast that it could jump over a rod
+      const g = rod ? 1 : -1, was = (k, o) => cp[k]-g*(t*(b[k]-b[o])-(1-s)*(e[k]-e[o])-s*(f[k]-f[o])); if (passed(cp.x, cp.y, cp.z, was('x','ox'), was('y','oy'), was('z','oz'), min)) { cp.x = -cp.x; cp.y = -cp.y; cp.z = -cp.z; pen = min+d; d = d || 1e-6; }
+    }
+    if (pen <= 0 || d < 1e-6) continue; if (!line) b.struck = true; const bounce = first && !line && WRECK_E, grip = !rod && !p.held ? ROLL : WRECK_GRIP, r = rod && !p.debris ? p : null;
+    if (rod) meetAt(e, f, s, line ? q.a : b, b, t, pen, d, grip, bounce, r, null); else meetAt(line ? q.a : b, b, t, p, p, 0, pen, d, grip, bounce); if (quick) { quickIn(e.qi); if (rod) quickIn(f.qi); }
+  }
+  if (b.y < solidTop+b.rad) for (const o of solids) if (boxDistance(o, b.x, b.y, b.z) < b.rad) { boxNormal(o, b.x, b.y, b.z); shove(b, b.rad-sd.d, first && OAK[1]); }
+  pullRope(b);
 }
 const paneMass = p => { const l = p.ring; let x = 0, y = 0, z = 0; l.forEach((c,i) => { const d = l[(i+1)%l.length]; x += c.y*d.z-c.z*d.y; y += c.z*d.x-c.x*d.z; z += c.x*d.y-c.y*d.x; }); return hyp(x,y,z)/2*paneShare(p)*2*PANE_T*10.7; };      // acrylic, where a steel ball of radius R weighs 1
 const pA = new THREE.Vector3(), pB = new THREE.Vector3(), pC = new THREE.Vector3(), pQ = new THREE.Vector3(), pT = new THREE.Triangle(), pO = new THREE.Vector3();
+function ropeInPane(l, b){      // does the rope go through this pane?
+  const o = l[0], x = b.x-b.px, y = b.y-b.py, z = b.z-b.pz; for (let k = 2; k < l.length; k++) {
+    const p = l[k-1], q = l[k], ux = p.x-o.x, uy = p.y-o.y, uz = p.z-o.z, vx = q.x-o.x, vy = q.y-o.y, vz = q.z-o.z, hx = y*vz-z*vy, hy = z*vx-x*vz, hz = x*vy-y*vx, D = ux*hx+uy*hy+uz*hz; if (Math.abs(D) < 1e-9) continue;
+    const sx = b.px-o.x, sy = b.py-o.y, sz = b.pz-o.z, i = (sx*hx+sy*hy+sz*hz)/D, cx = sy*uz-sz*uy, cy = sz*ux-sx*uz, cz = sx*uy-sy*ux, j = (x*cx+y*cy+z*cz)/D, t = (vx*cx+vy*cy+vz*cz)/D; if (i >= 0 && j >= 0 && i+j <= 1 && t > 0 && t < 1) return true;
+  } return false;
+}
 function ballOnPane(l, b){ pQ.set(b.x, b.y, b.z); pA.set(l[0].x, l[0].y, l[0].z); for (let k = 2; k < l.length; k++) { pB.set(l[k-1].x, l[k-1].y, l[k-1].z); pC.set(l[k].x, l[k].y, l[k].z); pT.set(pA, pB, pC); pT.closestPointToPoint(pQ, pO); if (pO.distanceToSquared(pQ) < (b.rad*0.93)**2) return true; } return false; }
 // ---- running it
 // A challenge with a disaster starts it by itself and is scored in the very step it ends, so the same build always gets the same result.
@@ -3838,20 +4026,40 @@ function syncLab(){
 // ---- what you see and hear
 const DROPS = 700, dropAt = Array.from({ length:DROPS }, () => [Math.random()-0.5, Math.random(), Math.random()-0.5]), dropPos = new Float32Array(DROPS*6), rain = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dropPos, 3)), new THREE.LineBasicMaterial({ color:0xcfdcea, transparent:true, opacity:0.42 })); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
 let labUi = 0, boltAt = 0;
-function drawLab(dt, now){
+const craneMat = new THREE.MeshStandardMaterial({ color:0xc98a12, metalness:0.2, roughness:0.55 }), beam = () => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), craneMat); m.castShadow = true; wreck.add(m); return m; }, crane = { mast:beam(), jib:beam(), tie:beam(), hook:new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.1, 20), ironMat) }; crane.hook.rotation.x = Math.PI/2; wreck.add(crane.hook);
+const BENDS = 14, bends = Array.from({ length:BENDS }, () => { const m = new THREE.Mesh(wreckRope.geometry, ironMat); m.castShadow = true; m.visible = false; wreck.add(m); return m; });
+function ropeBar(m, x, y, z, u, v, w, thick){ pA.set(u-x, v-y, w-z); const d = pA.length() || 1e-6; m.position.set((x+u)/2, (y+v)/2, (z+w)/2); m.scale.set(thick, d, thick); m.quaternion.setFromUnitVectors(Y, pA.divideScalar(d)); }
+function drawWreck(b){
+  const f = b.v0x === undefined || mode !== 'test' || b.still ? 1 : Math.min(1, acc*120), x = f < 1 ? b.v0x+(b.x-b.v0x)*f : b.x, y = f < 1 ? b.v0y+(b.y-b.v0y)*f : b.y, z = f < 1 ? b.v0z+(b.z-b.v0z)*f : b.z; wreckBall.position.set(x, y, z); wreckBall.scale.setScalar(b.rad);
+  pB.set(b.px-x, b.py-y, b.pz-z); const d = pB.length(), eye = b.rad+0.09, slack = d < b.L*0.9985; pB.divideScalar(d); const ex = x+pB.x*eye, ey = y+pB.y*eye, ez = z+pB.z*eye; wreckEye.position.set(ex, ey, ez); wreckRope.visible = !slack; for (const m of bends) m.visible = slack;
+  if (!slack) ropeBar(wreckRope, ex, ey, ez, b.px, b.py, b.pz, 1); else {      // a loose rope hangs in the curve of a chain of its length: a, found by halving
+    const dx = b.px-ex, dz = b.pz-ez, h = Math.max(0.03, Math.hypot(dx, dz)), v = b.py-ey, len = b.L-eye, k = Math.sqrt(Math.max(1e-9, len*len-v*v))/h; let lo = 1e-6, hi = 12; for (let i = 0; i < 40; i++) { const m = (lo+hi)/2; if (Math.sinh(m)/m < k) lo = m; else hi = m; }
+    const a = h/2/lo, mid = h/2-a*Math.atanh(Math.max(-0.999999999, Math.min(0.999999999, v/len))), low = Math.cosh(mid/a), at = i => { const u = (s => mid+a*Math.asinh(s/a-Math.sinh(mid/a)))(len*i/BENDS); return [ex+dx*u/h, ey+a*(Math.cosh((u-mid)/a)-low), ez+dz*u/h]; }; let p = at(0); bends.forEach((m, i) => { const q = at(i+1); ropeBar(m, ...p, ...q, 1); p = q; });
+  }
+  const mx = b.px-b.L*0.87-b.rad-0.9, up = b.py+0.3, t = 0.1+b.L*0.008, foot = groundAt(mx, b.pz) ? 0 : FLOOR; ropeBar(crane.mast, mx, foot, b.pz, mx, up+b.L*0.16, b.pz, t*1.4); ropeBar(crane.jib, mx, up, b.pz, b.px+0.35, up, b.pz, t); ropeBar(crane.tie, mx, up+b.L*0.16, b.pz, b.px, up, b.pz, t*0.4); crane.hook.position.set(b.px, b.py+0.1, b.pz);
+}
+function drawLab(dt, now){ howl(now);
   const on = !!lab, stormy = on && lab.kind === 'storm' && !lab.over; rain.visible = stormy; wreck.visible = on && !!lab.ball; if (!on) return;
   if (lab.kind === 'storm') {
     const want = stormy ? 0.34 : 1; dim += (want-dim)*Math.min(1, dt*2); if (stormy && !calm && now > boltAt) { if (boltAt) flashK = 1; boltAt = now+2600+Math.random()*4200; } flashK = flashK < 0.02 ? 0 : flashK*Math.exp(-dt*9); paintMood();
     if (stormy) { const w = Math.max(14, (level.reach || 6)*2.4), h = w*0.8; dropAt.forEach((p,i) => { p[1] -= dt*15/h; p[0] += air.x*dt*1.2/w; p[2] += air.z*dt*1.2/w; if (p[1] < 0) p[1] += 1; if (Math.abs(p[0]) > 0.5) p[0] -= Math.sign(p[0]); if (Math.abs(p[2]) > 0.5) p[2] -= Math.sign(p[2]); const x = p[0]*w, y = p[1]*h-1.5, z = p[2]*w; dropPos.set([x, y, z, x-air.x*0.03, y+0.38, z-air.z*0.03], i*6); }); rain.geometry.attributes.position.needsUpdate = true; }
   }
-  if (lab.ball) { const b = lab.ball; wreckBall.position.set(b.x, b.y, b.z); wreckBall.scale.setScalar(b.rad); pA.set(b.px-b.x, b.py-b.y, b.pz-b.z); const d = pA.length(); pA.divideScalar(d); wreckRope.position.set((b.x+b.px)/2, (b.y+b.py)/2, (b.z+b.pz)/2); wreckRope.scale.y = d; wreckRope.quaternion.setFromUnitVectors(Y, pA); wreckEye.position.copy(wreckBall.position).addScaledVector(pA, b.rad+0.09); }
+  if (lab.ball) { const b = lab.ball; wreckBall.position.set(b.x, b.y, b.z); drawWreck(lab.ball); }
   if (now-labUi > 150) { labUi = now; $('labText').textContent = lab.over ? `${LAB_NAMES[lab.kind]} over: ${lab.rise ? `held to strength ${lab.held} of 10` : `${lab.left}% still standing`}` : lab.t < LAB_WAIT ? 'Get ready…' : `${LAB_NAMES[lab.kind]}, strength ${lab.power} of 10 · ${standing()}% standing`; }
 }
-let rumbleOn = null;
-function rumble(on){
-  if (rumbleOn) { const { s, g } = rumbleOn, now = ac.currentTime; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, 0.15); s.stop(now+0.9); rumbleOn = null; } if (!on || !ac) return;
-  const s = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate), d = b.getChannelData(0), f = ac.createBiquadFilter(), g = ac.createGain(); let v = 0; for (let i = 0; i < d.length; i++) { v = v*0.985+(Math.random()*2-1)*0.12; d[i] = labKind === 'quake' ? v : Math.random()*0.5-0.25; }
-  s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = labKind === 'quake' ? 110 : 620; g.gain.value = 0; g.gain.setTargetAtTime(labKind === 'quake' ? 0.5 : 0.16, ac.currentTime+0.6, 0.4); s.connect(f); f.connect(g); g.connect(master); s.start(); rumbleOn = { s, g };
+let rumbleOn = null, howlAt = 0;
+function rumble(on, kind=labKind){
+  if (rumbleOn) { const { s, g } = rumbleOn, now = ac.currentTime; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, 0.15); s.stop(now+1.2); rumbleOn = null; } if (!on || !ac) return;
+  const s = ac.createBufferSource(), g = ac.createGain(), quake = kind === 'quake', f = quake ? null : ac.createBiquadFilter(), w = kind === 'storm' ? ac.createBiquadFilter() : null, wg = w && ac.createGain(); s.buffer = bankOf(quake ? 'quake' : 'air', 0); s.loop = true; g.gain.value = 0;
+  if (f) { f.type = 'lowpass'; f.frequency.value = 300; s.connect(f); f.connect(g); } else s.connect(g); if (w) { w.type = 'bandpass'; w.Q.value = 9; w.frequency.value = 480; wg.gain.value = 0; s.connect(w); w.connect(wg); wg.connect(g); } g.connect(bus); s.start(); rumbleOn = { s, g, f, w, wg, kind, size:0 };
+}
+// The loudness follows what really happens: the push of the quake, the speed of the air, the speed of the ball. If nobody asks for a while (a hidden tab), it dies down.
+function howl(now){
+  if (!lab || !ac || now >= howlAt && now-howlAt < 45) return; howlAt = now; const b = lab.ball, t = ac.currentTime; if (b && !rumbleOn) rumble(true, 'ball'); const r = rumbleOn; if (!r) return; let l = 0; const to = (p, v, k=0.09) => p.setTargetAtTime(v, t, k);
+  if (r.kind === 'ball') { const v = b ? hyp(b.x-b.ox, b.y-b.oy, b.z-b.oz)*120 : 0; l = v < 0.6 ? 0 : 0.5*Math.min(1, v/15)**1.6; to(r.f.frequency, 130+v*42); }
+  else if (r.kind === 'storm') { const v = Math.min(1.1, hyp(gale.x, 0, gale.z)/(GUST*MPS*10)); r.size += (v-r.size)*0.35; const d = Math.max(0, v-r.size); l = v < 0.01 ? 0 : 0.04+0.34*v**1.2; to(r.f.frequency, 260+1500*v+1800*d); to(r.w.frequency, 390+430*v+500*d, 0.2); to(r.wg.gain, 1.5*v*v); }
+  else { const v = Math.min(1.2, hyp(wind.x, wind.y, wind.z)/(QUAKE_G*10*-G)); r.size = Math.max(v, r.size*0.88); l = r.size < 0.004 ? 0 : 0.75*r.size**0.65; for (let i = 0; i < 3; i++) if (rods.length && Math.random() < r.size*Math.min(1, 0.25+rods.length/250)) { const q = rods[Math.random()*rods.length | 0]; if (!q.broken) knock(q.metal ? 'tubes' : 'rods', 0.6+r.size*3*Math.random(), q); } }
+  r.g.gain.cancelScheduledValues(t); to(r.g.gain, l); r.g.gain.setTargetAtTime(0, t+0.5, 0.2);
 }
 $('labBtn').onclick = () => openTray($('labPanel').hidden ? 'labPanel' : ''); $('labGo').onclick = () => { if (lab) toggleTest(); else startLab(); };
 for (const [id, set] of [['labKind', v => { labKind = v; }], ['labPower', v => { labPower = v; }]]) for (const b of $(id).children) b.onclick = () => { if (lab) toggleTest(); set(b.dataset.v); syncLab(); };
@@ -4169,7 +4377,7 @@ function playTower(){
   coach('How many players?', [2,3,4].map(n => [`${n} players`, () => { fun.players = n; fun.phase = 'pull'; towerTurn(); }, n === 2])); updateUI();
 }
 function towerTurn(){ coach(`${who(fun.turn)}, pull out a rod${fun.pulled ? ` <small>${fun.pulled} gone · the wind is picking up</small>` : ''}`); updateUI(); }
-function pullRod(r){ if (fun.phase !== 'pull' || mode !== 'build') return; detachRod(r); freeRod(r); sfx('snap'); fun.pulled++; fun.phase = 'wait'; fun.t = 0; level.wind = 0.3+fun.pulled*0.16; coach(`${who(fun.turn)} pulled one. Will it hold?`); funTest(); }
+function pullRod(r){ if (fun.phase !== 'pull' || mode !== 'build') return; detachRod(r); freeRod(r); sfx('snap', r, 'off'); fun.pulled++; fun.phase = 'wait'; fun.t = 0; level.wind = 0.3+fun.pulled*0.16; coach(`${who(fun.turn)} pulled one. Will it hold?`); funTest(); }
 function towerTick(dt){
   const f = fun; f.t += dt; if (f.phase === 'down') { if (f.t > 2.4 && document.body.dataset.screen === 'game') { const n = f.turn+1; funResult(`Player ${n} brought it down`, `${f.pulled} rods pulled`, f.players === 2 ? `Player ${2-f.turn} wins.` : 'Everyone else is still standing.', ['Play again', playTower]); f.phase = 'done'; } return; }
   if (f.phase !== 'wait') return; if (rods.some(r => r.broken) || nodes.some((n,i) => n.y < snapshot[i][1]-0.4 || Math.hypot(n.x-snapshot[i][0], n.z-snapshot[i][2]) > 1.1)) { f.phase = 'down'; f.t = 0; coach(`${who(f.turn)} brought it down!`); return; }
@@ -4361,7 +4569,7 @@ const seen = new Set(); function count(e){ if (cloud && !seen.has(e)) { seen.add
 
 // ---- sounds of the account window: rods clicking into a rising scale, then a bright steel chord
 const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
-function pluck(f, at=0, v=0.12, d=0.5){ if (!ac) return; const t = ac.currentTime+at; for (const [k, g0, l] of [[1, v, d], [2.01, v*0.35, d*0.6], [5.4, v*0.1, 0.06]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = k === 1 ? 'triangle' : 'sine'; o.frequency.value = f*k; o.connect(g); g.connect(master); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(g0, t+0.006); g.gain.exponentialRampToValueAtTime(0.0004, t+l); o.start(t); o.stop(t+l+0.03); } }
+function pluck(f, at=0, v=0.12, d=0.5){ if (!ac) return; const t = ac.currentTime+at, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bankOf('chime', 0); s.playbackRate.value = f/784; s.connect(g); g.connect(bus); g.gain.setValueAtTime(v*1.25, t); g.gain.exponentialRampToValueAtTime(0.0004, t+d*1.7); s.start(t); s.stop(t+d*1.7+0.03); }
 const JINGLES = {
   in(){ SCALE.forEach((f, i) => pluck(f, i*0.045, 0.1, 0.35)); pluck(130.81, 0.48, 0.2, 1.3); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => pluck(f, 0.48+i*0.025, 0.11, 1.5)); [1567.98, 2093].forEach((f, i) => pluck(f, 0.72+i*0.11, 0.05, 0.9)); setTimeout(() => ac && clack(), 480); },
   out(){ [783.99, 659.25, 523.25, 392].forEach((f, i) => pluck(f, i*0.09, 0.08, 0.6)); }, no(){ pluck(196, 0, 0.13, 0.2); pluck(174.61, 0.1, 0.13, 0.28); }, badge(){ [783.99, 1046.5, 1318.5].forEach((f, i) => pluck(f, i*0.08, 0.1, 0.7)); },
@@ -4548,7 +4756,8 @@ function mergeIn(j){
   const a = load('magnetica-daily', { last:-9, streak:0 }), b = j.daily; if (b && Number.isInteger(b.last) && Number.isInteger(b.streak) && b.last <= today()+1 && b.streak > 0 && b.streak < 20000) { const [x, y] = b.last > a.last ? [b, a] : [a, b], s = x.last === y.last ? Math.max(x.streak, y.streak) : x.last-y.last < x.streak ? x.streak : x.last-x.streak === y.last ? x.streak+y.streak : x.streak; store('magnetica-daily', { last:x.last, streak:s }); }
   store('magnetica-scores', scores); store('magnetica-best-v4', best); store('magnetica-weight', weightBest); store('magnetica-shadows', shadowsDone); store('magnetica-lands', landsDone); return n;
 }
-setInterval(autoSave, 8000); document.addEventListener('visibilitychange', () => { if (document.hidden) { autoSave(true); if (syncing.state === 'saving') syncNow(); } else if (owner && Date.now()-syncing.last > 60000) syncNow(); }); addEventListener('online', () => syncNow());
+setInterval(() => { if (document.hidden || mode !== 'build') return; if (self.requestIdleCallback) requestIdleCallback(() => autoSave(), { timeout:4000 }); else autoSave(); }, 8000);      // in a quiet moment between two pictures
+ document.addEventListener('visibilitychange', () => { if (document.hidden) { autoSave(true); if (syncing.state === 'saving') syncNow(); } else if (owner && Date.now()-syncing.last > 60000) syncNow(); }); addEventListener('online', () => syncNow());
 
 // ---- world records
 let runs = load('magnetica-runs', {}); const weekNo = () => Math.floor((Date.now()/864e5+3)/7);
@@ -4617,30 +4826,30 @@ const LOOK = [{ ratio:2, taps:1, probe:1, shade:1 }, { ratio:2, taps:0.5, probe:
 const adaptive = !navigator.webdriver, tier = Object.assign(matchMedia('(pointer: coarse)').matches ? { light:1, heavy:2 } : { light:0, heavy:0 });      // films made by a script always get the finest picture
 { const q = load('magnetica-quality', null); if (q) for (const k in tier) if (Number.isInteger(q[k]) && q[k] >= 0 && q[k] < LOOK.length) tier[k] = q[k]; }
 const weight = () => lean() ? 'heavy' : 'light', look = () => rec || !adaptive ? LOOK[0] : LOOK[tier[weight()]];
-const pace = { gaps:[], sum:0, skip:0, bad:0, good:0, need:{ light:LOOK.map(() => 8000), heavy:LOOK.map(() => 8000) }, hush:30000, native:0, idle:[], drop:null, rise:0, rest:0, of:'', spare:14, work:0 };
+const pace = { gaps:[], sum:0, skip:0, bad:0, good:0, need:{ light:LOOK.map(() => 8000), heavy:LOOK.map(() => 8000) }, hush:30000, native:0, idle:[], drop:null, rise:0, rest:0, of:'', spare:14, work:0, up:'', hurt:{}, place:'', level:null };
 let frameNo = 0, wake = 9, idleFor = 0, drewLast = false, drawnAt = 0, sharp = false, coverAt = 0;
 function setTier(k, t){ if (t === tier[k]) return; tier[k] = t; store('magnetica-quality', tier); pace.skip = 6; }
 // Brings the canvas and the shadows in line with the present quality.
 function applyLook(){
   const q = look(), ratio = Math.min(devicePixelRatio, q.ratio); if (!rec && Math.abs(renderer.getPixelRatio()-ratio) > 0.01) renderer.setPixelRatio(ratio);
-  sun.shadow.radius = sharp ? 1 : q.taps; const plain = q.ratio < 2 && touchy; if (plain !== document.body.classList.contains('plain')) document.body.classList.toggle('plain', plain);
+  sun.shadow.radius = sharp ? 1 : q.taps; if (q.ratio < 2 && touchy) document.body.classList.add('plain');      // the plainer panels stay: coming and going they would flash
 }
 // gap: time since the last frame; only frames that follow a drawn one say how long a picture takes.
 function watchPace(gap, now){
-  const k = weight(), P = pace, clear = () => { P.gaps.length = P.sum = 0; }; if (P.of !== k) { P.of = k; P.bad = P.good = 0; P.drop = null; P.rise = 0; P.skip = 6; clear(); }
+  const k = weight(), P = pace, clear = () => { P.gaps.length = P.sum = 0; }, busy = mode === 'test', place = document.body.dataset.screen; if (P.place !== place || P.level !== level) { P.place = place; P.level = level; if (P.up === k) { P.rise = 20000; setTier(k, Math.max(0, tier[k]-1)); } P.up = ''; P.good = 0; } if (P.of !== k) { P.of = k; P.bad = P.good = 0; P.drop = null; P.rise = 0; P.skip = 6; clear(); }
   if (!drewLast) { clear(); if (idleFor > 5 && gap > 3 && gap < 60) { P.idle.push(gap); if (P.idle.length > 30) { P.native = P.idle.sort((a,b) => a-b)[15]; P.idle = []; } } return; }      // nothing drawn: this is the beat of the screen itself
   if (!adaptive || rec || document.hidden || gap > 250) return; if (P.skip > 0) { P.skip--; return; }
   P.gaps.push(gap); P.sum += gap; if (P.gaps.length < 40 && (P.sum < 900 || P.gaps.length < 10)) return;
   const l = P.gaps.sort((a,b) => a-b), n = l.length-Math.ceil(l.length*0.1); let mean = 0; for (let i = 0; i < n; i++) mean += l[i]/n; const span = P.sum, goal = P.native > 25 ? P.native : 1000/60, t = tier[k]; P.gaps = []; P.sum = 0;      // the slowest tenth does not count: a hiccup is not a slow device
   if (mean > goal*1.18) {
     P.good = 0; if (now < P.rest) return; if (++P.bad < 2 && mean < goal*1.9) return; P.bad = 0;
-    if (P.rise && now-P.rise < 7000) { P.need[k][t] = Math.min(9e5, P.need[k][t]*6); P.rise = 0; setTier(k, t+1); return; }      // the finer picture was too much: one step back, and a longer wait before the next try
+    P.up = ''; if (busy) P.hurt[k] = true; if (P.rise > 0) { P.need[k][t] = Math.min(9e5, P.need[k][t]*6); P.rise = 0; setTier(k, t+1); return; }      // the finer picture was too much: one step back, and a longer wait before the next try
     P.rise = 0; P.drop ??= { from:t, mean };
     if (t < LOOK.length-1) setTier(k, Math.min(LOOK.length-1, t+(mean > goal*1.9 ? 2 : 1)));
     else { if (mean > P.drop.mean*0.9) { if (Math.abs(mean-33.4) < 1.2) P.native = 33.4; setTier(k, P.drop.from); P.rest = now+P.hush; P.hush *= 3; } P.drop = null; }      // a plainer picture did not help (30 frames in low power mode, or a busy processor): then it may as well look good
   } else {
-    P.bad = 0; if (mean > goal*1.07) { P.good = 0; return; } P.good += span; if (P.good > 3000) P.drop = null;
-    if (t > 0 && P.good > P.need[k][t-1]) { P.good = 0; P.rise = now; setTier(k, t-1); }
+    P.bad = 0; if (mean > goal*1.07) { P.good = 0; return; } if (P.hurt[k] && !busy) return; P.good += span; P.rise = Math.max(0, P.rise-span); if (P.good > 3000) P.drop = null;      // what a test made too heavy, only a test can show to be light again
+    if (t > 0 && P.good > P.need[k][t-1]) { P.good = 0; P.up = k; }
   }
 }
 for (const e of ['pointerdown','pointermove','pointerup','wheel','keydown','click','change','resize','focus','pageshow']) addEventListener(e, () => { wake = Math.max(wake, 3); }, { capture:true, passive:true });
@@ -4657,7 +4866,7 @@ function markOf(o){
   if (o.isLight) { mix(o.intensity); mix(o.color.r); mix(o.color.g); mix(o.color.b); }
   for (const c of o.children) markOf(c);
 }
-const atPeace = () => mode === 'test' && !!allContacts && asleep && (!lab || lab.over && !lab.ball) && !stressOn && !shards.some(s => !(s.fall.flat >= 1)) && !panes.some(p => p.fall && !p.gone && !(p.fall.flat >= 1));
+const atPeace = () => mode === 'test' && !!allContacts && asleep && (!lab || lab.over && (!lab.ball || lab.ball.still)) && !stressOn && !shards.some(s => !(s.fall.flat >= 1)) && !panes.some(p => p.fall && !p.gone && !(p.fall.flat >= 1));
 function cameraMoved(){ let far = false; for (let i = 0; i < 32; i++) { const v = i < 16 ? camera.matrix.elements[i] : camera.projectionMatrix.elements[i-16]; if (Math.abs(v-seenFrom[i]) > 2e-5*(1+Math.abs(v))) far = true; } if (far) for (let i = 0; i < 32; i++) seenFrom[i] = i < 16 ? camera.matrix.elements[i] : camera.projectionMatrix.elements[i-16]; return far; }
 function worthDrawing(now){
   if (!adaptive || rec) return true; camera.updateMatrix(); const moved = cameraMoved(), late = now-drawnAt > 2000; let fresh = moved || wake > 0 || mode === 'test' && !atPeace() || nodes.some(n => n.stale || n.fresh && !n.lite); if (wake > 0) wake--;
@@ -4677,9 +4886,31 @@ function sortDetail(force){
   if (news) wasRapid = false; return news;
 }
 // The shadow map cannot show more than the coarsest model has, so big builds cast their shadows with that.
-{ const plain = sun.shadow.updateMatrices; sun.shadow.updateMatrices = function(...a){ for (const m of batches.values()) if (m.visible && m.castShadow && !lowest.has(m)) { const g = m.userData.fine && coarser(m.userData.fine, 2); if (g && g !== m.geometry) { lowest.set(m, m.geometry); m.geometry = g; } } return plain.apply(this, a); };
+{ const plain = sun.shadow.updateMatrices; sun.shadow.updateMatrices = function(...a){ for (const l of [batches, few]) for (const m of l.values()) if (m.visible && m.castShadow && !lowest.has(m)) { const g = m.userData.fine && coarser(m.userData.fine, 2); if (g && g !== m.geometry) { lowest.set(m, m.geometry); m.geometry = g; } } return plain.apply(this, a); };
   scene.onBeforeRender = fineAgain; }
 function fineAgain(){ if (lowest.size) { for (const [m, g] of lowest) m.geometry = g; lowest.clear(); } }
+
+// ---- first use without a hiccup: while nothing is happening, each material is compiled and then drawn once, too small to see
+const kit = new THREE.Group(); let kitAt = -40, kitList = null, kitReady = 0; scene.add(kit);
+function warmUp(on){
+  if (!adaptive || rec || kitAt === null) return; if (kitList) kitList.forEach(o => { o.visible = false; }); if (drag || mode !== 'build' || kitAt++ < 0) return;
+  if (!kitList) {
+    const geo = new THREE.CylinderGeometry(1, 1, 1, 3), seen = new Set(), add = (mat, inst, hue, cast, get) => { const k = [mat.id, inst, hue, get].join(); if (seen.has(k)) return; seen.add(k); const m = inst ? new THREE.InstancedMesh(geo, mat, 1) : new THREE.Mesh(geo, mat); if (hue) m.setColorAt(0, WHITE); if (inst) m.setMatrixAt(0, dotM.identity()); m.scale.setScalar(1e-7); m.frustumCulled = false; m.castShadow = cast; m.receiveShadow = get; m.visible = false; kit.add(m); };
+    for (const m of [...batchMat, fewMetal]) add(m, true, true, true, true); add(magnetMat, true, true, false, false); add(magnetMat, true, true, true, true); add(landSteel, true, true, true, true); add(fadeMat, true, true, false, true); add(fadeMat, false, false, false, false); add(ghostMat, false, false, false, false); add(rodMat(0, false), false, false, true, true); add(brassMat, false, false, true, true); add(brassMat, false, false, false, true); add(threadMat, false, false, false, false);
+    scene.traverse(o => { if (o.isMesh && o.parent !== kit && !Array.isArray(o.material) && !(o.material.isMeshBasicMaterial && o.material.envMap)) add(o.material, !!o.isInstancedMesh, !!o.instanceColor, o.castShadow, o.receiveShadow); }); kitList = [...kit.children]; kitAt = 0; return;
+  }
+  const n = kitList.length, i = kitAt-1;
+  if (i < n) { for (const t of [landCube, null]) { renderer.setRenderTarget(t, 0); renderer.compile(kitList[i], camera, scene); } kitReady = performance.now()+700; return; }      // the mirrors use a version of their own
+  if (performance.now() < kitReady) { kitAt = n; return; } const j = i-n; if (j < n) { kitList[j].visible = true; pace.skip = Math.max(pace.skip, 2); return; }
+  scene.remove(kit); kitList.forEach(o => o.isInstancedMesh && o.dispose()); kitAt = null;
+}
+// ---- a phone may take the graphics card away. The build lives on; what was only on the card, the mirrors and the light of the room, is drawn again.
+let lost = false;
+canvas.addEventListener('webglcontextlost', () => { lost = true; if (rec) stopRec(); try { saveWorld(); saveLand(); } catch(e) {} setTimeout(() => { if (lost) showMsg('', 'The picture was lost. Reload the page to get it back', 60000); }, 6000); });
+canvas.addEventListener('webglcontextrestored', () => {
+  lost = false; for (const k in moodEnv) delete moodEnv[k]; setMood(mood, false); for (const n of [...nodes, ...history.flatMap(h => h.delN)]) if (!n.lite) { n.fresh = true; n.stale = 2; n.mesh.material.envMap = roomCube.texture; }
+  shadeWas = 0; wasRapid = false; quiet = 0; wake = 9; pace.skip = 20; showMsg('', '');
+});
 
 // ---------- loop ----------
 // Faint streaks drifting with the wind.
@@ -4697,15 +4928,15 @@ function drawWind(dt){
 function blend(n, f){
   if (f < 1 && n.v0x !== undefined) { n.v.x = n.v0x+(n.x-n.v0x)*f; n.v.y = n.v0y+(n.y-n.v0y)*f; n.v.z = n.v0z+(n.z-n.v0z)*f; } else { n.v.x = n.x; n.v.y = n.y; n.v.z = n.z; }
 }
-let uiAt = 0, acc = 0, last = performance.now();
+let uiAt = 0, acc = 0, last = performance.now(), flow = 1, stepCost = 0, beat = 1/60;      // flow: how fast time runs in a test; stepCost: milliseconds a step takes; beat: seconds between two pictures
 function frame(now){
   const gap = now-last, dt = Math.min(0.05, gap/1000), on = document.body.dataset.screen, began = performance.now(); last = now; frameNo++;
   if (adaptive && fingers && demo && on !== 'menu' && on !== 'game') { coverAt ||= now; if (now-coverAt > 400) { drewLast = false; wake = 9; pace.skip = 6; requestAnimationFrame(frame); return; } } else coverAt = 0;      // a list covers the scene: no need to turn it
-  watchPace(gap, now); applyLook(); let physics = 0;
+  if (lost) { requestAnimationFrame(frame); return; } watchPace(gap, now); applyLook(); let physics = 0;
   if (mode === 'test') {
-    acc += dt; const h = 1/120;
-    const t0 = performance.now(); let ran = 0; while (acc >= h) { labStep(h); funStep(h); step(h); acc -= h; ran += h; if (performance.now()-t0 > pace.spare) { acc = Math.min(acc, h*0.99); break; } }
-    physics = performance.now()-t0; checkWin(rods.length > 300 ? Math.min(dt, ran) : dt); if (now-uiAt > 90 || now < uiAt) { uiAt = now; updateUI(); }
+    const h = 1/120; beat += (dt-beat)*0.1; { const can = Math.max(h/beat, (pace.spare+stepCost*0.5)/(stepCost*beat*120 || 1e-9)); flow += (Math.min(1, can)-flow)*0.08; if (!adaptive || can >= 1 && flow > 0.98) flow = 1; } acc += dt*flow;
+    const t0 = performance.now(); let ran = 0; while (acc >= h) { labStep(h); funStep(h); step(h); acc -= h; ran += h; if (performance.now()-t0 > pace.spare*1.35) { acc = Math.min(acc, h*0.99); break; } }
+    physics = performance.now()-t0; if (ran) stepCost += (physics*h/ran-stepCost)*0.1; checkWin(rods.length > 300 ? Math.min(dt, ran) : dt); if (now-uiAt > 90 || now < uiAt) { uiAt = now; updateUI(); }
   } else if (level.kind === 'time' && document.body.dataset.screen === 'game' && now-uiAt > 100) { uiAt = now; updateUI(); }
   // Physics runs at a fixed 120 Hz; blend the last two steps so motion is smooth on any display.
   const f = mode === 'test' ? acc*120 : 1, still = standsStill(), rapid = mode === 'test' && lean();
@@ -4721,12 +4952,12 @@ function frame(now){
   }
   if (!still) for (const n of nodes) placeBlob(n.blob, n.v.x, n.v.y, n.v.z);
   for (const s of stars) { s.children[0].rotation.y = now/1400; s.children[1].rotation.y = Math.atan2(camera.position.x-s.position.x, camera.position.z-s.position.z); }
-  runStress(now); runMood(); drawFlying(dt); drawGlass(dt); { const news = lean() && sortDetail(); if (!still || news) drawBatches(); if (!still) drawBlobs(); } runWatch(dt); runSwing(dt); placeSheet(); drawWind(dt); drawLab(dt, now); drawWeights(); funFrame(dt, now); guideFrame(dt); aimFrame(); drawSym(); drawSel(); runReplay(dt); runCamera(dt); runRec(dt);
+  runStress(now); runMood(); drawFlying(dt); drawGlass(dt); { const news = lean() && sortDetail(); if (!still || news) drawBatches(); if (!still) { drawBlobs(); drawFew(); } } runWatch(dt); runSwing(dt); placeSheet(); drawWind(dt); drawLab(dt, now); drawWeights(); funFrame(dt, now); guideFrame(dt); aimFrame(); drawSym(); drawSel(); runReplay(dt); runCamera(dt); runRec(dt);
   controls.update(); { const k = roomFor(); if (k > roomK*1.2) setRoom(k/1.1); }
   drewLast = worthDrawing(now); if (!drewLast) { requestAnimationFrame(frame); return; } drawnAt = now; sun.shadow.radius = sharp ? 1 : look().taps;
-  updateReflections();
+  const thrifty = adaptive && !rec && !lean(); if (thrifty) shadeNews(); else shadeDue = !lean(); updateReflections();
   const jolt = quakeMove.lengthSq() > 0 && !calm; if (jolt) { camera.position.add(quakeMove); backdrop.position.add(quakeMove); }
-  fadeOut(); if (lean()) renderer.shadowMap.autoUpdate = !still && (mode !== 'test' || frameNo%look().shade === 0); renderer.render(scene, camera); renderer.shadowMap.autoUpdate = true; fineAgain(); fadeIn(); if (jolt) { camera.position.sub(quakeMove); backdrop.position.sub(quakeMove); }
+  fadeOut(); if (faded.length && !lean()) { shadeDue = true; shadeWas = 0; } renderer.shadowMap.autoUpdate = lean() ? !still && (mode !== 'test' || frameNo%look().shade === 0) : false; if (shadeDue) renderer.shadowMap.needsUpdate = true; shadeDue = false; warmUp(on); renderer.render(scene, camera); renderer.shadowMap.autoUpdate = true; fineAgain(); fadeIn(); if (jolt) { camera.position.sub(quakeMove); backdrop.position.sub(quakeMove); }
   if (mode === 'test') { pace.work += (performance.now()-began-physics-pace.work)*0.1; pace.spare = Math.max(7, Math.min(14, 15-pace.work)); }      // physics gets the time that is left of a sixtieth of a second
   requestAnimationFrame(frame);
 }
