@@ -52,7 +52,7 @@
   .seg button{flex:1;padding:6px 6px;font-size:12.5px;border:0;background:none;box-shadow:none;border-radius:7px;white-space:nowrap}
   .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(50,30,10,.28)}
   #sizes{margin-top:7px}#anyHint{font-size:12px;color:#655b50;margin:7px 2px 0;line-height:1.35}
-  #toolSeg{display:grid;grid-template-columns:repeat(3,1fr)}#toolSeg button{padding:6px 1px;font-size:12px}#palBody.glass>:not(#toolSeg,#glassBox),#palBody.select>:not(#toolSeg,#selBox){display:none}#glassBox .wide{margin-top:8px}#glassSw button.clear{background:linear-gradient(135deg,#fff 0 38%,#cfe6ea 38% 62%,#fff 62%)!important}#glassSw button.frames{font:700 9px system-ui;background:linear-gradient(135deg,#e01010 0 33%,#ffc800 33% 66%,#1222c8 66%)!important}
+  #toolSeg{display:grid;grid-template-columns:repeat(3,1fr)}#toolSeg button{padding:6px 1px;font-size:12px}#palBody.glass>:not(#toolSeg,#glassBox),#palBody.select>:not(#toolSeg,#selBox){display:none}#glassBox .wide{margin-top:8px}#lockBox .wide{margin-top:8px}#glassSw button.clear{background:linear-gradient(135deg,#fff 0 38%,#cfe6ea 38% 62%,#fff 62%)!important}#glassSw button.frames{font:700 9px system-ui;background:linear-gradient(135deg,#e01010 0 33%,#ffc800 33% 66%,#1222c8 66%)!important}
   #tip{position:fixed;left:0;top:0;padding:4px 9px;border-radius:7px;background:rgba(28,24,20,.86);color:#fff;font:600 13px system-ui;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums;z-index:2}#tip.no{background:#a32a22}
   .tray2{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;width:max-content;max-width:min(860px,calc(100vw - 24px));box-sizing:border-box;background:rgba(255,252,247,.94);z-index:1}.tray2 p{margin:0;flex:1 0 100%;text-align:center;font-size:13.5px;color:#574d43;font-variant-numeric:tabular-nums}.tray2 .seg button{padding:8px 13px}.pad{display:flex;gap:5px}.pad button{padding:8px 11px;font-size:13px;box-shadow:none}
   body:not([data-screen=game]) :is(.tray2,#stressKey,#hotTag){display:none}
@@ -190,7 +190,9 @@
   .dTools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:12px}
   .dTools .seg button{padding:8px 14px}
   #presets{display:flex;flex-wrap:wrap;gap:6px}#presets button{padding:7px 11px;font-size:12.5px;box-shadow:none}
-  #grid{display:block;width:100%;max-height:calc(100dvh - 270px);min-height:200px;background:rgba(255,252,247,.85);border-radius:14px;touch-action:none;cursor:crosshair}
+  .dRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dRow[hidden]{display:none}.dRow button{padding:7px 11px;font-size:13px;box-shadow:none;min-width:38px;min-height:38px}#dView span{flex:1}
+  #grid{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #grid{display:block;width:100%;max-height:calc(100dvh - 330px);min-height:200px;background:rgba(255,252,247,.85);border-radius:14px;touch-action:none;cursor:crosshair}
   #dHint{font-size:13px;color:#574d43;margin:10px 2px}
   #designer footer{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
   button:disabled{opacity:.45;cursor:not-allowed}
@@ -233,7 +235,7 @@
   /* tablets held in the hands (body.tab) and split view on them (body.split): targets of at least 44 px, controls near the thumbs, nothing over anything else */
   body.plain .panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,252,247,.95)}
   body:not(.typed):is(.tab,.split) .keys{display:none}
-  :is(body.tab,body.split) :is(button,.seg button,.dTools .seg button,#presets button,.tray2 .seg button,.ds .row button,#adjust button,.pad button,#camPanel .seg button,.wide,.stepper button,#textSigns button){min-height:44px}
+  :is(body.tab,body.split) :is(button,.seg button,.dTools .seg button,#presets button,.dRow button,.tray2 .seg button,.ds .row button,#adjust button,.pad button,#camPanel .seg button,.wide,.stepper button,#textSigns button){min-height:44px}
   :is(body.tab,body.split) :is(input[type=text],input[type=number],#world :is(select,input)){min-height:44px;font-size:16px}:is(body.tab,body.split) #adjust input{width:70px}
   :is(body.tab,body.split) .back{padding:0 18px}:is(body.tab,body.split) #giveX{width:44px;height:44px}:is(body.tab,body.split) dialog .row button{padding:10px 18px}
   :is(body.tab,body.split) #help summary{padding:13px 0;margin-bottom:-8px;font-size:14px}:is(body.tab,body.split) #sign{line-height:44px}:is(body.tab,body.split) #sign a{display:inline-block;padding:0 6px;margin-left:-6px}
@@ -261,7 +263,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
   body.tab .menuCol{width:min(360px,calc(100vw - 48px))}body.tab .big b{font-size:19px}body.tab .big small{font-size:14px}
   body.tab .sheet{width:min(1080px,100%)}body.tab #cards .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}body.tab #landList .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
   body.tab :is(#cards,#chList,#funList,#landList) b{font-size:17px}body.tab :is(#cards,#chList,#funList,#landList) small{font-size:14px}body.tab .tags i{font-size:12px}body.tab .rodPick .seg{width:290px}
-  body.tab #designer .sheet{width:min(760px,100%)}body.tab #designer #grid{max-height:calc(100dvh - 330px)}body.tab #dHint{font-size:14.5px}body.tab #designer footer{font-size:16px}body.tab #dStart{min-height:52px;padding:12px 26px;font-size:17px}
+  body.tab #designer .sheet{width:min(760px,100%)}body.tab #designer #grid{max-height:calc(100dvh - 390px)}body.tab #dHint{font-size:14.5px}body.tab #designer footer{font-size:16px}body.tab #dStart{min-height:52px;padding:12px 26px;font-size:17px}
   @media (max-width:899px){
     body.tab:not(.more) #bar>:is(#reset,#shareBtn,#pyramid,#editBase){display:none}
   }
@@ -372,6 +374,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
           <p class="hint">Click an opening between rods to add glass. Click it again to take it out. Glass stops its frame from folding and makes the rods around it stronger.<span id="glassCost"> Here each panel counts as one rod.</span></p>
           <h2>Drilled holes</h2><div class="seg icons" id="holeSeg" role="group" aria-label="Drilled holes"><button data-v="corner" aria-label="Holes in the corners" data-tip="Holes in the corners"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500"/><path d="M8 8v.1M16 8v.1M8 16v.1M16 16v.1" stroke-width="2.800"/></svg><span class="w">Corners</span></button><button data-v="middle" aria-label="One hole in the middle" data-tip="One hole in the middle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500"/><circle cx="12" cy="12" r="3"/></svg><span class="w">Middle</span></button><button data-v="none" aria-label="No holes" data-tip="No holes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500"/></svg><span class="w">None</span></button></div>
           <button id="glassFill" class="wide row primary" aria-label="Fill all outer surfaces" data-tip="Fill all outer surfaces"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20z" fill="currentColor" fill-opacity=".45"/></svg><span class="w">Fill all outer surfaces</span></button><button id="glassNone" class="wide row" aria-label="Remove all glass" data-tip="Remove all glass"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20z" stroke-dasharray="2.500 2.500"/></svg><span class="w">Remove all glass</span></button></div>
+        <div id="lockBox" hidden><button id="lockAll" class="wide primary">Lock all balls</button><button id="lockNone" class="wide">Unlock all</button></div>
         <div id="selBox" hidden><h2>Dragging on the scene</h2><div class="seg" id="selDrag" role="group" aria-label="Dragging"><button data-v="box">Draws a box</button><button data-v="look">Looks around</button></div>
           <p class="hint" id="selText"></p><button id="selCopy" class="wide row primary" aria-label="Copy" data-tip="Copy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="1.500"/><path d="M15.500 8.500v-4h-11v11h4"/></svg><span class="w">Copy</span></button><button id="selMove" class="wide row" aria-label="Move" data-tip="Move"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v17M3.500 12h17M9.500 6L12 3.500 14.500 6M9.500 18l2.500 2.500 2.500-2.500M6 9.500L3.500 12 6 14.500M18 9.500l2.500 2.500-2.500 2.500"/></svg><span class="w">Move</span></button><button id="selDel" class="wide row danger" aria-label="Delete" data-tip="Delete"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.9 12.500h9.200L17.500 7M10 10.500v5.500M14 10.500v5.500"/></svg><span class="w">Delete</span></button><button id="selAll" class="wide row" aria-label="Select everything" data-tip="Select everything"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500" stroke-dasharray="3.300 2.500"/></svg><span class="w">Select everything</span></button><button id="selNone" class="wide row" aria-label="Select nothing" data-tip="Select nothing"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.500"/><path d="M6.800 17.200L17.200 6.800"/></svg><span class="w">Select nothing</span></button></div>
         <div id="moveBox" hidden><p class="hint" id="mvHint2" hidden><b>Take a rod off</b> and put it anywhere: same colours push, different colours pull. <b>Tap two balls</b> to lay a row of rods between them. A level finished with a row is worth one star.</p><p class="hint" id="mvHint1"><b>Pull a ball or rod.</b> Pull harder and it breaks. <b>Take one off</b> moves a single rod: same colours push, different colours pull, and rods hold together without a ball.</p></div>
@@ -474,7 +477,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
     <button class="big" id="mDesigns"><b>My designs</b><small id="mDs"></small></button>
     <button class="big" id="mRecords" hidden><b>World records</b><small id="mBestN">Players of the week</small></button>
     <button id="give"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17 3 13.3 3 8.8C3 6 5.1 4 7.6 4C9.5 4 11.1 5 12 6.6C12.9 5 14.5 4 16.4 4C18.9 4 21 6 21 8.8C21 13.3 17 17 12 21z"/></svg>Support the game</button>
-    <p id="sign"><span id="ver">V 1.3</span><span>Created by <a href="https://majn35.ir" target="_blank" rel="noopener">majn35.ir</a></span><span id="read"><a href="how-to-play.html">How to play</a> <a href="landmarks.html">Landmarks</a></span><a id="privacy" href="privacy.html" hidden>Privacy</a></p>
+    <p id="sign"><span id="ver">V 1.4</span><span>Created by <a href="https://majn35.ir" target="_blank" rel="noopener">majn35.ir</a></span><span id="read"><a href="how-to-play.html">How to play</a> <a href="landmarks.html">Landmarks</a></span><a id="privacy" href="privacy.html" hidden>Privacy</a></p>
   </div>
 </section>
 <section class="screen" id="levels">
@@ -540,6 +543,8 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
       <div class="seg" id="dSeg" role="group" aria-label="Drawing tool"><button data-v="tiles">Tiles</button><button data-v="magnets">Base magnets</button></div>
       <div id="presets"></div>
     </div>
+    <div id="magQuick" class="dRow" role="group" aria-label="Quick base magnets" hidden><button data-v="all">All</button><button data-v="edges">Edges</button><button data-v="corners">Corners</button><button data-v="second">Every 2nd</button><button data-v="none">None</button></div>
+    <div class="dRow" id="dView"><button id="dUndo">Undo</button><span></span><button id="zOut" aria-label="Zoom out">&minus;</button><button id="zIn" aria-label="Zoom in">+</button><button id="pLeft" aria-label="Move the pv left">&#9664;&#xFE0E;</button><button id="pUp" aria-label="Move the pv up">&#9650;&#xFE0E;</button><button id="pDown" aria-label="Move the pv down">&#9660;&#xFE0E;</button><button id="pRight" aria-label="Move the pv right">&#9654;&#xFE0E;</button></div>
     <svg id="grid" role="img" aria-label="Base grid"></svg>
     <p id="dHint"></p>
     <footer><span id="dInfo"></span><button id="dStart" class="primary">Start building</button></footer>
@@ -1636,7 +1641,8 @@ function setupLevel(def){
 }
 function playLevel(i){ li = i; demo = false; setupLevel(LEVELS[i]); show('game'); if (GUIDES[i]) { if (guidesDone[i] || best[i]) $('guideBtn').hidden = false; else startGuide(); } }
 
-const GW = 24, GH = 20;                       // base grid, in cells of one unit
+const GW = 52, GH = 20;                       // base grid, in cells of one unit
+const BW = 24;                                // the usual table: presets use it, and a world that fits on it is still saved this way
 const cellX = i => i - GW/2, cellZ = j => j - GH/2;
 // Greedy merge of painted cells into a few rectangles for collision.
 function cellRects(cells){
@@ -1696,8 +1702,11 @@ const gridMat = new THREE.LineBasicMaterial({ color:0x3a2412, transparent:true, 
 function addRods(all, list){
   for (const [a,b,l,curved,color,metal,x,y,z] of list) if (all[a] && all[b]) addRod(all[a], all[b], { len:Number.isInteger(l) ? SIZES[l] : l, curved:!!curved, color, metal:!!metal, bulge:new THREE.Vector3(x,y,z) });
 }
-// Worlds from before the bigger table were 12 cells wide; put them in the middle of the new one.
-function upgrade(q){ if (q && Array.isArray(q.cells) && q.w !== GW) { q.cells = q.cells.map(c => (Math.floor(c/12)+(GH-10)/2)*GW + c%12+(GW-12)/2); q.w = GW; } return q; }
+// Worlds from before the bigger table were 12 cells wide; put them in the middle of the usual one.
+function upgrade(q){ if (q && Array.isArray(q.cells) && q.w !== BW && q.w !== GW) { q.cells = q.cells.map(c => (Math.floor(c/12)+(GH-10)/2)*BW + c%12+(BW-12)/2); q.w = BW; } return q; }
+// Cells are numbered across the whole grid in the game, and across 24 columns in a saved world that fits them, so older saves and links stay the same.
+const widen = cells => cells.map(c => Math.floor(c/BW)*GW + c%BW + (GW-BW)/2);
+const kept = cells => !cells || cells.every(c => Math.abs(c%GW - (GW-1)/2) < BW/2) ? { w:BW, cells:cells?.map(c => Math.floor(c/GW)*BW + c%GW - (GW-BW)/2) } : { w:GW, cells };
 // Past this size a build is drawn in batches, so it can keep growing.
 function goLean(){
   level.heavy = true; landBalls.forEach(m => { m.envMap ||= roomCube.texture; });
@@ -1706,7 +1715,7 @@ function goLean(){
   for (const r of rods) if (!solo(r)) scene.remove(r.mesh); touchReflections();
 }
 function openWorld(data){
-  data = upgrade({ ...data });
+  data = upgrade({ ...data }); if (data.w === BW) { data.cells = widen(data.cells); data.w = GW; }
   const rects = cellRects(data.cells), x0 = Math.min(...rects.map(r => r.x0)), x1 = Math.max(...rects.map(r => r.x1)), z0 = Math.min(...rects.map(r => r.z0)), z1 = Math.max(...rects.map(r => r.z1));
   setupLevel({ free:true, title:'Open World', goal:'Build anything. Tap the base to put down a ball, then tap the ball to add rods.', rods:Infinity, heavy:(data.rods || []).length > 120,
     cells:data.cells, ground:rects, pins:data.anchors, reach:Math.max(x1-x0, z1-z0)*0.62+3, cam:[(x0+x1)/2, 0.8, Math.min(18, Math.max(6.4, Math.max(x1-x0, z1-z0)*0.8+1.8)), (z0+z1)/2] });
@@ -1718,7 +1727,7 @@ function openWorld(data){
 }
 function worldData(){
   const pinned = nodes.filter(n => n.base), balls = nodes.filter(n => !n.base), no = new Map([...pinned, ...balls].map((n,i) => [n,i])), f = v => +v.toFixed(4);
-  return { w:GW, cells:level.cells, anchors:pinned.map(n => [n.x, n.z]), balls:balls.map(n => [f(n.x),f(n.y),f(n.z),n.color,+n.locked]),
+  return { ...kept(level.cells), anchors:pinned.map(n => [n.x, n.z]), balls:balls.map(n => [f(n.x),f(n.y),f(n.z),n.color,+n.locked]),
     rods:rods.map(r => [no.get(r.a), no.get(r.b), r.len === 1 ? 1 : f(r.len), +r.curved, r.color, +r.metal, f(r.bulge.x), f(r.bulge.y), f(r.bulge.z)]), ...(panes.length ? { glass:glassData(no) } : {}), ...(level.free && nodes.some(n => n.wt) ? { weights:nodes.filter(n => n.wt).map(n => [no.get(n), n.wt, +!!n.wtTop]) } : {}), ...(level.free || rowLevel() ? loneData(no) : {}) };
 }
 const savedWorld = () => upgrade(load('magnetica-world', null));
@@ -1804,12 +1813,12 @@ function cleanDesign(d){
   if (!d || typeof d.name !== 'string' || typeof d.where !== 'string' || !d.data) return null; const [k, ref] = d.where.split(':'), q = d.data;
   const lv = k === 'level' ? /^\d+$/.test(ref) && LEVELS[+ref] : k === 'challenge' && CHALLENGES.find(c => c.id === ref && c.kind !== 'time'); if (k !== 'world' && !lv) return null;
   if (!list(q.balls, 1e6) || !q.balls.every(b => list(b,5) && num(b[0],500) && num(b[1],500) && num(b[2],500) && int(b[3],0,COLORS.length-1)) || !list(q.rods, k === 'world' ? 1e6 : 300)) return null;
-  if (k === 'world' && Array.isArray(q.cells) && q.w !== GW) { if (!q.cells.every(c => int(c,0,119))) return null; upgrade(q); }
-  if (k === 'world' && (!list(q.cells, GW*GH) || !q.cells.length || !q.cells.every(c => int(c,0,GW*GH-1)) || !list(q.anchors, 600) || !q.anchors.every(a => list(a,2) && num(a[0],13) && num(a[1],13)))) return null;
+  if (k === 'world' && Array.isArray(q.cells) && q.w !== BW && q.w !== GW) { if (!q.cells.every(c => int(c,0,119))) return null; upgrade(q); }
+  if (k === 'world' && (!list(q.cells, q.w*GH) || !q.cells.length || !q.cells.every(c => int(c,0,q.w*GH-1)) || !list(q.anchors, 600) || !q.anchors.every(a => list(a,2) && num(a[0],q.w/2+1) && num(a[1],13)))) return null;
   const n = q.balls.length + (k === 'world' ? q.anchors.length : (lv.pins || []).length + (lv.pins2 || []).length);
   if (!q.rods.every(r => list(r,9) && r.length === 9 && int(r[0],0,n-1) && int(r[1],0,n-1) && r[0] !== r[1] && num(r[2],2) && r[2] > 0.5 && int(r[4],0,COLORS.length-1) && num(r[6],2) && num(r[7],2) && num(r[8],2)) || !glassOK(q, n, int) || k === 'world' && !weightsOK(q, n, int) || k !== 'challenge' && !looseOK(q, n, int, num, k === 'world' ? q.anchors : [...(lv.pins || []), ...(lv.pins2 || [])])) return null;
   return { id:Date.now().toString(36)+Math.random().toString(36).slice(2,8), name:freeName(d.name.trim().slice(0,40) || 'My design'), when:num(d.when,8e15) ? d.when : Date.now(), thumb:typeof d.thumb === 'string' && d.thumb.length < 2e5 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.thumb) ? d.thumb : '',
-    where:k === 'world' ? 'world' : `${k}:${ref}`, data:{ ...(k === 'world' ? { w:GW, cells:[...new Set(q.cells)].sort((a,b) => a-b), anchors:q.anchors } : {}), balls:q.balls, rods:q.rods, ...(q.glass?.length ? { glass:q.glass } : {}), ...(k === 'world' && q.weights?.length ? { weights:q.weights } : {}), ...(k !== 'challenge' ? loosePart(q) : {}) } };
+    where:k === 'world' ? 'world' : `${k}:${ref}`, data:{ ...(k === 'world' ? { w:q.w, cells:[...new Set(q.cells)].sort((a,b) => a-b), anchors:q.anchors } : {}), balls:q.balls, rods:q.rods, ...(q.glass?.length ? { glass:q.glass } : {}), ...(k === 'world' && q.weights?.length ? { weights:q.weights } : {}), ...(k !== 'challenge' ? loosePart(q) : {}) } };
 }
 async function importDesigns(file){
   let got = 0, bad = 0, full = false;
@@ -2362,7 +2371,7 @@ function syncPalette(){
   [...$('sizes').children].forEach((b,i) => { b.disabled = !allowed(i); }); $('lockBtn').hidden = $('lockHelp').hidden = $('lockKey').hidden = !level?.free; $('gridOn').checked = tool.grid; if (gridLines) gridLines.visible = tool.grid && mode === 'build' && !demo;
   press2('surfSeg', tool.surf); $('surfMore').hidden = !surfOn(); $('adjustOn').checked = tool.adjust; $('fadeOn').checked = tool.fade;
   if (surfOn()) { const f = SURF[tool.surf]; $('surfAt').innerHTML = `<small>${f.name}</small>${(tool.at-f.zero).toFixed(2).replace(/^-0\.00$/, '0.00')}`; }
-  press2('rodSw', tool.color); press2('ballSw', tool.ball); press2('glassSw', tool.glass); $('glassBox').hidden = tool.mode !== 'glass'; $('palBody').classList.toggle('glass', tool.mode === 'glass'); $('palBody').classList.toggle('select', tool.mode === 'select'); $('selBox').hidden = tool.mode !== 'select'; $('palBody').classList.toggle('move', tool.mode === 'move'); $('moveBox').hidden = tool.mode !== 'move'; $('mvBtn').hidden = !handy(); $('mvHow').hidden = !level?.free; $('mvHint1').hidden = !level?.free; $('mvHint2').hidden = !!level?.free; $('selBtn').hidden = $('symBox').hidden = !level?.free; $('glassCost').hidden = !!level?.free; document.querySelectorAll('.freeHelp').forEach(q => { q.hidden = !level?.free; }); syncSel(); syncSym(); syncWeights(); press2('holeSeg', holeStyle);
+  press2('rodSw', tool.color); press2('ballSw', tool.ball); press2('glassSw', tool.glass); $('glassBox').hidden = tool.mode !== 'glass'; $('palBody').classList.toggle('glass', tool.mode === 'glass'); $('palBody').classList.toggle('select', tool.mode === 'select'); $('selBox').hidden = tool.mode !== 'select'; $('lockBox').hidden = tool.mode !== 'lock'; $('palBody').classList.toggle('move', tool.mode === 'move'); $('moveBox').hidden = tool.mode !== 'move'; $('mvBtn').hidden = !handy(); $('mvHow').hidden = !level?.free; $('mvHint1').hidden = !level?.free; $('mvHint2').hidden = !!level?.free; $('selBtn').hidden = $('symBox').hidden = !level?.free; $('glassCost').hidden = !!level?.free; document.querySelectorAll('.freeHelp').forEach(q => { q.hidden = !level?.free; }); syncSel(); syncSym(); syncWeights(); press2('holeSeg', holeStyle);
   $('bend').hidden = !tool.curved; $('auto').checked = tool.auto;
   $('palette').style.setProperty('--rod', tool.color === MIX ? '#c8402e' : hex(tool.metal ? COLORS[tool.color].m : COLORS[tool.color].p));
   $('palChip').style.background = tool.color === MIX ? RAINBOW.replace('conic-gradient(','linear-gradient(90deg,') : hex(tool.metal ? COLORS[tool.color].m : COLORS[tool.color].p);
@@ -2419,7 +2428,7 @@ const PRESETS = {
   Square:(i,j) => i >= 3 && i <= 8 && j >= 2 && j <= 7, Long:(i,j) => j >= 3 && j <= 6, Round:(i,j,x,y) => Math.hypot(x-11.5, y-9.5) < 9.9,
   Cross:(i,j) => (i >= 4 && i <= 7) || (j >= 3 && j <= 6), Ring:(i,j) => !(i >= 3 && i <= 8 && j >= 3 && j <= 6), 'L shape':(i,j) => i >= 1 && j <= 8 && (i <= 4 || j >= 5), Islands:(i,j) => (i <= 3 || i >= 8) && j >= 1 && j <= 8,
 };
-const presetCells = f => Array.from({ length:GW*GH }, (_,c) => c).filter(c => { const x = c%GW, y = Math.floor(c/GW); return f(x >> 1, y >> 1, x, y); });
+const presetCells = f => Array.from({ length:GW*GH }, (_,c) => c).filter(c => { const x = c%GW-(GW-BW)/2, y = Math.floor(c/GW); return x >= 0 && x < BW && f(x >> 1, y >> 1, x, y); });
 // ---------- challenges ----------
 const scores = load('magnetica-scores', {});
 const UNIT = { height:v => `${v.toFixed(2)} cells high`, reach:v => `${v.toFixed(2)} cells out`, time:v => `${v.toFixed(1)} s`, drop:v => `${Math.round(v)}% intact`, stand:v => `${Math.round(v)}% still standing`, span:v => `${v.toFixed(2)} cells across`, load:v => `${v.toFixed(2)} weights per rod` };
@@ -2761,13 +2770,20 @@ function triangles(plan){
 }
 function goGuide(){ stopHelper(); if (mode === 'test') toggleTest(); $('guide').dataset.id = level.land; $('gRod').value = real.rod; $('gBall').value = real.ball; drawGuide(); backTo = 'game'; show('guide'); $('guide').scrollTop = 0; }
 // The finished landmark as an ordinary, fully editable Open World build.
-const fitsWorld = plan => plan.pts.every(p => p[1] > 0.4 || Math.abs(p[0]) < GW/2-0.1 && Math.abs(p[2]) < GH/2-0.1);
+const fitsWorld = (plan, w=GW) => plan.pts.every(p => p[1] > 0.4 || Math.abs(p[0]) < w/2-0.1 && Math.abs(p[2]) < GH/2-0.1);
 function copyToWorld(){
-  const id = level.land; let plan = planOf(id); if (id === 'text' && !fitsWorld(plan)) for (let a = 0.02; a < 0.8; a += 0.02) { const c = Math.cos(a), s = Math.sin(a), turned = { ...plan, pts:plan.pts.map(([x,y,z]) => [x*c+(z+0.26)*s, y, (z+0.26)*c-x*s]) }; if (fitsWorld(turned)) { plan = turned; break; } }
+  const id = level.land; let plan = planOf(id); if (id === 'text' && !fitsWorld(plan, BW)) for (let a = 0.02; a < 0.8; a += 0.02) { const c = Math.cos(a), s = Math.sin(a), turned = { ...plan, pts:plan.pts.map(([x,y,z]) => [x*c+(z+0.26)*s, y, (z+0.26)*c-x*s]) }; if (fitsWorld(turned, BW)) { plan = turned; break; } }
   if (!fitsWorld(plan)) { showMsg('Too big for the Open World', 'Its feet would stand beside the table. Try a shorter text', 2600); return; }
   if (!keepUnsaved()) { showMsg('', 'No storage space left to keep your unsaved build. Delete some designs first', 2800); return; }
-  demo = false; openWorld({ w:GW, cells:Array.from({ length:GW*GH }, (_,i) => i), anchors:[], balls:plan.pts.map((p,i) => [...p, plan.ball?.[i] ?? SILVER, 0]), rods:plan.rods.map(([a,b,c,,,m],i) => [a,b,plan.len[i],0,c,m,1,0,0]), glass:landGlass === 'off' ? [] : planGlass(plan).map(g => [landGlass === 'clear' ? CLEAR : g.color, ...g.ring]) });
-  const top = Math.max(...plan.pts.map(p => p[1])); level.big = true; controls.maxDistance = 60; level.cam = [0, top*0.45, Math.max(6.4, top*1.45+2.4, Math.max(...plan.pts.map(p => p[0]))*1.8+2), 0]; aimCamera(); show('game'); showMsg('Copied to your Open World', 'Change anything you like, then test it', 2600);
+  // the usual table, made wider only as far as the feet need
+  const half = Math.min(GW/2, Math.max(BW/2, Math.ceil(Math.max(0, ...plan.pts.filter(p => p[1] <= 0.4).map(p => Math.abs(p[0])))+0.6)));
+  demo = false; openWorld({ w:GW, cells:Array.from({ length:GW*GH }, (_,i) => i).filter(c => Math.abs(c%GW - (GW-1)/2) < half), anchors:[], balls:plan.pts.map((p,i) => [...p, plan.ball?.[i] ?? SILVER, 0]), rods:plan.rods.map(([a,b,c,,,m],i) => [a,b,plan.len[i],0,c,m,1,0,0]), glass:landGlass === 'off' ? [] : planGlass(plan).map(g => [landGlass === 'clear' ? CLEAR : g.color, ...g.ring]) });
+  const top = Math.max(...plan.pts.map(p => p[1])); level.big = true; controls.maxDistance = 60; level.cam = [0, top*0.45, Math.max(6.4, top*1.45+2.4, Math.max(...plan.pts.map(p => p[0]))*1.8+2), 0]; aimCamera(); if (half > BW/2) backOff(half); show('game'); showMsg('Copied to your Open World', 'Change anything you like, then test it', 2600);
+}
+// A wider table needs the camera further back, or the ends of the build start out of sight.
+function backOff(half){
+  const D = Math.min(105, half*1.4/(Math.tan(camera.fov*Math.PI/360)*camera.aspect)), v = camera.position.sub(controls.target); v.setLength(Math.max(v.length(), D));
+  controls.maxDistance = Math.max(60, v.length()); camera.far = Math.max(200, v.length()*4); camera.updateProjectionMatrix(); camera.position.add(controls.target); controls.update(); setRoom(roomFor());
 }
 for (const b of $('landHow').children) b.onclick = () => setHow(b.dataset.v);
 for (const [id,key,lo,hi] of [['gRod','rod',10,200],['gBall','ball',4,60]]) $(id).oninput = () => { const v = parseFloat($(id).value); if (v >= lo && v <= hi) { real[key] = v; store('magnetica-real', real); drawGuide(); } };
@@ -2919,34 +2935,101 @@ let design = null, dTool = 'tiles';
 function goDesigner(edit){
   design = edit ? { cells:new Set(level.cells), anchors:new Set(nodes.filter(n => n.base).map(n => n.x+','+n.z)), edit:worldData() }
                 : { cells:new Set(presetCells(PRESETS.Square)), anchors:new Set(), edit:null };
+  design.undo = []; stroke = null; fitView();
   backTo = edit ? 'game' : 'menu'; dTool = 'tiles'; $('dTitle').textContent = edit ? 'Edit your base' : 'Design your base'; $('dStart').textContent = edit ? 'Apply' : 'Start building';
   drawDesign(); show('designer');
 }
-const cornerOK = (a,b) => [[a-1,b-1],[a,b-1],[a-1,b],[a,b]].some(([i,j]) => i >= 0 && j >= 0 && i < GW && j < GH && design.cells.has(j*GW+i));
+// The grid is wide, so the painter shows the part around the painted tiles; zoom and arrows reach the rest.
+const ZOOMS = [12, 16, 20, 24, 32, 40, GW];
+let pv = null;
+function setView(z, cx, cy){
+  const w = ZOOMS[z], h = Math.min(GH, w), at = (c, s, m) => Math.max(0, Math.min(m-s, Math.round(c-s/2)));
+  pv = { z, w, h, x:at(cx, w, GW), y:at(cy, h, GH) };
+}
+function fitView(){
+  const xs = [...design.cells].map(c => c%GW), ys = [...design.cells].map(c => Math.floor(c/GW)), mid = (a, m) => a.length ? (Math.min(...a)+Math.max(...a)+1)/2 : m/2, size = a => a.length ? Math.max(...a)-Math.min(...a)+1 : 0;
+  const need = Math.max(size(xs)+2, size(ys)+2, innerWidth < 600 ? 14 : BW), z = ZOOMS.findIndex((w, i) => w >= need && Math.min(GH, w) >= size(ys) || i === ZOOMS.length-1);
+  setView(z, mid(xs, GW), mid(ys, GH));
+}
+const zoom = d => { setView(Math.max(0, Math.min(ZOOMS.length-1, pv.z+d)), pv.x+pv.w/2, pv.y+pv.h/2); drawDesign(); };
+const slide = (dx, dy) => { setView(pv.z, pv.x+pv.w/2+dx*Math.ceil(pv.w/4), pv.y+pv.h/2+dy*Math.ceil(pv.h/4)); drawDesign(); };
+const tileAt = (i, j) => i >= 0 && j >= 0 && i < GW && j < GH && design.cells.has(j*GW+i);
+const cornerOK = (a,b) => tileAt(a-1,b-1) || tileAt(a,b-1) || tileAt(a-1,b) || tileAt(a,b);
+const dotKey = (a, b) => (a-GW/2)+','+(b-GH/2), MAX_PINS = 600, pinCount = n => `${n} base magnet${n === 1 ? '' : 's'}`;
 function drawDesign(){
   for (const k of [...design.anchors]) { const [x,z] = k.split(',').map(Number); if (!cornerOK(x+GW/2, z+GH/2)) design.anchors.delete(k); }
-  let s = '';
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) s += `<rect x="${PAD+i*CELL+1}" y="${PAD+j*CELL+1}" width="${CELL-2}" height="${CELL-2}" rx="3" fill="${design.cells.has(j*GW+i) ? '#cf9f68' : 'rgba(90,65,40,.09)'}"/>`;
-  if (dTool === 'magnets') for (let b = 0; b <= GH; b++) for (let a = 0; a <= GW; a++) if (cornerOK(a,b)) s += `<circle cx="${PAD+a*CELL}" cy="${PAD+b*CELL}" r="2.6" fill="#6b4c2c" opacity=".55"/>`;
-  for (const k of design.anchors) { const [x,z] = k.split(',').map(Number); s += `<circle cx="${PAD+(x+GW/2)*CELL}" cy="${PAD+(z+GH/2)*CELL}" r="7" fill="#e9b23c" stroke="#8a5d0c" stroke-width="2"/>`; }
-  const g = $('grid'); g.setAttribute('viewBox', `0 0 ${GW*CELL+2*PAD} ${GH*CELL+2*PAD}`); g.innerHTML = s;
-  press2('dSeg', dTool); const n = design.cells.size, saved = !design.edit && savedWorld()?.rods?.length;
-  $('dHint').textContent = dTool === 'tiles' ? 'Click or drag to paint tiles. Start on a painted tile to erase.' : 'Click a dot to fix a gold magnet to the base. Structures attached to it cannot slide.';
-  $('dInfo').textContent = !n ? 'Paint at least one tile' : saved ? 'Your last build is kept in My designs.' : `${n} tiles, ${design.anchors.size} base magnets`;
+  let s = ''; const { x:x0, y:y0, w, h } = pv, x1 = x0+w, y1 = y0+h;
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) s += `<rect x="${PAD+i*CELL+1}" y="${PAD+j*CELL+1}" width="${CELL-2}" height="${CELL-2}" rx="3" fill="${design.cells.has(j*GW+i) ? '#cf9f68' : 'rgba(90,65,40,.09)'}"/>`;
+  if (dTool === 'magnets') for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) if (cornerOK(a,b)) s += `<circle cx="${PAD+a*CELL}" cy="${PAD+b*CELL}" r="3.4" fill="#6b4c2c" opacity=".6"/>`;
+  for (const k of design.anchors) { const [x,z] = k.split(',').map(Number), a = x+GW/2, b = z+GH/2; if (a >= x0 && a <= x1 && b >= y0 && b <= y1) s += `<circle cx="${PAD+a*CELL}" cy="${PAD+b*CELL}" r="8" fill="#e9b23c" stroke="#8a5d0c" stroke-width="2"/>`; }
+  const g = $('grid'); g.setAttribute('viewBox', `${x0*CELL} ${y0*CELL} ${w*CELL+2*PAD} ${h*CELL+2*PAD}`); g.innerHTML = s;
+  press2('dSeg', dTool); const n = design.cells.size, k = design.anchors.size, saved = !design.edit && savedWorld()?.rods?.length;
+  $('dHint').textContent = dTool === 'tiles' ? 'Click or drag to paint tiles. Start on a painted tile to erase.' : 'Tap or drag across dots to add gold magnets. Start on a magnet to remove. Builds on them cannot slide.';
+  $('dInfo').textContent = design.note || (!n ? 'Paint at least one tile' : dTool === 'magnets' ? pinCount(k) : saved ? 'Your last build is kept in My designs.' : `${n} tiles, ${pinCount(k)}`);
+  $('magQuick').hidden = dTool !== 'magnets'; $('dUndo').disabled = !design.undo.length;
+  $('zOut').disabled = pv.z === ZOOMS.length-1; $('zIn').disabled = !pv.z;
+  $('pLeft').disabled = !pv.x; $('pRight').disabled = x1 >= GW; $('pUp').disabled = !pv.y; $('pDown').disabled = y1 >= GH;
   $('dStart').disabled = !n;
 }
-let brush = null;
+const snap4undo = () => ({ cells:new Set(design.cells), anchors:new Set(design.anchors) });
+const keepUndo = was => { design.undo.push(was); if (design.undo.length > 60) design.undo.shift(); };
+// One press of a finger, mouse or pen is one stroke: the first tile or dot decides whether it adds or removes.
+let stroke = null;
 function gridAt(e){ const m = $('grid').getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return [(p.x-PAD)/CELL, (p.y-PAD)/CELL]; }
-function paintCell(e){ const [x,y] = gridAt(e), i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= GW || j >= GH) return; const c = j*GW+i; if (brush === null) brush = !design.cells.has(c); if (design.cells.has(c) === brush) return; brush ? design.cells.add(c) : design.cells.delete(c); drawDesign(); }
+function touchAt(x, y, first){
+  const { x:x0, y:y0, w, h } = pv;
+  if (dTool === 'tiles') {
+    const i = Math.floor(x), j = Math.floor(y); if (i < x0 || j < y0 || i >= x0+w || j >= y0+h) return; const c = j*GW+i;
+    stroke.add ??= !design.cells.has(c); if (design.cells.has(c) === stroke.add) return; stroke.add ? design.cells.add(c) : design.cells.delete(c);
+  } else {
+    const a = Math.round(x), b = Math.round(y); if (a < x0 || b < y0 || a > x0+w || b > y0+h || Math.hypot(x-a, y-b) > (first ? 0.75 : 0.4) || !cornerOK(a,b)) return; const k = dotKey(a, b);
+    stroke.add ??= !design.anchors.has(k); if (design.anchors.has(k) === stroke.add) return;
+    if (stroke.add && design.anchors.size >= MAX_PINS) { design.note = `The limit is ${MAX_PINS} base magnets.`; stroke.full = true; return; }
+    stroke.add ? design.anchors.add(k) : design.anchors.delete(k);
+  }
+  stroke.changed = true;
+}
 $('grid').addEventListener('pointerdown', e => {
-  if (dTool === 'tiles') { brush = null; $('grid').setPointerCapture(e.pointerId); paintCell(e); return; }
-  const [x,y] = gridAt(e), a = Math.round(x), b = Math.round(y); if (Math.hypot(x-a, y-b) > 0.45 || !cornerOK(a,b)) return;
-  const k = (a-GW/2)+','+(b-GH/2); if (!design.anchors.delete(k)) design.anchors.add(k); drawDesign();
+  if (stroke || e.button > 0) return; e.preventDefault(); $('grid').setPointerCapture(e.pointerId); design.note = '';
+  stroke = { id:e.pointerId, add:null, last:gridAt(e), was:snap4undo(), changed:false }; touchAt(...stroke.last, true); if (stroke.changed || stroke.full) drawDesign();
 });
-$('grid').addEventListener('pointermove', e => { if (dTool === 'tiles' && e.buttons && brush !== null) for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) paintCell(q); });
-addEventListener('pointerup', () => { brush = null; });
-seg('dSeg', v => { dTool = v; drawDesign(); });
-for (const [name, f] of [...Object.entries(PRESETS), ['Clear', () => false]]) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { design.cells = new Set(presetCells(f)); drawDesign(); }; $('presets').append(b); }
+$('grid').addEventListener('pointermove', e => {
+  if (!stroke || e.pointerId !== stroke.id) return; const all = e.getCoalescedEvents?.(), before = design.cells.size+':'+design.anchors.size;
+  for (const q of all?.length ? all : [e]) {   // walk the whole way from the last point, so a fast drag skips nothing
+    const [x,y] = gridAt(q), [u,v] = stroke.last, n = Math.max(1, Math.ceil(Math.hypot(x-u, y-v)/0.2)); for (let t = 1; t <= n; t++) touchAt(u+(x-u)*t/n, v+(y-v)*t/n); stroke.last = [x,y];
+  }
+  if (before !== design.cells.size+':'+design.anchors.size || stroke.full) drawDesign();
+});
+const endStroke = e => { if (!stroke || e.pointerId !== stroke.id) return; if (stroke.changed) keepUndo(stroke.was); stroke = null; if (design) drawDesign(); };
+addEventListener('pointerup', endStroke); addEventListener('pointercancel', endStroke);
+// The quick buttons work on the painted tiles. "Edge" dots are those with a bare tile beside them.
+const around = (a, b) => [tileAt(a-1,b-1), tileAt(a,b-1), tileAt(a-1,b), tileAt(a,b)];
+const QUICK = {
+  all:() => true,
+  edges:(a,b) => around(a,b).some(v => !v),
+  corners:(a,b) => { const [p,q,r,s] = around(a,b), n = p+q+r+s; return n === 1 || n === 3 || n === 2 && p === s; },
+  second:(a,b,a0,b0) => !((a-a0)%2) && !((b-b0)%2),
+  none:() => false,
+};
+function quickPins(kind){
+  const cells = [...design.cells], a0 = Math.min(...cells.map(c => c%GW)), b0 = Math.min(...cells.map(c => Math.floor(c/GW))), next = new Set();
+  for (let b = 0; b <= GH; b++) for (let a = 0; a <= GW; a++) if (cornerOK(a,b) && QUICK[kind](a,b,a0,b0)) next.add(dotKey(a,b));
+  design.note = next.size > MAX_PINS ? `That needs ${next.size} magnets, the limit is ${MAX_PINS}. Try Edges or paint fewer tiles.` : '';
+  if (!design.note && (next.size !== design.anchors.size || [...next].some(k => !design.anchors.has(k)))) { keepUndo(snap4undo()); design.anchors = next; }
+  drawDesign();
+}
+for (const b of $('magQuick').children) b.onclick = () => quickPins(b.dataset.v);
+$('dUndo').onclick = () => { const was = design.undo.pop(); if (!was) return; design.cells = was.cells; design.anchors = was.anchors; design.note = ''; drawDesign(); };
+$('zOut').onclick = () => zoom(1); $('zIn').onclick = () => zoom(-1);
+for (const [id, dx, dy] of [['pLeft',-1,0],['pRight',1,0],['pUp',0,-1],['pDown',0,1]]) $(id).onclick = () => slide(dx, dy);
+function lockEvery(on){
+  if (mode === 'test') toggleTest(); const step = blank();
+  for (const t of nodes) if (!t.base && t.locked !== on) { step.paint.push([t, { locked:t.locked, pinned:t.pinned }]); setLook(t, { locked:on, pinned:on }); t.pop = 1; }
+  const n = step.paint.length; if (n) { sfx('snap'); commit(step); } showMsg('', n ? `${on ? 'Locked' : 'Unlocked'} ${n} ball${n === 1 ? '' : 's'}` : `No balls to ${on ? 'lock' : 'unlock'}`, 1400);
+}
+$('lockAll').onclick = () => lockEvery(true); $('lockNone').onclick = () => lockEvery(false);
+seg('dSeg', v => { dTool = v; design.note = ''; drawDesign(); });
+for (const [name, f] of [...Object.entries(PRESETS), ['Clear', () => false]]) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { keepUndo(snap4undo()); design.cells = new Set(presetCells(f)); design.note = ''; if (design.cells.size) fitView(); drawDesign(); }; $('presets').append(b); }
 $('dStart').onclick = () => {
   const anchors = [...design.anchors].map(k => k.split(',').map(Number)), cells = [...design.cells].sort((a,b) => a-b), old = design.edit, data = { w:GW, cells, anchors, balls:[], rods:[] };
   if (old) {   // carry the structure over; an unfixed base magnet becomes an ordinary ball, a new one adopts the ball standing there
@@ -4873,7 +4956,7 @@ function pullLoads(dt){
     let vx = l.x-l.ox, vy = l.y-l.oy, vz = l.z-l.oz; l.ox = l.v0x = l.x; l.oy = l.v0y = l.y; l.oz = l.v0z = l.z; vx += wind.x*g+gale.x*blow_; vy += (G+wind.y)*g; vz += wind.z*g+gale.z*blow_;
     let px = 0, py = 0, pz = 0;      // the pull on the ball
     if (l.top) {      // lies on the ball: goes wherever the ball goes
-      vx += (ux-vx)*soft_; vy += (uy-vy)*soft_; vz += (uz-vz)*soft_; l.x += vx; l.y += vy; l.z += vz; px = (l.x-bx)/w; py = (l.y-by)/w; pz = (l.z-bz)/w;
+      const jx = (vx-ux)*soft_/w, jy = (vy-uy)*soft_/w, jz = (vz-uz)*soft_/w; vx -= jx*wm; vy -= jy*wm; vz -= jz*wm; l.x += vx; l.y += vy; l.z += vz; px = (l.x-bx)/w; py = (l.y-by)/w; pz = (l.z-bz)/w;
     } else {          // hangs on a rope, which only pulls; the swing dies down slowly
       vx += (ux-vx)*0.004; vz += (uz-vz)*0.004; let x = l.x+vx-bx, y = l.y+vy-by, z = l.z+vz-bz; const d = hyp(x, y, z) || 1e-6; x /= d; y /= d; z /= d; let over = d-ROPE;
       if (over > 0) { const c = ((vx-ux)*x+(vy-uy)*y+(vz-uz)*z)*soft_; vx -= x*c; vy -= y*c; vz -= z*c; over = Math.max(0, over-c)/w; px = x*over; py = y*over; pz = z*over; } l.x += vx; l.y += vy; l.z += vz;
