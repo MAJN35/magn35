@@ -374,7 +374,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
           <button id="glassFill" class="wide row primary" aria-label="Fill all outer surfaces" data-tip="Fill all outer surfaces"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20z" fill="currentColor" fill-opacity=".45"/></svg><span class="w">Fill all outer surfaces</span></button><button id="glassNone" class="wide row" aria-label="Remove all glass" data-tip="Remove all glass"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20z" stroke-dasharray="2.500 2.500"/></svg><span class="w">Remove all glass</span></button></div>
         <div id="selBox" hidden><h2>Dragging on the scene</h2><div class="seg" id="selDrag" role="group" aria-label="Dragging"><button data-v="box">Draws a box</button><button data-v="look">Looks around</button></div>
           <p class="hint" id="selText"></p><button id="selCopy" class="wide row primary" aria-label="Copy" data-tip="Copy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="1.500"/><path d="M15.500 8.500v-4h-11v11h4"/></svg><span class="w">Copy</span></button><button id="selMove" class="wide row" aria-label="Move" data-tip="Move"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v17M3.500 12h17M9.500 6L12 3.500 14.500 6M9.500 18l2.500 2.500 2.500-2.500M6 9.500L3.500 12 6 14.500M18 9.500l2.500 2.500-2.500 2.500"/></svg><span class="w">Move</span></button><button id="selDel" class="wide row danger" aria-label="Delete" data-tip="Delete"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.9 12.500h9.200L17.500 7M10 10.500v5.500M14 10.500v5.500"/></svg><span class="w">Delete</span></button><button id="selAll" class="wide row" aria-label="Select everything" data-tip="Select everything"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500" stroke-dasharray="3.300 2.500"/></svg><span class="w">Select everything</span></button><button id="selNone" class="wide row" aria-label="Select nothing" data-tip="Select nothing"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.500"/><path d="M6.800 17.200L17.200 6.800"/></svg><span class="w">Select nothing</span></button></div>
-        <div id="moveBox" hidden><p class="hint"><b>Pull a ball or rod.</b> Pull harder and it breaks. <b>Take one off</b> moves a single rod: same colours push, different colours pull, and rods hold together without a ball.</p></div>
+        <div id="moveBox" hidden><p class="hint" id="mvHint2" hidden><b>Take a rod off</b> and put it anywhere: same colours push, different colours pull. <b>Tap two balls</b> to lay a row of rods between them. A level finished with a row is worth one star.</p><p class="hint" id="mvHint1"><b>Pull a ball or rod.</b> Pull harder and it breaks. <b>Take one off</b> moves a single rod: same colours push, different colours pull, and rods hold together without a ball.</p></div>
         <div id="wtBox" hidden><h2>Clicking a ball</h2><div class="seg icons" id="wtDo" role="group" aria-label="Clicking a ball"><button data-v="add" aria-label="A click adds weights" data-tip="A click adds weights"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg><span class="w">Adds</span></button><button data-v="take" aria-label="A click takes weights off" data-tip="A click takes weights off"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12h13"/></svg><span class="w">Takes off</span></button></div>
           <h2>How many weights</h2><div class="seg" id="wtNum" role="group" aria-label="How many weights"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5">5</button><button data-v="10">10</button></div>
           <h2>Where on the ball</h2><div class="seg" id="wtHow" role="group" aria-label="Where the weights go"><button data-v="hang">Below</button><button data-v="top">On top</button></div>
@@ -474,7 +474,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
     <button class="big" id="mDesigns"><b>My designs</b><small id="mDs"></small></button>
     <button class="big" id="mRecords" hidden><b>World records</b><small id="mBestN">Players of the week</small></button>
     <button id="give"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17 3 13.3 3 8.8C3 6 5.1 4 7.6 4C9.5 4 11.1 5 12 6.6C12.9 5 14.5 4 16.4 4C18.9 4 21 6 21 8.8C21 13.3 17 17 12 21z"/></svg>Support the game</button>
-    <p id="sign"><span id="ver">V 1.2</span><span>Created by <a href="https://majn35.ir" target="_blank" rel="noopener">majn35.ir</a></span><span id="read"><a href="how-to-play.html">How to play</a> <a href="landmarks.html">Landmarks</a></span><a id="privacy" href="privacy.html" hidden>Privacy</a></p>
+    <p id="sign"><span id="ver">V 1.3</span><span>Created by <a href="https://majn35.ir" target="_blank" rel="noopener">majn35.ir</a></span><span id="read"><a href="how-to-play.html">How to play</a> <a href="landmarks.html">Landmarks</a></span><a id="privacy" href="privacy.html" hidden>Privacy</a></p>
   </div>
 </section>
 <section class="screen" id="levels">
@@ -1719,7 +1719,7 @@ function openWorld(data){
 function worldData(){
   const pinned = nodes.filter(n => n.base), balls = nodes.filter(n => !n.base), no = new Map([...pinned, ...balls].map((n,i) => [n,i])), f = v => +v.toFixed(4);
   return { w:GW, cells:level.cells, anchors:pinned.map(n => [n.x, n.z]), balls:balls.map(n => [f(n.x),f(n.y),f(n.z),n.color,+n.locked]),
-    rods:rods.map(r => [no.get(r.a), no.get(r.b), r.len === 1 ? 1 : f(r.len), +r.curved, r.color, +r.metal, f(r.bulge.x), f(r.bulge.y), f(r.bulge.z)]), ...(panes.length ? { glass:glassData(no) } : {}), ...(level.free && nodes.some(n => n.wt) ? { weights:nodes.filter(n => n.wt).map(n => [no.get(n), n.wt, +!!n.wtTop]) } : {}), ...(level.free ? loneData(no) : {}) };
+    rods:rods.map(r => [no.get(r.a), no.get(r.b), r.len === 1 ? 1 : f(r.len), +r.curved, r.color, +r.metal, f(r.bulge.x), f(r.bulge.y), f(r.bulge.z)]), ...(panes.length ? { glass:glassData(no) } : {}), ...(level.free && nodes.some(n => n.wt) ? { weights:nodes.filter(n => n.wt).map(n => [no.get(n), n.wt, +!!n.wtTop]) } : {}), ...(level.free || rowLevel() ? loneData(no) : {}) };
 }
 const savedWorld = () => upgrade(load('magnetica-world', null));
 function saveWorld(){ if (replay || clip?.cut) return; if (level.free && !demo && mode === 'build') store('magnetica-world', { ...worldData(), of:current, when:Date.now() }); }
@@ -1767,7 +1767,7 @@ function openDesign(d){ autoSave(true); if (d.prev) { delete d.prev; keepDesigns
     if (kind === 'level') playLevel(+ref); else playChallenge(CHALLENGES.find(c => c.id === ref));
     const own = nodes.filter(n => n.base), loose = nodes.filter(n => n.start), all = [...own, ...loose];
     for (const [x,y,z,color] of d.data.balls.slice(loose.length)) all.push(addNode(x, y, z, { color }));
-    addRods(all, d.data.rods.slice(0, level.rods)); addGlass(all, d.data.glass?.slice(0, Math.max(0, rodsLeft()))); updateUI();
+    addRods(all, d.data.rods.slice(0, level.rods)); if (rowLevel()) addLoose(all, { ...d.data, loose:d.data.loose?.slice(0, Math.max(0, rodsLeft())) }); addGlass(all, d.data.glass?.slice(0, Math.max(0, rodsLeft()))); updateUI();
   }
   current = d.id;
 }
@@ -1807,9 +1807,9 @@ function cleanDesign(d){
   if (k === 'world' && Array.isArray(q.cells) && q.w !== GW) { if (!q.cells.every(c => int(c,0,119))) return null; upgrade(q); }
   if (k === 'world' && (!list(q.cells, GW*GH) || !q.cells.length || !q.cells.every(c => int(c,0,GW*GH-1)) || !list(q.anchors, 600) || !q.anchors.every(a => list(a,2) && num(a[0],13) && num(a[1],13)))) return null;
   const n = q.balls.length + (k === 'world' ? q.anchors.length : (lv.pins || []).length + (lv.pins2 || []).length);
-  if (!q.rods.every(r => list(r,9) && r.length === 9 && int(r[0],0,n-1) && int(r[1],0,n-1) && r[0] !== r[1] && num(r[2],2) && r[2] > 0.5 && int(r[4],0,COLORS.length-1) && num(r[6],2) && num(r[7],2) && num(r[8],2)) || !glassOK(q, n, int) || k === 'world' && (!weightsOK(q, n, int) || !looseOK(q, n, int, num))) return null;
+  if (!q.rods.every(r => list(r,9) && r.length === 9 && int(r[0],0,n-1) && int(r[1],0,n-1) && r[0] !== r[1] && num(r[2],2) && r[2] > 0.5 && int(r[4],0,COLORS.length-1) && num(r[6],2) && num(r[7],2) && num(r[8],2)) || !glassOK(q, n, int) || k === 'world' && !weightsOK(q, n, int) || k !== 'challenge' && !looseOK(q, n, int, num, k === 'world' ? q.anchors : [...(lv.pins || []), ...(lv.pins2 || [])])) return null;
   return { id:Date.now().toString(36)+Math.random().toString(36).slice(2,8), name:freeName(d.name.trim().slice(0,40) || 'My design'), when:num(d.when,8e15) ? d.when : Date.now(), thumb:typeof d.thumb === 'string' && d.thumb.length < 2e5 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.thumb) ? d.thumb : '',
-    where:k === 'world' ? 'world' : `${k}:${ref}`, data:{ ...(k === 'world' ? { w:GW, cells:[...new Set(q.cells)].sort((a,b) => a-b), anchors:q.anchors } : {}), balls:q.balls, rods:q.rods, ...(q.glass?.length ? { glass:q.glass } : {}), ...(k === 'world' && q.weights?.length ? { weights:q.weights } : {}), ...(k === 'world' ? loosePart(q) : {}) } };
+    where:k === 'world' ? 'world' : `${k}:${ref}`, data:{ ...(k === 'world' ? { w:GW, cells:[...new Set(q.cells)].sort((a,b) => a-b), anchors:q.anchors } : {}), balls:q.balls, rods:q.rods, ...(q.glass?.length ? { glass:q.glass } : {}), ...(k === 'world' && q.weights?.length ? { weights:q.weights } : {}), ...(k !== 'challenge' ? loosePart(q) : {}) } };
 }
 async function importDesigns(file){
   let got = 0, bad = 0, full = false;
@@ -2304,7 +2304,7 @@ addEventListener('keydown', e => {
   else if (k === 'g') setTool({ grid:!tool.grid });
   else if (k === 'l') setTool({ mode:tool.mode === 'lock' ? 'build' : 'lock' });
   else if (k === 'w') setTool({ mode:tool.mode === 'weight' ? 'build' : 'weight' });
-  else if (k === 'm' && level.free) setTool({ mode:tool.mode === 'move' ? 'build' : 'move' });
+  else if (k === 'm' && handy()) setTool({ mode:tool.mode === 'move' ? 'build' : 'move' });
   else if (k === 'c') setTool({ curved:!tool.curved });
   else if (k === 'x') setTool({ mode:tool.mode === 'glass' ? 'build' : 'glass' });
   else if (k === 'r') setTool({ bend:(tool.bend+1)%8 });
@@ -2362,7 +2362,7 @@ function syncPalette(){
   [...$('sizes').children].forEach((b,i) => { b.disabled = !allowed(i); }); $('lockBtn').hidden = $('lockHelp').hidden = $('lockKey').hidden = !level?.free; $('gridOn').checked = tool.grid; if (gridLines) gridLines.visible = tool.grid && mode === 'build' && !demo;
   press2('surfSeg', tool.surf); $('surfMore').hidden = !surfOn(); $('adjustOn').checked = tool.adjust; $('fadeOn').checked = tool.fade;
   if (surfOn()) { const f = SURF[tool.surf]; $('surfAt').innerHTML = `<small>${f.name}</small>${(tool.at-f.zero).toFixed(2).replace(/^-0\.00$/, '0.00')}`; }
-  press2('rodSw', tool.color); press2('ballSw', tool.ball); press2('glassSw', tool.glass); $('glassBox').hidden = tool.mode !== 'glass'; $('palBody').classList.toggle('glass', tool.mode === 'glass'); $('palBody').classList.toggle('select', tool.mode === 'select'); $('selBox').hidden = tool.mode !== 'select'; $('palBody').classList.toggle('move', tool.mode === 'move'); $('moveBox').hidden = tool.mode !== 'move'; $('mvBtn').hidden = !level?.free; $('selBtn').hidden = $('symBox').hidden = !level?.free; $('glassCost').hidden = !!level?.free; document.querySelectorAll('.freeHelp').forEach(q => { q.hidden = !level?.free; }); syncSel(); syncSym(); syncWeights(); press2('holeSeg', holeStyle);
+  press2('rodSw', tool.color); press2('ballSw', tool.ball); press2('glassSw', tool.glass); $('glassBox').hidden = tool.mode !== 'glass'; $('palBody').classList.toggle('glass', tool.mode === 'glass'); $('palBody').classList.toggle('select', tool.mode === 'select'); $('selBox').hidden = tool.mode !== 'select'; $('palBody').classList.toggle('move', tool.mode === 'move'); $('moveBox').hidden = tool.mode !== 'move'; $('mvBtn').hidden = !handy(); $('mvHow').hidden = !level?.free; $('mvHint1').hidden = !level?.free; $('mvHint2').hidden = !!level?.free; $('selBtn').hidden = $('symBox').hidden = !level?.free; $('glassCost').hidden = !!level?.free; document.querySelectorAll('.freeHelp').forEach(q => { q.hidden = !level?.free; }); syncSel(); syncSym(); syncWeights(); press2('holeSeg', holeStyle);
   $('bend').hidden = !tool.curved; $('auto').checked = tool.auto;
   $('palette').style.setProperty('--rod', tool.color === MIX ? '#c8402e' : hex(tool.metal ? COLORS[tool.color].m : COLORS[tool.color].p));
   $('palChip').style.background = tool.color === MIX ? RAINBOW.replace('conic-gradient(','linear-gradient(90deg,') : hex(tool.metal ? COLORS[tool.color].m : COLORS[tool.color].p);
@@ -2370,7 +2370,7 @@ function syncPalette(){
 function setTool(o){
   if (o.size !== undefined && !allowed(o.size)) return;
   if (o.mode && o.mode !== 'build') cancelPending(); if (o.size !== undefined && pending) pending.len = SIZES[o.size];
-  if ((o.mode === 'lock' || o.mode === 'select' || o.mode === 'weight' || o.mode === 'move') && !level.free) return;   // locking is an Open World tool
+  if ((o.mode === 'lock' || o.mode === 'select' || o.mode === 'weight' ) && !level.free || o.mode === 'move' && !handy()) return;   // locking is an Open World tool
   if (tow) endHand(); if (o.mode && grip) endGrip(); if (o.mode === 'move' && !load('magnetica-moved', 0)) { store('magnetica-moved', 1); if (innerWidth > 700) showMsg('', 'Same colours push, different colours pull', 4500); }
   Object.assign(tool, o); const { mode:_, auto:__, surf:___, at:____, ...keep } = tool; store('magnetica-tools', keep);
   syncPalette(); refreshDrag();
@@ -2480,7 +2480,7 @@ function goMenu(){
   openWorld({ w:GW, cells:presetCells((i,j,x,y) => x >= 9 && x <= 14 && y >= 7 && y <= 12), anchors:[] }); gridLines.visible = false; buildPyramid(); Object.assign(tool, keep);
   menuTexts(); show('menu');
 }
-const lastDraft = () => { const l = load('magnetica-draft', null), w = savedWorld(); return owner && l?.data?.rods?.length && (l.when || 0) > (w?.when || 0) ? l : null; };
+const lastDraft = () => { const l = load('magnetica-draft', null), w = savedWorld(); return owner && barsOf(l?.data) && (l.when || 0) > (w?.when || 0) ? l : null; };
 function menuTexts(){
   const s = lastDraft()?.data || savedWorld(), total = LEVELS.reduce((t,_,i) => t+starsFor(i), 0);
   $('mProgress').textContent = `${total} of ${LEVELS.length*3} stars`;
@@ -2492,7 +2492,7 @@ function menuTexts(){
 }
 function goLevels(){
   if (!demo) goMenu();
-  $('cards').innerHTML = TIERS.map((t,k) => `<h2>${t}</h2><div class="grid">${LEVELS.map((l,i) => l.tier !== k ? '' : `<button data-i="${i}"><span class="no">${i+1}</span><b>${l.name}</b><small>${GUIDES[i] && !best[i] ? 'With tutorial' : best[i] ? `Best ${best[i]} · par ${l.par}` : `Par ${l.par} rods`}</small><span class="tags">${tags(l)}</span><span class="st" role="img" aria-label="${starsFor(i)} of 3 stars">${starHTML(starsFor(i))}</span></button>`).join('')}</div>`).join('');
+  $('cards').innerHTML = TIERS.map((t,k) => `<h2>${t}</h2><div class="grid">${LEVELS.map((l,i) => l.tier !== k ? '' : `<button data-i="${i}"><span class="no">${i+1}</span><b>${l.name}</b><small>${GUIDES[i] && !best[i] ? 'With tutorial' : best[i] ? `Best ${bestSay(best[i])} · par ${l.par}` : `Par ${l.par} rods`}</small><span class="tags">${tags(l)}</span><span class="st" role="img" aria-label="${starsFor(i)} of 3 stars">${starHTML(starsFor(i))}</span></button>`).join('')}</div>`).join('');
   for (const b of $('cards').querySelectorAll('button')) b.onclick = () => playLevel(+b.dataset.i);
   backTo = 'menu'; show('levels');
 }
@@ -2970,11 +2970,11 @@ $('pyramid').onclick = () => { if (mode === 'test') toggleTest(); buildPyramid()
 $('rStay').onclick = () => show('game'); 
 // Space must always mean Test, never "press the last button again".
 $('hud').addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); }); $('bar').addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); });
-function showResult(used){
+function showResult(used, row=false){
   const led = guide; if (led) { guidesDone[li] = 1; store('magnetica-guides', guidesDone); endGuide(); $('guideBtn').hidden = false; }
   resultButtons(false); $('rTitle').textContent = 'Level complete';
-  $('rStars').innerHTML = starHTML(used <= level.par ? 3 : used <= level.par+3 ? 2 : 1);
-  $('rText').textContent = `${used} rods used. Par is ${level.par}.${led ? ' '+GUIDES[li].after : ''}`; $('rNext').textContent = li+1 < LEVELS.length ? 'Next level' : 'All levels'; $('rNext').onclick = () => li+1 < LEVELS.length ? playLevel(li+1) : goLevels(); show('result');
+  $('rStars').innerHTML = starHTML(row ? 1 : used <= level.par ? 3 : used <= level.par+3 ? 2 : 1);
+  $('rText').textContent = `${row ? `Solved with ${used} rods, some joined without a ball. That is worth one star. Use only balls between the rods to get more. ` : `${used} rods used. `}Par is ${level.par}.${led ? ' '+GUIDES[li].after : ''}`; $('rNext').textContent = li+1 < LEVELS.length ? 'Next level' : 'All levels'; $('rNext').onclick = () => li+1 < LEVELS.length ? playLevel(li+1) : goLevels(); show('result');
 }
 
 // ---------- physics (Verlet + distance constraints) ----------
@@ -3755,6 +3755,7 @@ function checkWin(dt){
         const o = r.a === n ? r.b : r.b === n ? r.a : null;
         if (o && !seen.has(o)) { seen.add(o); queue.push(o); }
       }
+      for (const r of lone) if (r.fall?.n.includes(n)) for (const q of rowOf(r)) for (const o of q.fall.n) if (o && !seen.has(o)) { seen.add(o); queue.push(o); }
     }
     ok = [...seen].some(n => n.side === 2) && [...seen].every(n => n.y > -0.7);
   }
@@ -3763,8 +3764,8 @@ function checkWin(dt){
     if (level.kind === 'time') { finishChallenge(elapsed()); return; }
     won = true;
     const used = usedRods();
-    if (!best[li] || used < best[li]) { best[li] = used; store('magnetica-best-v4', best); }
-    showResult(used);
+    const row = ties.length > 0, mark = row ? ROWED+used : used; if (!best[li] || mark < best[li]) { best[li] = mark; store('magnetica-best-v4', best); }
+    showResult(used, row);
     sfx('win'); setTimeout(() => sfx('win2'), 120); setTimeout(() => sfx('win3'), 240);
   }
 }
@@ -3778,7 +3779,7 @@ function updateUI(){
   if (level.land) { if (land) { const k = mode === 'test' ? [touchNo, land.how, land.plan.key].join() : ''; if (!k || k !== land.synced) syncLand(); land.synced = k; landStats(); if (mode === 'build') { clearTimeout(saveTimer); saveTimer = setTimeout(saveLand, 400); } } return; }
   if (level.fun) { funStats(); return; } if (level.kind) { challengeStats(); return; }
   const status = mode === 'build' ? '' : won ? 'Solved' : level.free ? 'Testing' : holdT > 0 ? `Holding ${holdT.toFixed(1)} of ${level.hold || HOLD} s` : 'Testing';
-  $('stats').innerHTML = `<b>Rods</b> ${usedRods()}${level.free ? '' : ` of ${level.rods}`}<br>${level.free ? `<b>Balls</b> ${nodes.length}${weightStats()}` : `<b>Par</b> ${level.par}${best[li] ? ` · <b>Best</b> ${best[li]}` : ''}`}${status ? `<br>${status}` : ''}`;
+  $('stats').innerHTML = `<b>Rods</b> ${usedRods()}${level.free ? '' : ` of ${level.rods}`}<br>${level.free ? `<b>Balls</b> ${nodes.length}${weightStats()}` : `<b>Par</b> ${level.par}${best[li] ? ` · <b>Best</b> ${bestSay(best[li])}` : ''}`}${status ? `<br>${status}` : ''}`;
   if (tool.mode === 'weight') syncWeights(); if (level.free && !demo && mode === 'build') { clearTimeout(saveTimer); saveTimer = setTimeout(saveWorld, 250); }
 }
 let saveTimer;
@@ -4221,7 +4222,12 @@ $('cTurn').onclick = () => { clip.turn = (clip.turn+1)%8; checkClip(); }; $('cFl
 const LONE_MAX = 300, TUG = 0.4, HAND = 0.2, KEEP = 0.99, SPEED = 0.055, AXES = ['x','y','z'], PULL_FAR = 0.6, TIE_END = 1, TIE_SIDE = 0.8, LIKE = 14;      // LIKE: how hard same poles push at a touch, in ball-weights
 let lone = [], ties = [], loneOn = 0, tbl = null, grip = null, picked = null, moveWay = 'flat';      // grip: what the hand holds; picked: the rod the buttons work on
 const point3 = p => ({ x:p.x, y:p.y, z:p.z, v:{ x:p.x, y:p.y, z:p.z } }), barsOf = d => (d?.rods?.length || 0)+(d?.loose?.length || 0);
-const moveOn = () => tool.mode === 'move' && mode === 'build' && !!level?.free && !demo && !clip && !replay && document.body.dataset.screen === 'game';
+const rowLevel = () => !!level && !level.free && !level.land && !level.kind && !level.fun, handy = () => !!level?.free || rowLevel() && !guide, pulling = () => moveHow === 'pull' && !!level?.free;
+// A level finished with rods joined end to end is stored as ROWED + rods: any finish with balls only is better. It is worth one star.
+const ROWED = 1000, bestSay = v => v >= ROWED ? `${v-ROWED} in a row` : v;
+// The rods of the row that r is part of, over the joints that still hold.
+function rowOf(r){ const l = new Set([r]); for (const q of l) for (const t of ties) if (!t.off) { if (t.p === q) l.add(t.q); else if (t.q === q) l.add(t.p); } return l; }
+const moveOn = () => tool.mode === 'move' && mode === 'build' && handy() && !demo && !clip && !replay && document.body.dataset.screen === 'game';
 const poleOf = r => r.ns ||= fixedRoll(rods.indexOf(r)*31+7)() < 0.5 ? 1 : -1;      // the same luck of the draw as in a break
 function newLone(a, b, look, ns){
   const r = { a:point3(a), b:point3(b), L:dist(a, b), broken:false, fall:null, d:null, load:0, blob:makeBlob(), roll:Math.random()*Math.PI*2, ...look, bulge:look.bulge.clone(), lone:true, solo:true, ns:ns || 1, n:[null,null], shy:[], fixAt:0 };
@@ -4235,7 +4241,7 @@ function backLone(s){
   tbl = null; links = []; [...lone].forEach(hideLone); for (const { r, a, b, u, ns, n } of s.rods) { AXES.forEach((k,i) => { r.a[k] = a[i]; r.b[k] = b[i]; }); r.bulge.copy(u); r.ns = ns; r.n = [...n]; r.d = null; r.shy = []; showLone(r); }
   ties = s.ties.map(t => ({ ...t })); for (const [n, x, y, z] of s.balls) { n.x = x; n.y = y; n.z = z; } wakeTable();
 }
-function clearLone(){ grip = null; picked = null; tbl = null; [...lone].forEach(r => { hideLone(r); freeRod(r); }); ties = []; loneOn = 0; }
+function clearLone(){ grip = null; rowFrom = null; picked = null; tbl = null; [...lone].forEach(r => { hideLone(r); freeRod(r); }); ties = []; loneOn = 0; }
 // ---- bodies: the same loose body that a rod becomes when it breaks off
 function bodyOf(r){
   const rad = rodRadius(r), s0 = (R+rad)/r.L, h0 = 4*r.bow*s0*(1-s0), { a, b, bulge } = r;
@@ -4479,13 +4485,39 @@ function pieceNear(e){
   for (const l of [rods, lone]) for (const r of l) { const A = r.fall && r.pa || r.a, B = r.fall && r.pb || r.b, p = toScreen(A), q = toScreen(B); if (p.depth > 1 || q.depth > 1) continue; const u = q.x-p.x, v = q.y-p.y, s0 = R/r.L, s = Math.max(s0, Math.min(1-s0, ((e.clientX-p.x)*u+(e.clientY-p.y)*v)/(u*u+v*v || 1))), h = r.curved ? 4*r.bow*s*(1-s) : 0, x = A.x+(B.x-A.x)*s+r.bulge.x*h, y = A.y+(B.y-A.y)*s+r.bulge.y*h, z = A.z+(B.z-A.z)*s+r.bulge.z*h, m = r.curved ? toScreen({ x, y, z }) : { x:p.x+u*s, y:p.y+v*s }; look(m, Math.hypot(m.x-e.clientX, m.y-e.clientY), Math.max(touchy ? 20 : 8, 0.09*pxPerUnit({ x, y, z })), x, y, z, r, s); }
   for (const n of nodes) { const q = toScreen(n); if (q.depth < 1) look(q, Math.hypot(q.x-e.clientX, q.y-e.clientY), Math.max(touchy ? 12 : 6, R*pxPerUnit(n)), n.x, n.y, n.z, n); } return found;
 }
-const ballStuck = n => n.base ? 'Base magnets are part of the base' : n.locked ? 'This ball is locked' : rods.some(r => r.a === n || r.b === n) ? 'This ball holds the build. Pull its rods off first' : '';
+const ballStuck = n => n.base ? 'Base magnets are part of the base' : n.start && !level.free ? 'This ball belongs to the level' : n.locked ? 'This ball is locked' : rods.some(r => r.a === n || r.b === n) ? 'This ball holds the build. Pull its rods off first' : '';
 function grabAt(e){      // true when the pointer took hold of something, so the camera stays still
   if (grip && !grip.hover) return true; const o = pieceNear(e); if (!o) return false; if (pullsBuild(o)) { if (grip) endGrip(); picked = null; return grabHand(o, e); } if (!o.a && ballStuck(o)) return false;
   if (grip) { if (o === grip.o || o.lone && grip.team.has(o.d)) { grip.id = e.pointerId; grip.moved = false; grip.x = e.clientX; grip.y = e.clientY; grip.last = { clientX:e.clientX, clientY:e.clientY, shiftKey:e.shiftKey }; controls.enabled = false; canvas.setPointerCapture(e.pointerId); aimGrip(); return true; } endGrip(); } startGrip(o, e.pointerId, e); return true;
 }
-function upGrip(){ const g = grip; if (g.hover) { g.id = null; controls.enabled = true; return; } if (g.moved && !g.began) endGrip(true); else endGrip(); }
-function tapMove(e){ const o = pieceNear(e); if (o && !o.a) { showMsg('', o.base || o.locked ? ballStuck(o) : pullsBuild(o) ? 'Drag it to pull the build' : ballStuck(o) || 'Drag this ball to move it', 1800); return; } if (grip) endGrip(); picked = null; }
+function upGrip(){ const g = grip; if (!g.hover && !g.moved && !g.o.a && g.last) { const e = g.last; endGrip(true); tapMove(e); return; } if (g.hover) { g.id = null; controls.enabled = true; return; } if (g.moved && !g.began) endGrip(true); else endGrip(); }
+let rowFrom = null;      // the ball that was tapped first: a second tap on another ball lays a row of rods between the two
+function tapMove(e){
+  const o = pieceNear(e); if (!o || o.a) { rowFrom = null; if (grip) endGrip(); if (!o) picked = null; return; }
+  if (!rowFrom || !nodes.includes(rowFrom) || rowFrom === o) { rowFrom = rowFrom === o ? null : o; if (rowFrom) { o.pop = 1; sfx('snap', o); } showMsg('', rowFrom ? 'Now tap another ball to lay a row of rods between them' : '', rowFrom ? 3500 : 1); return; }
+  const a = rowFrom; rowFrom = null; layRow(a, o);
+}
+// The fewest rods of real sizes that fill the way between two balls, each within the tolerance of any rod (0.04). null when nothing fits.
+function rowSizes(D, most){
+  const s0 = R+rodRadius({ metal:false }), rad = s0-R, l = SIZES.map((v,i) => [v, i]).filter(([, i]) => allowed(i)).map(([v]) => v).reverse();
+  for (let n = 2; n <= most; n++) {
+    const want = D-2*s0-(n-1)*2*rad+n*2*s0; if (want < n*(l.at(-1)-0.04)) return null; if (want > n*(l[0]+0.04)) continue; let best = null, off = 0.04*n;      // want: what the lengths have to add up to
+    const go = (i, k, sum, got) => { if (!k) { const e = Math.abs(want-sum); if (e < off) { off = e; best = got; } return; } if (sum+k*l[i] < want-0.04*n) return; for (let j = i; j < l.length; j++) go(j, k-1, sum+l[j], [...got, l[j]]); };
+    go(0, n, 0, []); if (best) { const e = (want-best.reduce((t, v) => t+v, 0))/n; return best.map(v => [v, v+e]); }
+  }
+  return null;
+}
+// A straight row from ball a to ball c: real sizes if they fit, else rods of one length, cut to fit, where a level allows that.
+function layRow(a, c){
+  const no = t => { sfx('bad'); showMsg('', t, 2600); }; if (grip) endGrip(); if (tbl) sleepTable();
+  const D = dist(a, c), rad = rodRadius({ metal:false }), s0 = R+rad, cut = n => (D-2*s0-(n-1)*2*rad)/n+2*s0; if (cut(2) < LEN_MIN) return no('These balls are too close for a row. Use one rod');
+  let l = rowSizes(D, 40); if (!l && !level.fixed && !level.sizes) { let n = 2; while (cut(n) > LEN_MAX) n++; if (cut(n) >= LEN_MIN) l = Array(n).fill([cut(n), cut(n)]); }
+  if (!l) return no('No row of these rod sizes fits between them. Try two other balls'); const n = l.length; if (n > rodsLeft()) return no(`That takes ${n} rods, and you have ${rodsLeft()} left`); if (lone.length+n > LONE_MAX) return no(`${LONE_MAX} loose rods are the most this table takes`);
+  const bulge = bulgeFor(a, c); if (rodClash(a, c, { curved:false, metal:false, bulge })) return no('Something is in the way between these balls');
+  const step = blank(); step.lone ||= snapLone(); const u = {}, at = t => ({ x:a.x+u.x*t, y:a.y+u.y*t, z:a.z+u.z*t }), made = []; for (const k of AXES) u[k] = (c[k]-a[k])/D; let p = 0;
+  l.forEach(([len, long], i) => { const r = newLone(at(p), at(p+long), { len, curved:false, color:nextColor(tool.color), metal:false, bulge:bulge.clone() }, 1); if (!i) r.n[0] = a; if (i === n-1) r.n[1] = c; if (i) ties.push({ p:made[i-1], e:1, q:r, f:0, on:null }); made.push(r); p += long-2*s0+2*rad; });
+  a.pop = c.pop = 1; picked = null; history.push(step); trimPanes(step); wakeTable(); sfx('snap', made[n-1], 'on'); showMsg('', `${n} rods in a row`, 1600); updateUI();
+}
 const haloMat = new THREE.MeshBasicMaterial({ color:0x2f7df0, side:THREE.BackSide, toneMapped:false }); haloMat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position+normal*0.022;'); };
 const moveHalo = new THREE.Mesh(aidGeo, haloMat), moveDrop = new THREE.Mesh(plumb.geometry, lineMat), moveRing = new THREE.Mesh(plumbRing.geometry, lineMat); for (const m of [moveHalo, moveDrop, moveRing]) { m.visible = false; m.frustumCulled = false; scene.add(m); }
 // The poles, for all to see: a red and a blue sleeve on the ends of every magnetic rod while the tool is open.
@@ -4505,8 +4537,8 @@ function moveFrame(){
   polesOn = on; const r = on ? picked : null, bar = $('moveBar'); moveHalo.visible = !!r; bar.hidden = !on || !$('coach').hidden || !$('camPanel').hidden || !$('labPanel').hidden; const o = on && grip?.began ? grip : null;
   if (r) { const m = r.mesh.children[0]; r.mesh.updateMatrixWorld(true); moveHalo.geometry = m.geometry; m.matrixWorld.decompose(moveHalo.position, moveHalo.quaternion, moveHalo.scale); }
   const c = o && o.mid(), up = !!c && c.y > R+0.12 && groundAt(c.x, c.z); moveDrop.visible = moveRing.visible = up; if (up) { moveDrop.position.set(c.x, c.y/2, c.z); moveDrop.scale.y = c.y; moveRing.position.set(c.x, 0.012, c.z); }
-  const joined2 = !!r?.lone && ties.some(t => t.p === r || t.q === r), key = [!!r, !!r?.metal, !!o, !!o?.hover, joined2, moveWay, moveHow, surfOn()].join(); if (key === moveSaid) return; moveSaid = key; bar.classList.toggle('empty', !r); $('mvFlip').disabled = !r || r.metal; $('mvPart').hidden = !joined2; $('mvDrop').hidden = !o?.hover; press2('mvWay', moveWay); press2('mvHow', moveHow); $('mvWay').hidden = surfOn() || moveHow === 'pull' && !r;
-  $('mvSay').innerHTML = !r ? moveHow === 'pull' ? '<b>Pull a ball or rod.</b> Pull harder and it breaks' : '<b>Drag a rod or a loose ball.</b> Same colours push, different colours pull' : o?.hover ? 'It stays in the air until you press <b>Drop</b>. Drag it where you want it' : r.lone ? 'Bring an end close to a ball or to another rod. Let go and it drops' : 'Pull it to take it off its balls';
+  const joined2 = !!r?.lone && ties.some(t => t.p === r || t.q === r), key = [!!r, !!r?.metal, !!o, !!o?.hover, joined2, moveWay, pulling(), surfOn()].join(); if (key === moveSaid) return; moveSaid = key; bar.classList.toggle('empty', !r); $('mvFlip').disabled = !r || r.metal; $('mvPart').hidden = !joined2; $('mvDrop').hidden = !o?.hover; press2('mvWay', moveWay); press2('mvHow', moveHow); $('mvWay').hidden = surfOn() || pulling() && !r;
+  $('mvSay').innerHTML = !r ? pulling() ? '<b>Pull a ball or rod</b> until it breaks, or <b>tap two balls</b> to lay a row of rods' : '<b>Drag a rod</b>, or <b>tap two balls</b> to lay a row of rods between them' : o?.hover ? 'It stays in the air until you press <b>Drop</b>. Drag it where you want it' : r.lone ? 'Bring an end close to a ball or to another rod. Let go and it drops' : 'Pull it to take it off its balls';
 }
 { const act = { mvL:() => turnGrip('y', 15), mvR:() => turnGrip('y', -15), mvTilt:() => turnGrip('tilt', 15), mvUp:() => liftGrip(0.25), mvDown:() => liftGrip(-0.25), mvFlip:flipPole, mvPart:partRod, mvDrop:() => endGrip() };
   for (const id in act) { const b = $(id); let wait = 0; const stop = () => { clearTimeout(wait); wait = 0; }, again = () => { act[id](); wait = setTimeout(again, 130); };      // pressed, not clicked: a second finger works while the first one holds the rod
@@ -4524,8 +4556,8 @@ function addLoose(all, data, first=0){
   const made = (data.loose || []).slice(0, LONE_MAX).map(([ax,ay,az,bx,by,bz,len,curved,color,metal,x,y,z,ns,i,j]) => { const r = newLone({ x:ax, y:ay, z:az }, { x:bx, y:by, z:bz }, { len, curved:!!curved, color, metal:!!metal, bulge:new THREE.Vector3(x, y, z) }, ns); r.n = [all[i] || null, all[j] || null]; return r; });
   for (const [i, e, j, f] of made.length && data.joints || []) if (made[i] && made[j]) ties.push({ p:made[i], e, q:made[j], f, on:null }); for (const [i, s] of data.poles || []) if (rods[first+i]) { rods[first+i].ns = s; rods[first+i].turned = true; } if (made.length) wakeTable(); return made;
 }
-function looseOK(q, n, int, num){      // from a file or a link: everything must be a rod that could really lie there
-  const { loose:l, joints:j, poles:p } = q, bad = v => v !== undefined && !Array.isArray(v); if (bad(l) || bad(j) || bad(p)) return false; const L = l || [], balls = [...q.anchors.map(a => [a[0], R, a[1]]), ...q.balls], gap = (a, b) => hyp(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+function looseOK(q, n, int, num, pins){      // from a file or a link: everything must be a rod that could really lie there
+  const { loose:l, joints:j, poles:p } = q, bad = v => v !== undefined && !Array.isArray(v); if (bad(l) || bad(j) || bad(p)) return false; const L = l || [], balls = [...pins.map(a => [a[0], R, a[1]]), ...q.balls], gap = (a, b) => hyp(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
   if (L.length > LONE_MAX || !L.every(r => { if (!Array.isArray(r) || r.length !== 16 || !r.slice(0, 6).every(v => num(v, 500)) || !num(r[6], 2) || r[6] <= 0.5 || !int(r[7],0,1) || !int(r[8],0,COLORS.length-1) || !int(r[9],0,1) || !r.slice(10, 13).every(v => num(v, 1.01)) || Math.abs(r[13]) !== 1 || !int(r[14],-1,n-1) || !int(r[15],-1,n-1)) return false;
     const a = r.slice(0, 3), b = r.slice(3, 6), u = hyp(r[10], r[11], r[12]); return Math.abs(gap(a, b)-r[6]) < 0.1 && u > 0.5 && !(r[14] >= 0 && (r[14] === r[15] || gap(a, balls[r[14]]) > 0.12)) && !(r[15] >= 0 && gap(b, balls[r[15]]) > 0.12); })) return false;
   const used = new Set(), tip = (r, e) => { const a = r.slice(e ? 3 : 0, e ? 6 : 3), b = r.slice(e ? 0 : 3, e ? 3 : 6); return a.map((v,k) => v+(b[k]-v)*R/r[6]); }, mid = r => [0,1,2].map(k => (r[k]+r[k+3])/2);
@@ -4538,7 +4570,7 @@ const loosePart = q => ({ ...(q.loose?.length ? { loose:q.loose } : {}), ...(q.j
 
 // ---- "Add rod": a new loose rod; it goes straight on from the end of the row that was touched last
 function addLone(){
-  if (!moveOn()) return; if (grip) endGrip(); if (lone.length >= LONE_MAX) { showMsg('', `${LONE_MAX} loose rods are the most this table takes`, 2200); return; } if (tbl) sleepTable();
+  if (!moveOn()) return; if (grip) endGrip(); if (rodsLeft() <= 0) { sfx('bad'); showMsg('', 'No rods left', 1500); return; } if (lone.length >= LONE_MAX) { showMsg('', `${LONE_MAX} loose rods are the most this table takes`, 2200); return; } if (tbl) sleepTable();
   const len = SIZES[tool.size] || 1, rad = rodRadius({ metal:tool.metal }), free = (a, b) => { const o = { a, b, L:dist(a, b), curved:false, metal:tool.metal }; o.path = [a, b]; if (Math.min(a.y, b.y) < rad-0.01 && (groundAt(a.x, a.z) || groundAt(b.x, b.z)) || Math.max(Math.abs(a.x), Math.abs(b.x), Math.abs(a.z), Math.abs(b.z)) > 14) return false; const hits = q => withinReach(o, q, 0.3) && closest(o, q) < rad+rodRadius(q)-0.01; return !rods.some(hits) && !lone.some(q => !q.curved && hits({ ...q, path:[q.a, q.b] })) && !nodes.some(n => withinReach(o, { ...n, path:[n, n], a:n, b:n, L:0 }, 0.3) && closest(o, { path:[n, n], a:n, b:n, L:0 }) < R+rad-0.01); };
   let a = null, c = null, ns = 1, tie = null; const last = lone.includes(picked) ? picked : lone.at(-1);
   if (last && !(last.metal && tool.metal)) {      // both ends of the row, the one just added first
@@ -4560,7 +4592,7 @@ const HAND_TOP = 1500, HAND_PULL = x => Math.min(HAND_TOP, 6+15*x+15*x*x), HAND_
 let tow = null, yanked = false, freedAt = 0, settled = false, moveHow = 'pull', nearS = 0.5, handShown = false, handKey = '', echo = false;      // yanked: a hand has touched this test; nearS: where along the rod the pointer is
 const handOn = () => mode === 'test' && !demo && !lab && !watch && !replay && !!level && (level.free || !!level.land) && !level.fun && !level.kind && !land?.film && document.body.dataset.screen === 'game';
 const holdsRods = n => rods.some(r => r.a === n || r.b === n);
-const pullsBuild = o => moveHow === 'pull' && !o.lone && (o.a || holdsRods(o));
+const pullsBuild = o => pulling() && !o.lone && (o.a || holdsRods(o));
 const spotOf = (o, s, out) => {      // the held point as it is drawn
   if (!o.a) { out.x = o.v.x; out.y = o.v.y; out.z = o.v.z; return out; } const a = o.fall && o.pa || o.a.v, b = o.fall && o.pb || o.b.v, h = o.curved ? 4*o.bow*s*(1-s) : 0; for (const k of AXES) out[k] = a[k]+(b[k]-a[k])*s+o.bulge[k]*h; return out;
 };
@@ -5020,7 +5052,7 @@ function startGuide(){
   guide = { key:'', text:'', hint:null, t:0 }; $('guideBtn').hidden = true; if (mode === 'test') toggleTest();
   Object.assign(tool, { mode:'build', surf:'off', curved:false, any:false, grid:true }); syncPalette(); foldPalette(small() || tablet()); $('help').open = false; updateUI();
 }
-function endGuide(){ $('guideBtn').hidden = true; if (!guide) return; guide = null; coach(''); hand.hidden = $('guideDot').hidden = true; glow(''); }
+function endGuide(){ $('guideBtn').hidden = true; if (!guide) return; guide = null; if (level) syncPalette(); coach(''); hand.hidden = $('guideDot').hidden = true; glow(''); }
 function glow(id){ document.querySelectorAll('.glowing').forEach(e => { if (e.id !== id) e.classList.remove('glowing'); }); if (id) $(id).classList.add('glowing'); }
 function findHint(){
   const G = GUIDES[li], base = nodes.filter(n => n.base), pos = G.balls.map(([p]) => ({ x:p[0]/2, y:p[1]/2+R, z:p[2]/2 })), ball = i => i < base.length ? base[i] : nodes.find(n => dist(n, pos[i-base.length]) < 0.06); let hint = null, left = 0;
@@ -5199,7 +5231,7 @@ function askGuest(go, first){
     done(); if (document.body.dataset.screen === 'menu') goMenu(); syncNow(true); go(); }, () => { done(); go(); });
 }
 // Before the page leaves for Google, whatever stands on the table is put on the shelf.
-function keepTable(){ if (!level || demo) return; saveWorld(); saveLand(); if (level.free || !canSave() || !rods.length) return; const d = { id:Date.now().toString(36)+'t', name:freeName(level.title || 'Unfinished build'), when:Date.now(), thumb:'', where:place4(), data:snapshotNow() }; if (!designs.some(x => sameBuild(x, d))) keepDesigns([d, ...designs]); }
+function keepTable(){ if (!level || demo) return; saveWorld(); saveLand(); if (level.free || !canSave() || !usedRods()) return; const d = { id:Date.now().toString(36)+'t', name:freeName(level.title || 'Unfinished build'), when:Date.now(), thumb:'', where:place4(), data:snapshotNow() }; if (!designs.some(x => sameBuild(x, d))) keepDesigns([d, ...designs]); }
 
 // ---- signing out and deleting
 let goingOut = false; const unsaved = () => designs.filter(d => d.dirty && !d.solo).length + (worldHash() !== (load('magnetica-sync', {}).auto?.sent ?? 0) && worldHash() ? 1 : 0);
@@ -5226,7 +5258,7 @@ const hashOf = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = h*33 
 function autoSave(now){      // members only: an opened design saves into itself, anything else on the table is kept as unfinished work
   if (!owner || !level || demo || mode !== 'build' || replay || clip || drag) return; if (autoAt === touchNo && !now) return; autoAt = touchNo;
   const d = designs.find(x => x.id === current); if (d && canSave() && d.where === place4()) { const data = snapshotNow(); if (!same(data, d.data) && (usedRods() || nodes.some(n => !n.base && !n.start))) { d.prev ||= { data:d.data, thumb:d.thumb }; d.data = data; d.when = Date.now(); d.dirty = 1; if (now) d.thumb = takePicture(); keepDesigns(designs); syncSoon(); } }
-  else if (!level.free && canSave() && rods.length) store('magnetica-draft', { where:place4(), when:Date.now(), data:snapshotNow() }); if (level.free) saveWorld(); if (worldHash() !== (load('magnetica-sync', {}).auto?.sent ?? 0)) syncSoon();
+  else if (!level.free && canSave() && usedRods()) store('magnetica-draft', { where:place4(), when:Date.now(), data:snapshotNow() }); if (level.free) saveWorld(); if (worldHash() !== (load('magnetica-sync', {}).auto?.sent ?? 0)) syncSoon();
 }
 function syncSoon(ms=9000){ if (!owner) return; if (syncing.state === 'saved') setSync('saving'); clearTimeout(syncing.timer); syncing.timer = setTimeout(syncNow, Math.max(ms, Math.min(20000, syncing.last+20000-Date.now()))); }
 function syncNow(){ if (!owner || !me || !CLOUD) return Promise.resolve(); if (syncing.busy) { syncing.again = true; return syncing.busy.then(() => syncing.again ? syncNow() : 0); } clearTimeout(syncing.timer); syncing.again = false; const o = owner; syncing.last = Date.now(); if (syncing.state !== 'lapsed') setSync('saving');
