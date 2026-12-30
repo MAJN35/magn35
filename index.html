@@ -57,7 +57,7 @@
   .tray2{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;width:max-content;max-width:min(860px,calc(100vw - 24px));box-sizing:border-box;background:rgba(255,252,247,.94);z-index:1}.tray2 p{margin:0;flex:1 0 100%;text-align:center;font-size:13.5px;color:#574d43;font-variant-numeric:tabular-nums}.tray2 .seg button{padding:8px 13px}.pad{display:flex;gap:5px}.pad button{padding:8px 11px;font-size:13px;box-shadow:none}
   body:not([data-screen=game]) :is(.tray2,#stressKey,#hotTag){display:none}
   #bar button[aria-pressed=true],#symBall[aria-pressed=true]{background:#2b2621;color:#fff}#symSeg2{margin-top:4px}
-  #stressKey{position:fixed;left:16px;bottom:74px;width:230px;box-sizing:border-box}#stressBar{height:12px;border-radius:6px;background:linear-gradient(90deg,#1fa34a,#f2c40f 50%,#d81e1e)}#stressKey .ends{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-top:4px}#stressKey p{margin:6px 0 0;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+  #stressKey{position:fixed;left:16px;bottom:74px;width:230px;box-sizing:border-box}#stressBar{height:12px;border-radius:6px;background:linear-gradient(90deg,#3a22b4,#3f9bf2 25%,#e9e3cf 50%,#f5a30a 75%,#d31414)}#stressKey .ends{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-top:4px}#stressKey p{margin:6px 0 0;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
   #stressKey .blue{font-size:12px;color:#1d4fae}
   #hotTag{position:fixed;left:0;top:0;padding:3px 8px;border-radius:7px;background:rgba(28,24,20,.86);color:#fff;font:700 13px system-ui;pointer-events:none;font-variant-numeric:tabular-nums;z-index:1}
   #selRect{position:fixed;border:2px solid #2f7df0;background:rgba(47,125,240,.14);border-radius:4px;pointer-events:none;box-sizing:border-box;z-index:2}
@@ -204,7 +204,7 @@
   #aimBar{padding:10px 12px;gap:8px 12px}#aimBar .seg button{padding:9px 12px;font-size:13px}#aimSay b{color:#1f7a3d}
   #wtBtn{grid-column:1/-1}#palBody.weight>:not(#toolSeg,#wtBox){display:none}#wtBox .wide{margin-top:8px}
   #palBody.move>:not(#toolSeg,#moveBox){display:none}#moveBox{margin-top:8px}
-  #moveBar{padding:10px 12px;gap:8px 10px}#moveBar button{min-height:44px;min-width:44px;padding:8px 11px;font-size:13.5px;touch-action:manipulation}#moveBar button.line{padding:6px 10px}#moveBar.empty :is(.pad,#mvDrop){display:none}#mvFlip i{width:9px;height:9px;border-radius:50%;background:#d23a30;box-shadow:9px 0 0 #2f63cf;margin-right:10px}#mvSay b{color:#1f7a3d}
+  #moveBar{padding:10px 12px;gap:8px 10px}#moveBar button{min-height:44px;min-width:44px;padding:8px 11px;font-size:13.5px;touch-action:manipulation}#moveBar button.line{padding:6px 10px}#moveBar.empty :is(.pad,#mvDrop){display:none}#moveBar.after>:not(#mvSay,#mvAfter){display:none}#moveBar:not(.after) #mvAfter{display:none}#moveBar.after #mvAfter{display:flex}#stressKey{height:fit-content}#moveBar #mvAdd{flex:1 1 100%;order:9;font-weight:600}#mvFlip i{width:9px;height:9px;border-radius:50%;background:#d23a30;box-shadow:9px 0 0 #2f63cf;margin-right:10px}#mvSay b{color:#1f7a3d}
   #firstTag{position:fixed;left:0;top:0;padding:3px 8px;border-radius:7px;background:#c4162e;color:#fff;font:700 13px system-ui;pointer-events:none;z-index:1;white-space:nowrap}body:not([data-screen=game]) #firstTag{display:none}
   @media (max-width:1100px){#stressKey{bottom:auto;top:200px}}
   @media (max-width:720px){
@@ -220,7 +220,7 @@
     #coach{width:calc(100vw - 16px);max-width:none;padding:12px 14px;gap:8px}#coachText{flex:1 0 100%}#coachGo button{padding:11px 13px}
     body:has(#camPanel:not([hidden])) #tray,body:has(#labPanel:not([hidden])) #tray{display:none}
     #aimBar{width:calc(100vw - 16px)}#aimBar .seg{flex:1 0 100%;box-sizing:border-box}#aimBar .seg button{min-height:42px;padding:8px 2px;font-size:13.5px}
-    #moveBar{width:calc(100vw - 16px);padding:8px}#moveBar .pad{flex:1 1 auto}#moveBar .pad button,#moveBar #mvDrop{flex:1 1 auto;padding:6px 7px}#moveBar .seg{flex:1 1 100%;box-sizing:border-box}#moveBar p{font-size:12.5px}
+    #moveBar{width:calc(100vw - 16px);padding:8px}#moveBar:not(.empty,.after) #mvHow{display:none}#moveBar .pad{flex:1 1 auto}#moveBar .pad button,#moveBar #mvDrop{flex:1 1 auto;padding:6px 7px}#moveBar .seg{flex:1 1 100%;box-sizing:border-box}#moveBar p{font-size:12.5px}
   }
   @media (max-width:720px),(max-height:500px){
     #moreBtn{display:block}#menuBtn{min-width:48px}#holeSeg button{padding:6px 3px;font-size:12px}#bar button{min-height:44px}#menuBtn span{display:none}body:not(.more) #bar>:is(#reset,#save,#shareBtn,#stress,#labBtn,#camBtn,#pyramid,#editBase){display:none}
@@ -330,12 +330,12 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
       <span class="keys"><kbd>B</kbd> way of building · <kbd>1</kbd>–<kbd>9</kbd> pick a rod · <kbd>M</kbd> copy on or off · <kbd>E</kbd> erase · <kbd>W</kbd> watch · <kbd>P</kbd> photo · <kbd>S</kbd> stress · <kbd>D</kbd> disasters · <kbd>N</kbd> day or night · <kbd>Space</kbd> test · <kbd>Z</kbd> undo · <kbd>Esc</kbd> menu</span></span><span class="forRods">
       <b>Tap a ball, then tap a dot</b> to add a rod, or drag from the ball. White dots are natural spots; <b class="g">green dots</b> can be braced to other balls too. Choose an existing ball to link it: the rod size is chosen to fit. Rods can't overlap; metal ones are slimmer and fit tighter corners.<br>
       <b>Glass</b> fills an opening between rods, or every outer surface at once. It holds its frame in shape.<br>
-      <span class="freeHelp"><b>Mirror</b>, under “Mirror, surface and more”, repeats what you do on the other sides. The bin <b>erases</b> one piece, the broom in the bar <b>clears everything</b>. <b>Select</b> copies, moves or deletes a part. <b>Weights</b> hang on any ball, to see what your build can carry.<br><b>Move</b> pulls rods off and puts them anywhere. Same colours push, different colours pull, and rods can hold together without a ball.<br></span>
+      <span class="freeHelp"><b>Mirror</b>, under “Mirror, surface and more”, repeats what you do on the other sides. The bin <b>erases</b> one piece, the broom in the bar <b>clears everything</b>. <b>Select</b> copies, moves or deletes a part. <b>Weights</b> hang on any ball, to see what your build can carry.<br><b>Move</b> pulls a ball or rod of your build until it bends or breaks. <b>Take one off</b> moves a single rod: same colours push, different colours pull.<br></span>
       <span id="lockHelp"><b>Lock</b> a ball to hold it still during a test; click again to free it.<br></span>
       <b>Drag empty space</b> to look around, scroll to zoom.<br>
       <b>Work surface</b>, under “Mirror, surface and more”: pick Flat, Front or Side to build on one plane only, then set each rod's exact angle and length before placing it.<br>
       Joints swivel, so <b>squares fold and triangles hold</b>.<br>
-      <span class="keys"><kbd>1</kbd>–<kbd>5</kbd> size · <kbd>E</kbd> erase · <kbd>C</kbd> curve · <kbd>X</kbd> glass · <span class="freeHelp"><kbd>Q</kbd> select · <kbd>I</kbd> mirror · <kbd>W</kbd> weights · <kbd>M</kbd> move rods ·</span> <kbd>S</kbd> stress · <kbd>D</kbd> disasters · <kbd>N</kbd> day or night · <kbd>R</kbd> turn curve · <kbd>G</kbd> helper grid · <kbd>F</kbd> surface · <kbd>[</kbd> <kbd>]</kbd> move it · <kbd>V</kbd> face it · <span id="lockKey"><kbd>L</kbd> lock ·</span> <kbd>Space</kbd> test · <kbd>Z</kbd> undo · <kbd>⌘/Ctrl S</kbd> save · <kbd>Esc</kbd> menu</span></span>
+      <span class="keys"><kbd>1</kbd>–<kbd>5</kbd> size · <kbd>E</kbd> erase · <kbd>C</kbd> curve · <kbd>X</kbd> glass · <span class="freeHelp"><kbd>Q</kbd> select · <kbd>I</kbd> mirror · <kbd>W</kbd> weights · <kbd>M</kbd> move and pull ·</span> <kbd>S</kbd> stress · <kbd>D</kbd> disasters · <kbd>N</kbd> day or night · <kbd>R</kbd> turn curve · <kbd>G</kbd> helper grid · <kbd>F</kbd> surface · <kbd>[</kbd> <kbd>]</kbd> move it · <kbd>V</kbd> face it · <span id="lockKey"><kbd>L</kbd> lock ·</span> <kbd>Space</kbd> test · <kbd>Z</kbd> undo · <kbd>⌘/Ctrl S</kbd> save · <kbd>Esc</kbd> menu</span></span>
     </details>
   </div>
   <div id="side">
@@ -366,7 +366,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
     <div class="panel" id="palette">
       <button id="palToggle" aria-expanded="true"><span id="palIcon"></span><span id="palName">Tools</span><i id="palChip"></i><span class="fold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></span></button>
       <div id="palBody">
-        <div class="seg icons" id="toolSeg" role="group" aria-label="Tool"><button data-v="build" aria-label="Build with rods and balls" data-tip="Build with rods and balls"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M7.9 16.1l6.2-6.200M20 14.500v6M17 17.500h6"/></svg><span class="w">Build</span></button><button data-v="erase" aria-label="Erase" data-tip="Erase" data-key="E"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.9 12.500h9.200L17.500 7M10 10.500v5.500M14 10.500v5.500"/></svg><span class="w">Erase</span></button><button data-v="paint" aria-label="Change a colour" data-tip="Change a colour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500c-4.500 1.600-8.500 5.100-10.300 8.600l1.900 1.900c3.500-1.800 6.900-6 8.400-10.500zM9.300 13.200c-2.400 0-3.400 1.500-3.500 3.500-.1 1.500-.9 2.300-2.300 2.700 3.500 1.600 8 .6 8-3.500z"/></svg><span class="w">Paint</span></button><button data-v="glass" aria-label="Glass between the rods" data-tip="Glass between the rods" data-key="X"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20zM8.800 14.800l3.800-5.200M12.800 15l2.700-3.700"/></svg><span class="w">Glass</span></button><button data-v="select" aria-label="Select, copy or move a part" data-tip="Select, copy or move a part" data-key="Q" id="selBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500" stroke-dasharray="3.300 2.500"/></svg><span class="w">Select</span></button><button data-v="lock" aria-label="Lock a ball in place" data-tip="Lock a ball in place" data-key="L" id="lockBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="11" width="13" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 017 0v3"/></svg><span class="w">Lock</span></button><button data-v="weight" aria-label="Hang weights on it" data-tip="Hang weights on it" data-key="W" id="wtBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.200 9.200h9.600L19.500 20h-15z"/><circle cx="12" cy="6.300" r="2.700"/></svg><span class="w">Weights</span></button><button data-v="move" aria-label="Move rods by hand" data-tip="Move rods by hand" data-key="M" id="mvBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.500V6.300a1.500 1.500 0 013 0V11M11 10.500V4.800a1.500 1.500 0 013 0V11M14 10.800V6.300a1.500 1.500 0 013 0v7.200c0 4-2 6.500-5.500 6.500-2.600 0-4.200-1.200-5.400-3.400L4 12.800c-.8-1.500 1.200-2.700 2.300-1.300L8 13.700"/></svg><span class="w">Move</span></button></div>
+        <div class="seg icons" id="toolSeg" role="group" aria-label="Tool"><button data-v="build" aria-label="Build with rods and balls" data-tip="Build with rods and balls"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M7.9 16.1l6.2-6.200M20 14.500v6M17 17.500h6"/></svg><span class="w">Build</span></button><button data-v="erase" aria-label="Erase" data-tip="Erase" data-key="E"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.9 12.500h9.200L17.500 7M10 10.500v5.500M14 10.500v5.500"/></svg><span class="w">Erase</span></button><button data-v="paint" aria-label="Change a colour" data-tip="Change a colour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500c-4.500 1.600-8.500 5.100-10.300 8.600l1.900 1.900c3.500-1.800 6.900-6 8.400-10.500zM9.300 13.200c-2.400 0-3.400 1.500-3.500 3.500-.1 1.500-.9 2.300-2.300 2.700 3.500 1.600 8 .6 8-3.500z"/></svg><span class="w">Paint</span></button><button data-v="glass" aria-label="Glass between the rods" data-tip="Glass between the rods" data-key="X"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20zM8.800 14.800l3.800-5.200M12.800 15l2.700-3.700"/></svg><span class="w">Glass</span></button><button data-v="select" aria-label="Select, copy or move a part" data-tip="Select, copy or move a part" data-key="Q" id="selBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500" stroke-dasharray="3.300 2.500"/></svg><span class="w">Select</span></button><button data-v="lock" aria-label="Lock a ball in place" data-tip="Lock a ball in place" data-key="L" id="lockBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="11" width="13" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 017 0v3"/></svg><span class="w">Lock</span></button><button data-v="weight" aria-label="Hang weights on it" data-tip="Hang weights on it" data-key="W" id="wtBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.200 9.200h9.600L19.500 20h-15z"/><circle cx="12" cy="6.300" r="2.700"/></svg><span class="w">Weights</span></button><button data-v="move" aria-label="Move and pull by hand" data-tip="Move and pull by hand" data-key="M" id="mvBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.500V6.300a1.500 1.500 0 013 0V11M11 10.500V4.800a1.500 1.500 0 013 0V11M14 10.800V6.300a1.500 1.500 0 013 0v7.200c0 4-2 6.500-5.500 6.500-2.600 0-4.200-1.200-5.400-3.400L4 12.800c-.8-1.500 1.200-2.700 2.300-1.300L8 13.700"/></svg><span class="w">Move</span></button></div>
         <p id="toolSay" class="hint"></p>
         <div id="glassBox" hidden><h2>Glass colour</h2><div class="sw" id="glassSw" role="group" aria-label="Glass colour"></div>
           <p class="hint">Click an opening between rods to add glass. Click it again to take it out. Glass stops its frame from folding and makes the rods around it stronger.<span id="glassCost"> Here each panel counts as one rod.</span></p>
@@ -374,7 +374,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
           <button id="glassFill" class="wide row primary" aria-label="Fill all outer surfaces" data-tip="Fill all outer surfaces"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20z" fill="currentColor" fill-opacity=".45"/></svg><span class="w">Fill all outer surfaces</span></button><button id="glassNone" class="wide row" aria-label="Remove all glass" data-tip="Remove all glass"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20z" stroke-dasharray="2.500 2.500"/></svg><span class="w">Remove all glass</span></button></div>
         <div id="selBox" hidden><h2>Dragging on the scene</h2><div class="seg" id="selDrag" role="group" aria-label="Dragging"><button data-v="box">Draws a box</button><button data-v="look">Looks around</button></div>
           <p class="hint" id="selText"></p><button id="selCopy" class="wide row primary" aria-label="Copy" data-tip="Copy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="1.500"/><path d="M15.500 8.500v-4h-11v11h4"/></svg><span class="w">Copy</span></button><button id="selMove" class="wide row" aria-label="Move" data-tip="Move"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v17M3.500 12h17M9.500 6L12 3.500 14.500 6M9.500 18l2.500 2.500 2.500-2.500M6 9.500L3.500 12 6 14.500M18 9.500l2.500 2.500-2.500 2.500"/></svg><span class="w">Move</span></button><button id="selDel" class="wide row danger" aria-label="Delete" data-tip="Delete"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.9 12.500h9.200L17.500 7M10 10.500v5.500M14 10.500v5.500"/></svg><span class="w">Delete</span></button><button id="selAll" class="wide row" aria-label="Select everything" data-tip="Select everything"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500" stroke-dasharray="3.300 2.500"/></svg><span class="w">Select everything</span></button><button id="selNone" class="wide row" aria-label="Select nothing" data-tip="Select nothing"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.500"/><path d="M6.800 17.200L17.200 6.800"/></svg><span class="w">Select nothing</span></button></div>
-        <div id="moveBox" hidden><p class="hint"><b>Drag a rod</b> to pull it off its balls and put it anywhere. The coloured tips are its poles: same colours push, different colours pull. Rods hold together end to end or side by side, without a ball.</p></div>
+        <div id="moveBox" hidden><p class="hint"><b>Pull a ball or rod.</b> Pull harder and it breaks. <b>Take one off</b> moves a single rod: same colours push, different colours pull, and rods hold together without a ball.</p></div>
         <div id="wtBox" hidden><h2>Clicking a ball</h2><div class="seg icons" id="wtDo" role="group" aria-label="Clicking a ball"><button data-v="add" aria-label="A click adds weights" data-tip="A click adds weights"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg><span class="w">Adds</span></button><button data-v="take" aria-label="A click takes weights off" data-tip="A click takes weights off"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12h13"/></svg><span class="w">Takes off</span></button></div>
           <h2>How many weights</h2><div class="seg" id="wtNum" role="group" aria-label="How many weights"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5">5</button><button data-v="10">10</button></div>
           <h2>Where on the ball</h2><div class="seg" id="wtHow" role="group" aria-label="Where the weights go"><button data-v="hang">Below</button><button data-v="top">On top</button></div>
@@ -429,7 +429,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
   <div class="pad"><button id="cL" aria-label="Left">←</button><button id="cR" aria-label="Right">→</button><button id="cB" aria-label="Back">↑</button><button id="cF" aria-label="Forward">↓</button></div>
   <div class="pad"><button id="cU">Up</button><button id="cD">Down</button><button id="cTop">On top</button></div><div class="pad"><button id="cTurn">Turn 45°</button><button id="cFlip">Flip</button></div>
   <div class="pad"><button id="clipPut" class="primary">Place</button><button id="clipEnd">Done</button></div><p id="clipText" role="status"></p></div>
-<div id="stressKey" class="panel" hidden><div id="stressBar"></div><div class="ends"><span>Relaxed</span><span>Breaking</span></div><p class="blue">Blue: only squeezed, which magnets never mind</p><p id="stressText" role="status"></p></div>
+<div id="stressKey" class="panel" hidden><div id="stressBar"></div><div class="ends"><span>Pushed</span><span>Relaxed</span><span>Pulled</span></div><p class="blue">Blue: pushed together, which magnets never mind. Red: pulled apart, close to breaking. Grey: free, nothing pulls it</p><p id="stressText" role="status"></p></div>
 <div id="hotTag" hidden></div><div id="firstTag" hidden>Let go first</div><div id="selRect" hidden></div>
 <dialog id="shareBox" aria-labelledby="shHead"><h1 id="shHead"></h1><label for="shLink">Link</label><input type="text" id="shLink" readonly><p id="shNote"></p><div class="row"><button id="shClose">Close</button><button id="shFile">Save as file</button><button id="shIn" hidden>Sign in for a short link</button><button id="shSend">Send…</button><button id="shCopy" class="primary">Copy link</button></div></dialog>
 <dialog id="gotBox" aria-labelledby="gotHead"><h1 id="gotHead"></h1><p id="gotText"></p><div class="row"><button id="gotNo">Not now</button><button id="gotOpen">Open and change</button><button id="gotWatch" class="primary">Watch it build</button></div></dialog>
@@ -439,9 +439,11 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
   <div class="seg" id="aimSize" role="group" aria-label="Rod size"></div>
   <div class="seg" id="aimLev" role="group" aria-label="Which dots"><button data-v="all">All dots</button><button data-v="up">Up</button><button data-v="level">Level</button><button data-v="down">Down</button></div></div>
 <div id="moveBar" class="panel tray2" hidden role="group" aria-label="Move a rod"><p id="mvSay" role="status"></p>
+  <div class="pad" id="mvAfter"><button id="mvBack" data-tip="As it was before you pulled" data-key="Z">Put back</button><button id="mvKeep" class="primary" data-tip="This shape becomes the build">Keep it like this</button></div>
+  <div class="seg" id="mvHow" role="group" aria-label="What dragging does"><button data-v="pull" data-tip="Pull with real physics until it bends or breaks">Pull the build</button><button data-v="one" data-tip="Take one rod off and put it anywhere">Take one off</button></div>
   <div class="pad"><button id="mvL" aria-label="Turn left" data-tip="Turn left" data-key="←">↺</button><button id="mvR" aria-label="Turn right" data-tip="Turn right" data-key="→">↻</button><button id="mvTilt" aria-label="Tilt" data-tip="Tilt it up" data-key="T">Tilt</button><button id="mvUp" aria-label="Up" data-tip="Up" data-key="↑">Up</button><button id="mvDown" aria-label="Down" data-tip="Down" data-key="↓">Down</button></div>
   <div class="pad"><button id="mvFlip" class="line" aria-label="Flip: swap the two poles" data-tip="Swap the two poles" data-key="F"><i></i>Flip</button><button id="mvPart" aria-label="Pull apart" data-tip="Take it out of its row or bundle" data-key="U" hidden>Pull apart</button><button id="mvDrop" class="primary" data-tip="Let go of it" data-key="Enter" hidden>Drop</button></div>
-  <div class="seg" id="mvWay" role="group" aria-label="Dragging moves the rod"><button data-v="flat" data-tip="Dragging moves it over the table (Shift: up and down)">Over the table</button><button data-v="up" data-tip="Dragging lifts it (Shift: over the table)">Up and down</button></div></div>
+  <div class="seg" id="mvWay" role="group" aria-label="Dragging moves the rod"><button data-v="flat" data-tip="Dragging moves it over the table (Shift: up and down)">Over the table</button><button data-v="up" data-tip="Dragging lifts it (Shift: over the table)">Up and down</button></div><button id="mvAdd" aria-label="Add rod: a new rod, straight on from the last one" data-tip="A new rod, straight on from the last one" data-key="A">+ Add rod</button></div>
 <div id="coach" class="panel tray2" hidden role="status"><span id="coachText"></span><span id="coachGo" class="pad"></span></div>
 <div id="hand" hidden></div>
 <div id="recPill" hidden><i></i><span id="recTime" role="timer">0:00</span><button id="recStop">Stop</button></div>
@@ -472,7 +474,7 @@ body.tab #landPanel.shut>:not(#landToggle,#landTool,#landHow,#landAuto,#stepPic,
     <button class="big" id="mDesigns"><b>My designs</b><small id="mDs"></small></button>
     <button class="big" id="mRecords" hidden><b>World records</b><small id="mBestN">Players of the week</small></button>
     <button id="give"><svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17 3 13.3 3 8.8C3 6 5.1 4 7.6 4C9.5 4 11.1 5 12 6.6C12.9 5 14.5 4 16.4 4C18.9 4 21 6 21 8.8C21 13.3 17 17 12 21z"/></svg>Support the game</button>
-    <p id="sign"><span id="ver">V 1.1</span><span>Created by <a href="https://majn35.ir" target="_blank" rel="noopener">majn35.ir</a></span><span id="read"><a href="how-to-play.html">How to play</a> <a href="landmarks.html">Landmarks</a></span><a id="privacy" href="privacy.html" hidden>Privacy</a></p>
+    <p id="sign"><span id="ver">V 1.2</span><span>Created by <a href="https://majn35.ir" target="_blank" rel="noopener">majn35.ir</a></span><span id="read"><a href="how-to-play.html">How to play</a> <a href="landmarks.html">Landmarks</a></span><a id="privacy" href="privacy.html" hidden>Privacy</a></p>
   </div>
 </section>
 <section class="screen" id="levels">
@@ -1572,13 +1574,14 @@ function glassParts(plan){
 const blank = () => ({ addN:[], addR:[], delN:[], delR:[], paint:[], ...(lone.length ? { lone:snapLone() } : {}) });
 function commit(step){ trimPanes(step); history.push(step); if (lone.length) wakeTable(); updateUI(); }
 function undo(){
+  if (tow) endHand(true); if (yanked && mode === 'test' && level.free) { toggleTest(); return; }
   if (grip) endGrip(true);
   if (pending) { cancelPending(); return; }
   if (mode !== 'build' || drag || !history.length) return;
   const h = history.pop();
   h.addR.forEach(r => { detachRod(r); freeRod(r); }); h.addN.forEach(n => { detachNode(n); freeNode(n); });
   h.delN.forEach(attachNode); h.delR.forEach(attachRod); h.paint.forEach(([o, old]) => setLook(o, old));
-  if (h.addP || h.delP || h.paintP) { panes = panes.filter(p => !h.addP?.includes(p)).concat(h.delP || []); h.paintP?.forEach(([p, c]) => { p.color = c; }); paneNo++; } if (h.lone) backLone(h.lone); for (const p of panes) p.rods = framesOf(p.ring);
+  if (h.addP || h.delP || h.paintP) { panes = panes.filter(p => !h.addP?.includes(p)).concat(h.delP || []); h.paintP?.forEach(([p, c]) => { p.color = c; }); paneNo++; } if (h.shape) backShape(h.shape); if (h.lone) backLone(h.lone); for (const p of panes) p.rods = framesOf(p.ring);
   sfx('bad'); updateUI();
 }
 function erase(list, plain){
@@ -1597,7 +1600,7 @@ function setLook(o, look){
 
 // ---------- levels & worlds ----------
 function clearScene(){
-  stopLab(); stopLoads(); wentFirst = null; endGuide(); endFun(); replay = null; clip = null; clipHold = null; boxFrom = null; $('clipPanel').hidden = $('selRect').hidden = true; selPool.forEach(m => { m.visible = false; }); sel.clear(); symAt = null; symPick = false; if (carry) endCarry(true); clearLone(); if (rec) recStop(); camMove = 'off'; camBase = null; press2('moveSeg', 'off'); flying = [];
+  stopLab(); stopLoads(); wentFirst = null; endGuide(); endFun(); replay = null; clip = null; clipHold = null; boxFrom = null; $('clipPanel').hidden = $('selRect').hidden = true; selPool.forEach(m => { m.visible = false; }); sel.clear(); symAt = null; symPick = false; if (carry) endCarry(true); if (tow) endHand(true); clearLone(); if (rec) recStop(); camMove = 'off'; camBase = null; press2('moveSeg', 'off'); flying = [];
   if (level?.land) { stopHelper(); if (sweep) endSweep(); saveLand(); } hideHints();
   if (drag) endDrag(); cancelPending();
   for (const h of history) { h.delR.forEach(freeRod); h.delN.forEach(freeNode); }
@@ -2119,8 +2122,9 @@ function refreshDrag(){ refreshPending(); if (!drag) return; drag.spots = spotsF
 let press = null;
 // Capture phase: decide "magnet or camera?" before the orbit controls see the event.
 canvas.addEventListener('pointerdown', e => {
-  audio(); press = null; if (camMove !== 'off' && mode === 'test') setMove('off'); touchy = e.pointerType === 'touch';
+  if (echo) return; audio(); press = null; if (camMove !== 'off' && mode === 'test') setMove('off'); touchy = e.pointerType === 'touch';
   if (drag && touchy && e.pointerId !== drag.id) { endDrag(); return; }      // a second finger means zoom, not a rod
+  if (tow && tow.id !== null && e.pointerId !== tow.id) { if (touchy) pinch(e); return; } if (e.button === 0 && !drag && handOn() && grabHand(pieceNear(e), e)) return;
   if (drag || sweep || carry || replay || mode !== 'build' || e.button !== 0) return;
   if (clip) { if (holdClip(e)) return; if (camMove !== 'off') setMove('off'); return; }
   if (symPick && symOn()) { const n = pick(nodes, e, R*1.6, 20); if (n) { symAt = [n.x, n.z]; symPick = false; n.pop = 1; sfx('snap'); syncSym(); } return; }
@@ -2136,6 +2140,8 @@ canvas.addEventListener('pointerdown', e => {
   showSpots(anyLen() ? [] : drag.spots); aids.visible = true; plumb.visible = plumbRing.visible = false;
 }, { capture:true });
 canvas.addEventListener('pointermove', e => {
+  if (tow && tow.id !== null) { if (e.pointerId === tow.id) pullTo(e); return; }
+  if (!e.buttons && !touchy && handOn()) { const o = pieceNear(e); canvas.style.cursor = o && (o.a || inv(o)) ? 'grab' : 'default'; return; }
   if (grip && grip.id !== null) { if (e.pointerId === grip.id) moveGrip(e); return; }
   if (!e.buttons && moveOn()) { const o = pieceNear(e); canvas.style.cursor = o && (o.a || !ballStuck(o)) ? 'grab' : 'default'; return; }
   if (carry) { if (e.pointerId === carry.id) moveCarry(e); return; }
@@ -2150,6 +2156,7 @@ canvas.addEventListener('pointermove', e => {
   else if (!e.buttons) canvas.style.cursor = mode !== 'build' ? 'default' : tool.mode === 'build' ? (pick(nodes, e, R*1.3, 16) ? 'grab' : 'default') : (tool.mode === 'weight' ? weightAt(e) : pieceAt(e) || tool.mode !== 'lock' && paneAt(e)) ? 'pointer' : 'default';
 });
 canvas.addEventListener('pointerup', e => {
+  if (tow && tow.id !== null) { if (e.pointerId === tow.id) { const h = tow; endHand(); if (!h.began && mode === 'build') tapMove(e); } return; }
   if (grip && grip.id !== null) { if (e.pointerId === grip.id) upGrip(); return; }
   if (carry) { if (e.pointerId === carry.id) endCarry(); return; }
   if (clipHold) { if (e.pointerId === clipHold.id) { clipHold = null; controls.enabled = true; } return; }
@@ -2163,7 +2170,7 @@ canvas.addEventListener('pointerup', e => {
   } else if (press && mode === 'build' && Math.hypot(e.clientX-press.x, e.clientY-press.y) < (touchy ? 11 : 5)) tap(e);
   press = null;
 });
-canvas.addEventListener('pointercancel', e => { if (grip && grip.id !== null) { if (e.pointerId === grip.id) upGrip(); return; } if (clipHold) { clipHold = null; controls.enabled = true; } if (boxFrom) endBox(null); if (carry) endCarry(true); if (sweep) endSweep(); if (drag) endDrag(); press = null; });
+canvas.addEventListener('pointercancel', e => { if (tow && tow.id !== null) { if (e.pointerId === tow.id) endHand(); return; } if (grip && grip.id !== null) { if (e.pointerId === grip.id) upGrip(); return; } if (clipHold) { clipHold = null; controls.enabled = true; } if (boxFrom) endBox(null); if (carry) endCarry(true); if (sweep) endSweep(); if (drag) endDrag(); press = null; });
 
 // Ball or rod directly under the pointer.
 let pieceFar = Infinity;
@@ -2279,6 +2286,7 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) { if (e.key.toLowerCase() !== 'z') return; }
   const s = document.body.dataset.screen, k = e.key.toLowerCase();
   if (moveOn() && !e.metaKey && !e.ctrlKey && moveKey(e)) { e.preventDefault(); return; }
+  if (tow && k === 'escape') { endHand(); return; }
   if (k === 'escape') { if (s === 'levels' || s === 'lands' || s === 'guide' || s === 'designer' || s === 'challenges' || s === 'designs' || s === 'fun' || s === 'world') goBack(); else if (s === 'game') goMenu(); else if (s === 'result') show('game'); return; }
   if (s !== 'game') return;
   if (e.code === 'Space') { e.preventDefault(); toggleTest(); }
@@ -2305,7 +2313,7 @@ addEventListener('keydown', e => {
 });
 
 function toggleTest(){
-  audio(); if (grip) endGrip(true); if (tbl) sleepTable(); if (funBlocks()) return; if (replay) finishReplay(); if (clip) endClip(); if (drag) endDrag(); cancelPending(); if (level.land) { stopHelper(); if (sweep) endSweep(); if (carry) endCarry(true); }
+  if (tow) endHand(true);   audio(); if (grip) endGrip(true); if (tbl) sleepTable(); if (funBlocks()) return; if (replay) finishReplay(); if (clip) endClip(); if (drag) endDrag(); cancelPending(); if (level.land) { stopHelper(); if (sweep) endSweep(); if (carry) endCarry(true); }
   if (mode === 'build') {
     if (level.kind === 'drop' && rods.length < 15) { showMsg('', `Use at least 15 rods first (${rods.length} so far)`, 1800); return; }
     if (!rods.length && !lone.length) { showMsg('Add some rods first', '', 1200); return; }
@@ -2325,7 +2333,7 @@ function toggleTest(){
       nodes.forEach(n => { n.y += h+R-low; n.ox = n.v0x = n.x; n.oy = n.v0y = n.y; });
     }
     rods.forEach(r => { r.load = r.now = r.peak = r.squeeze = 0; }); nodes.forEach(n => { n.hitAt = 0; }); debris = []; noMagnets(); simT = 0; testT = 0; score = 0;
-    if (lone.length) startLone(); syncGlass(); resetGlass(); braceUp(); funReset(); startLoads(); if (!demo) { count('test'); if (rods.length > 9) count('ten'); } mode = 'test'; holdT = 0; won = false; acc = 0; if (level.lab) challengeLab();
+    if (lone.length) startLone(); syncGlass(); resetGlass(); braceUp(); funReset(); startLoads(); if (!demo) { count('test'); if (rods.length > 9) count('ten'); } mode = 'test'; yanked = false; holdT = 0; won = false; acc = 0; if (level.lab) challengeLab();
   } else {
     nodes.forEach((n,i) => { n.x = n.ox = snapshot[i][0]; n.y = n.oy = snapshot[i][1]; n.z = n.oz = snapshot[i][2]; });
     rods.forEach(r => { r.broken = false; r.fall = null; if (r.curved) r.bulge.copy(r.bulge0); });
@@ -2340,7 +2348,7 @@ const RAINBOW = 'conic-gradient(#e01010,#ffc800,#069030,#1222c8,#7d3cc0,#e01010)
 // Icon and word of a button that changes with what it does.
 const ICONS = {move:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.500V6.300a1.500 1.500 0 013 0V11M11 10.500V4.800a1.500 1.500 0 013 0V11M14 10.800V6.300a1.500 1.500 0 013 0v7.200c0 4-2 6.500-5.500 6.500-2.600 0-4.200-1.200-5.400-3.400L4 12.800c-.8-1.500 1.200-2.700 2.300-1.300L8 13.700"/></svg>`,play:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 5v14l11-7z" fill="currentColor"/></svg>`,stop:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.500" fill="currentColor"/></svg>`,pause:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6v12M15.500 6v12" stroke-width="3"/></svg>`,eye:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.800 12C5 8 8.300 6 12 6s7 2 9.200 6c-2.200 4-5.500 6-9.200 6s-7-2-9.200-6z"/><circle cx="12" cy="12" r="2.800"/></svg>`,rec:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.800" fill="currentColor"/></svg>`,wand:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l9.500-9.500M16 3.500v4M14 5.500h4M19.500 10.500v3M18 12h3M9 4.500v3M7.500 6h3"/></svg>`,more:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="5.500" cy="12" r="1.100"/><circle cx="12" cy="12" r="1.100"/><circle cx="18.500" cy="12" r="1.100"/></g></svg>`,less:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg>`,build:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M7.9 16.1l6.2-6.200M20 14.500v6M17 17.500h6"/></svg>`,erase:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.9 12.500h9.200L17.500 7M10 10.500v5.500M14 10.500v5.500"/></svg>`,paint:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500c-4.500 1.600-8.500 5.100-10.300 8.600l1.900 1.900c3.500-1.800 6.900-6 8.400-10.500zM9.300 13.200c-2.400 0-3.400 1.500-3.500 3.500-.1 1.500-.9 2.300-2.300 2.700 3.500 1.600 8 .6 8-3.500z"/></svg>`,glass:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l14-3v13L5 20zM8.800 14.800l3.800-5.200M12.800 15l2.700-3.700"/></svg>`,select:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.500" stroke-dasharray="3.300 2.500"/></svg>`,lock:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="11" width="13" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 017 0v3"/></svg>`,weight:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.200 9.200h9.600L19.500 20h-15z"/><circle cx="12" cy="6.300" r="2.700"/></svg>`};
 function face(id, icon, word, tip=word){ const b = $(id), k = icon+word; if (b.dataset.face === k) return; b.dataset.face = k; b.innerHTML = ICONS[icon]+`<span class="w">${word}</span>`; b.setAttribute('aria-label', tip); b.dataset.tip = tip; }
-const TOOL_SAY = { build:['Build', 'Pick a ball, then a dot'], erase:['Erase', 'Pick a rod or ball to remove it'], paint:['Paint', 'Pick a rod or ball to colour it'], glass:['Glass', 'Pick an opening between rods'], select:['Select', 'Copy, move or delete a part'], lock:['Lock', 'Pick a ball to hold it still'], weight:['Weights', 'Pick a ball to load it'], move:['Move', 'Drag a rod or a loose ball'] };
+const TOOL_SAY = { build:['Build', 'Pick a ball, then a dot'], erase:['Erase', 'Pick a rod or ball to remove it'], paint:['Paint', 'Pick a rod or ball to colour it'], glass:['Glass', 'Pick an opening between rods'], select:['Select', 'Copy, move or delete a part'], lock:['Lock', 'Pick a ball to hold it still'], weight:['Weights', 'Pick a ball to load it'], move:['Move', 'Pull a ball or a rod'] };
 { const bar = $('colSeg').children, pick = v => { for (const b of bar) b.setAttribute('aria-pressed', b.dataset.v === v); $('rodSw').hidden = v !== 'rod'; $('ballSw').hidden = v !== 'ball'; }; for (const b of bar) b.onclick = () => pick(b.dataset.v); pick('rod');
   // a name and its key beside a button, for a mouse that rests on it
   const T = $('tipBtn'); let wait; const off = () => { clearTimeout(wait); T.hidden = true; }; for (const b of document.querySelectorAll('[data-key]')) b.setAttribute('aria-keyshortcuts', b.dataset.key.replace('Ctrl S', 'Control+S').replace('Esc', 'Escape'));
@@ -2363,7 +2371,7 @@ function setTool(o){
   if (o.size !== undefined && !allowed(o.size)) return;
   if (o.mode && o.mode !== 'build') cancelPending(); if (o.size !== undefined && pending) pending.len = SIZES[o.size];
   if ((o.mode === 'lock' || o.mode === 'select' || o.mode === 'weight' || o.mode === 'move') && !level.free) return;   // locking is an Open World tool
-  if (o.mode && grip) endGrip(); if (o.mode === 'move' && !load('magnetica-moved', 0)) { store('magnetica-moved', 1); if (innerWidth > 700) showMsg('', 'Same colours push, different colours pull', 4500); }
+  if (tow) endHand(); if (o.mode && grip) endGrip(); if (o.mode === 'move' && !load('magnetica-moved', 0)) { store('magnetica-moved', 1); if (innerWidth > 700) showMsg('', 'Same colours push, different colours pull', 4500); }
   Object.assign(tool, o); const { mode:_, auto:__, surf:___, at:____, ...keep } = tool; store('magnetica-tools', keep);
   syncPalette(); refreshDrag();
 }
@@ -2664,7 +2672,7 @@ function landStats(){
   $('landAuto').disabled = !!watch || mode !== 'build' || st >= plan.stages.length; face('landAuto', helper ? 'stop' : 'wand', helper ? 'Stop' : 'Finish this step for me');
 }
 function checkLand(dt){
-  if (lab) return; testT += dt; if (won || !landWhole() || testT < 5) return; const moved = Math.max(...nodes.map((n,i) => n.hang ? 0 : Math.hypot(n.x-snapshot[i][0], n.y-snapshot[i][1], n.z-snapshot[i][2])));
+  if (lab || yanked) return; testT += dt; if (won || !landWhole() || testT < 5) return; const moved = Math.max(...nodes.map((n,i) => n.hang ? 0 : Math.hypot(n.x-snapshot[i][0], n.y-snapshot[i][1], n.z-snapshot[i][2])));
   if (moved > 0.8 || rods.some(r => r.broken)) return; won = true; const id = level.land, hs = handStars(); saveLand(); landsDone[id].done = true; if (hs) landsDone[id].stars = Math.max(hs, landsDone[id].stars || 0); store('magnetica-lands', landsDone);
   $('rTitle').textContent = `${landName(id)} complete`; $('rStars').innerHTML = hs ? starHTML(hs) : `<span class="medal">${rods.length} rods</span>`; $('rText').textContent = `${hs ? `Built by hand with ${land.miss || 'no'} mistake${land.miss === 1 ? '' : 's'}. ` : ''}It stood free on the table in a breeze. ${LANDS.filter(l => landsDone[l[0]]?.done).length} of ${LANDS.length} landmarks finished.`;
   $('rShare').hidden = true; $('rMenu').textContent = 'Landmarks'; $('rMenu').onclick = goLands; const at = LANDS.findIndex(l => l[0] === id), next = [...LANDS.slice(at+1), ...LANDS.slice(0, at+1)].find(l => !landsDone[l[0]]?.done);
@@ -3100,6 +3108,21 @@ const rodRadius = r => r.metal ? 0.048 : 0.072;
 const SHOULDER = R + 0.024;                         // where a rod reaches full thickness, measured from the ball centre
 const minAngle = (p, q) => Math.atan(rodRadius(p)/SHOULDER) + Math.atan(rodRadius(q)/SHOULDER);   // two rods touching on one ball
 let contacts = [];
+// Two rods on one ball, one or both curved: where are they closest, beyond the part next to that ball? Leaves the answer in cp.
+function bowsApart(p, q, hub){
+  const at = (r, i) => { const m = Math.min(0.9, 0.35/r.L), f = m+(1-m)*i; return r.a === hub ? f : 1-f; }; let best = Infinity, u = 0, v = 0;
+  for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) { const d = gapAt(p, q, at(p, i/8), at(q, j/8)); if (d < best) { best = d; u = i/8; v = j/8; } }
+  for (let h = 1/16; h > 0.004; h /= 2) for (let n = 0, moved = true; moved && n < 4; n++) { moved = false; const U = u, V = v; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const x = clamp01(U+i*h), y = clamp01(V+j*h), d = gapAt(p, q, at(p, x), at(q, y)); if (d < best-1e-9) { best = d; u = x; v = y; moved = true; } } }
+  return gapAt(p, q, at(p, u), at(q, v));
+}
+// They roll out of each other's way first; what is left holds them apart like any two rods.
+function bowsMeet(c, first){
+  const { p, q } = c; if (first || c.bs === undefined) { const d = bowsApart(p, q, c.hub); c.bs = cp.s; c.bt = cp.t; c.wide ??= Math.min(d, rodRadius(p)+rodRadius(q)); c.idle = d > c.wide+0.1; } if (c.idle) return;
+  let d = gapAt(p, q, c.bs, c.bt); if (d >= c.wide || d < 1e-6) return; const x = cp.x/d, y = cp.y/d, z = cp.z/d, pen = c.wide-d;
+  for (const [r, s, k] of [[p, c.bs, -1], [q, c.bt, 1]]) { const f = r.curved ? 4*r.bow*s*(1-s) : 0; if (f > 0.03) { const w = k*Math.min(pen*0.5/f, 0.05); r.bulge.x += x*w; r.bulge.y += y*w; r.bulge.z += z*w; squareBow(r); } }
+  d = gapAt(p, q, c.bs, c.bt); if (d >= c.wide || d < 1e-6) return; const m = +!!p.metal+(q.metal ? 1 : 0);
+  meetAt(p.a, p.b, c.bs, q.a, q.b, c.bt, Math.min(c.wide-d, 0.05), d, HOLDS[m], first && SPRING[m], p, q);
+}
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const cp = { s:0, t:0, x:0, y:0, z:0, d:0 };
 // Offset between the points at fraction s on rod p and t on rod q (or on ball q). `chord` ignores any bow.
@@ -3197,7 +3220,7 @@ function nearContacts(){
   const near = [], held = links.length > 0, once = !!allContacts; if (once) drawPaths();      // in big builds one look per step is enough
   for (let i = 0; i < contacts.length; i++) {
     const c = contacts[i], { p, q } = c; if (p.broken || q.broken || held && p.debris && (p.n[0] === q || p.n[1] === q) || p.mates && p.mates.has(q)) continue;
-    if (once ? c.hub ? gapAt(p, q, c.s, c.t, !c.bent) < c.min+0.05 : !apart(p, q, c.min+0.05) && closest(p, q, true) < c.min+0.05 : c.hub || withinReach(p, q, 0.3)) near.push(c);
+    if (c.bent || (once ? c.hub ? gapAt(p, q, c.s, c.t, !c.bent) < c.min+0.05 : !apart(p, q, c.min+0.05) && closest(p, q, true) < c.min+0.05 : c.hub || withinReach(p, q, 0.3))) near.push(c);
   }
   return near;
 }
@@ -3217,6 +3240,7 @@ function meetAt(a, b, s, c, d, t, pen, len, grip, e, pr, qr){
 }
 function push(n, k){ k *= inv(n); if (k) { n.x += cp.x*k; n.y += cp.y*k; n.z += cp.z*k; } }
 function solveContact(c, first){
+  if (c.bent) bowsMeet(c, first);
   const { p, q } = c; if (!c.hub && !(first && rush) && apart(p, q, c.min)) return;
   const d = c.hub ? gapAt(p, q, c.s, c.t, !c.bent) : closest(p, q);
   if (first && rush && !c.hub) {
@@ -3328,7 +3352,7 @@ function sortNear(){
   drawPaths(); eachNear(rods.filter(r => !r.broken).concat(bridges, debris.filter(d => !d.bridge)), reach, (p, q, room) => {
     if (apart(p, q, 0.2221+room)) return;      // two rods on one ball are never apart, and no pair needs more room than a rod and a ball
     const k = pairKey(p,q); let c = allContacts.get(k); if (!c && (p.d || q.d) && q.a && !p.debris && !q.debris && hubOf(p, q)) allContacts.set(k, c = pairUp(p, q));
-    if (c?.hub) { if (gapAt(p, q, c.s, c.t, !c.bent) < c.min*1.5) contacts.push(c); return; }
+    if (c?.hub) { if (c.bent || gapAt(p, q, c.s, c.t, !c.bent) < c.min*1.5) contacts.push(c); return; }
     if (closest(p, q, true) > (c ? c.min : 0.22)+room) return;
     if (!c) allContacts.set(k, c = { p, q, min:rodRadius(p)+(q.a ? rodRadius(q) : R) }); contacts.push(c);
   });
@@ -3529,7 +3553,7 @@ function quickStep(dt){
   pull.fill(0); quickRods(Q.loose, null);
   for (let it = 0; it < ITER; it++) {
     quickRods(Q.live, pull); if (braces.length) quickBraces();
-    if (wreckNear) wreckPush(it === 0);
+    if (wreckNear) wreckPush(it === 0); if (tow) handPush(it === 0);
     if (it % 4 === 3) { quickContacts(it === 3); quickRods(Q.loose, null); if (links.length) quickLinks(); quickSolids(Q.live, it === 3); quickSolids(Q.loose, it === 3); }
     for (let i = 0; i < n; i++) {
       const k = i*3, y = X[k+1]; if (y >= solidTop+R || !W[i]) continue; const x = X[k], z = X[k+2]; let near = y < FLOOR+R && (!it || !pts[i].held);
@@ -3562,7 +3586,7 @@ function step(dt){
     for (const e of braces) { const d = dist(e.a, e.b) || 1e-6, w = inv(e.a)+inv(e.b); if (w) e.pull += (d-e.L)/w; separate(e.a, e.b, e.L, d); }
     if (ties.length) solveTies();
     for (const pr of loosePairs) { const [a, b] = pr, d = dist(a, b); if (d < 2*R && d > 1e-6) { if (!it) freshHit(pr, (2*R-d)*60, 'steel'); cp.x = b.x-a.x; cp.y = b.y-a.y; cp.z = b.z-a.z; meetAt(a, a, 0, b, b, 0, 2*R-d, d, a.held && b.held ? HOLDS[2] : ROLL, !it && SPRING[2]); } }
-    if (wreckNear) wreckPush(it === 0);
+    if (wreckNear) wreckPush(it === 0); if (tow) handPush(it === 0);
     if (it % 4 === 3) { for (const c of near) solveContact(c, it === 3); if (links.length) solveLinks(); for (const r of moving) collideRod(r, it === 3); }
     for (const n of nodes) if (!n.pinned) collideGround(n, !it);
   }
@@ -3640,6 +3664,7 @@ function findPoles(){      // ten times a second: which loose ends are near a ba
   for (const n of nodes) around(Math.floor(n.x/C), Math.floor(n.y/C), Math.floor(n.z/C), o => { if (o.d.n[1-o.e] !== n && close(o.p, n)) poleNear.push({ o, q:null, n }); });
 }
 function magnets(dt){      // before every step; both engines read a moved old position as speed
+  if (yanked || loneOn) feelBuilt(dt);
   if (!debris.length) return; if (simT >= poleNext) { poleNext = simT+0.1; findPoles(); } const g = -G*dt*dt; let changed = false;
   for (const c of poleNear) {
     const { o, q, n } = c, d = o.d, p = o.p; if (d.bridge || d.n[o.e]) continue; const t = n || q.p; if (q && (q.d.bridge || q.d.n[q.e])) continue; if (n && simT < d.free[o.e]) continue;
@@ -3748,7 +3773,7 @@ function checkWin(dt){
 function updateUI(){
   if (level.free && !level.heavy && rods.length > 120) goLean();
   const t = $('test'); face('test', mode === 'build' ? 'play' : 'stop', mode === 'build' ? 'Test' : 'Stop', mode === 'build' ? 'Test: switch gravity on' : 'Stop the test'); t.className = mode === 'build' ? 'primary' : '';
-  $('undo').disabled = !!watch || mode !== 'build' || !history.length;
+  $('undo').disabled = !!watch || (mode !== 'build' ? !(yanked && level.free) : !history.length);
   if (gridLines) gridLines.visible = tool.grid && mode === 'build' && !demo;
   if (level.land) { if (land) { const k = mode === 'test' ? [touchNo, land.how, land.plan.key].join() : ''; if (!k || k !== land.synced) syncLand(); land.synced = k; landStats(); if (mode === 'build') { clearTimeout(saveTimer); saveTimer = setTimeout(saveLand, 400); } } return; }
   if (level.fun) { funStats(); return; } if (level.kind) { challengeStats(); return; }
@@ -3907,21 +3932,26 @@ function runMood(){
   c.multiplyScalar(1/Math.max(c.r, c.g, c.b)); const n = panes.length, h = Math.max(1, top*0.5); innerLight.position.set(x/n, Math.max(0.5, y/n), z/n); innerLight.intensity = m.inner*Math.min(60, h*h); if (level.land === 'text') { const d = 2.5+level.ground[0].x1*0.45; innerLight.position.set(0, 4, d); innerLight.intensity = m.inner*d*d*3; }
 }
 // ---------- stress view: how hard every rod works, from relaxed (green) to breaking (red). Magnets only let go when pulled, so squeezed rods get a colour of their own (blue) ----------
-let stressOn = false; const STRESS = [0x1fa34a, 0xf2c40f, 0xd81e1e].map(c => new THREE.Color(c)), stressC = new THREE.Color(), stressMats = [];
-const SQUEEZED = new THREE.Color(0x2b6fe0), shareOf = r => mode === 'test' ? (r.broken ? 1 : r.now || 0) : r.peak === undefined ? undefined : r.peak > 0.03 ? r.peak : -(r.squeeze || 0);
-function stressColor(v){ if (v === undefined) return stressC.set(0x9b9890); if (v < 0) return stressC.copy(STRESS[0]).lerp(SQUEEZED, Math.min(1, -v*5)); v = Math.max(0, Math.min(1, v))*2; return stressC.copy(STRESS[v < 1 ? 0 : 1]).lerp(STRESS[v < 1 ? 1 : 2], v < 1 ? v : v-1); }
+let stressOn = false; const STRESS = [0xe9e3cf, 0xf5a30a, 0xd31414].map(c => new THREE.Color(c)), PUSHED = [0xe9e3cf, 0x3f9bf2, 0x3a22b4].map(c => new THREE.Color(c)), stressC = new THREE.Color(), stressMats = [];
+// A rod that broke off works only as hard as the magnets it still hangs on; lying free it has no stress at all.
+function hangShare(r){
+  const d = r.fall; if (!d) return undefined; if (d.bridge) return d.bridge.now || 0; let v; const more = s => { if (v === undefined || Math.abs(s) > Math.abs(v)) v = s; };
+  for (const e of [0,1]) if (d.n[e]) more(d.tug[e] < -0.5 && d.slip[e]/SLIDE < -d.tug[e] ? d.tug[e]/STRENGTH : (Math.max(0, d.tug[e])+d.slip[e]/SLIDE)/STRENGTH); if (d.tied) for (const t of ties) if (t.on && !t.off && (t.p === r || t.q === r)) more(t.way < -0.5 && t.load < -t.way ? t.way/STRENGTH : t.load/(STRENGTH*(t.e > 1 ? TIE_SIDE : TIE_END))); return v;
+}
+const shareOf = r => r.lone ? hangShare(r) : mode === 'test' ? (r.broken ? hangShare(r) : r.now || 0) : r.peak === undefined ? undefined : r.peak > 0.03 ? r.peak : -(r.squeeze || 0);
+function stressColor(v){ if (v === undefined) return stressC.set(0x85868a); const C = v < 0 ? PUSHED : STRESS; v = Math.sqrt(Math.min(1, v < 0 ? -v*2 : v))*2; return stressC.copy(C[v < 1 ? 0 : 1]).lerp(C[v < 1 ? 1 : 2], v < 1 ? v : v-1); }      // small forces show too: the colour runs with the root of the force
 const rodHue = r => stressOn ? stressColor(shareOf(r)) : COLORS[r.color][r.metal ? 'm' : 'p'];
 const feel = r => { r.now = r.load/(STRENGTH*(r.hold || 1)); if (simT > 0.5 && r.now > (r.peak || 0)) r.peak = Math.min(1, r.now); if (simT > 0.5 && -r.now > (r.squeeze || 0)) r.squeeze = -r.now; };
-const stressMat = v => { const i = v === undefined ? 48 : v < 0 ? 32+Math.round(Math.min(0.2, -v)*70) : Math.round(Math.min(1, v)*31); return stressMats[i] ||= new THREE.MeshStandardMaterial({ color:stressColor(v === undefined ? v : v < 0 ? (32-i)/70 : i/31).clone(), roughness:0.45 }); };
-function setStress(on){ stressOn = on; wasRapid = false; $('stress').setAttribute('aria-pressed', on); $('stressKey').hidden = !on; wasRapid = false; if (!on) { for (const r of rods) if (!lean() || solo(r)) r.mesh.children[0].material = rodMat(r.color, r.metal); $('hotTag').hidden = true; } paneNo++; touchReflections(); }
+const stressMat = v => { const n = v === undefined ? 0 : Math.round(Math.sqrt(Math.min(1, v < 0 ? -v*2 : v))*32), i = v === undefined ? 65 : v < 0 ? 32-n : 32+n; return stressMats[i] ||= new THREE.MeshStandardMaterial({ color:stressColor(v === undefined ? v : v < 0 ? -n*n/2048 : n*n/1024).clone(), roughness:0.45 }); };
+function setStress(on){ stressOn = on; wasRapid = false; $('stress').setAttribute('aria-pressed', on); $('stressKey').hidden = !on; wasRapid = false; if (!on) { for (const r of rods) if (!lean() || solo(r)) r.mesh.children[0].material = rodMat(r.color, r.metal); for (const r of lone) r.mesh.children[0].material = rodMat(r.color, r.metal); $('hotTag').hidden = true; } paneNo++; touchReflections(); }
 let stressAt = 0;
 function runStress(now){
-  if (!stressOn) return; const playing = document.body.dataset.screen === 'game';
+  if (!stressOn) return; const playing = document.body.dataset.screen === 'game'; for (const r of lone) r.mesh.children[0].material = stressMat(shareOf(r));
   if (!lean() || rods.some(solo)) for (const r of rods) if (!lean() || solo(r)) r.mesh.children[0].material = stressMat(shareOf(r));
   let top = null, v = -9; for (const r of rods) { const s = r.broken ? -9 : shareOf(r) ?? -9; if (s > v) { v = s; top = r; } }
   const tag = $('hotTag'); tag.hidden = !playing || v <= 0.005; if (!tag.hidden) { const a = top.a.v, b = top.b.v, q = toScreen({ x:(a.x+b.x)/2, y:(a.y+b.y)/2, z:(a.z+b.z)/2 }); tag.hidden = q.depth > 1; tag.style.transform = `translate(${q.x+10}px,${q.y-30}px)`; tag.textContent = Math.round(v*100)+'%'; }
   if (now-stressAt < 200) return; stressAt = now; const broken = rods.filter(r => r.broken).length;
-  $('stressText').textContent = v < 0 && !rods.some(r => !r.broken && shareOf(r) !== undefined) ? broken ? 'Every rod has let go' : 'Run a test to see which rods work hardest' : v <= 0.005 ? 'Nothing is being pulled: every rod is only squeezed' : `Hardest-working rod: ${Math.round(v*100)}% of breaking${mode === 'test' ? broken ? ` · ${broken} broken` : '' : ' in the last test'}`;
+  $('stressText').textContent = v < 0 && !rods.some(r => !r.broken && shareOf(r) !== undefined) ? broken ? 'Every rod has let go' : 'Run a test to see which rods work hardest' : v <= 0.005 ? 'No rod is pulled apart: they are only pushed together' : `Hardest-working rod: ${Math.round(v*100)}% of breaking${mode === 'test' ? broken ? ` · ${broken} broken` : '' : ' in the last test'}`;
 }
 // ---------- Disaster Lab ----------
 // lab: { kind, power 1..10, rise, t, from, over, ball }. The table is the frame of reference: in an earthquake every free piece feels the push the table would give it.
@@ -4136,7 +4166,7 @@ for (const id of ['symSeg','symSeg2']) for (const b of $(id).children) b.onclick
 let sel = new Set(), selLone = new Set(), boxDrag = true, boxFrom = null, clip = null, clipHold = null;      // clip: { balls:[[x,y,z,color,locked]], bars, glass, off, turn, flip, cut, ok }
 const selBalls = aidPool(landBallLow, new THREE.MeshBasicMaterial({ color:0x2f7df0, side:THREE.BackSide, toneMapped:false }), 64), clipBalls = aidPool(landBallLow, aidMat, 64), clipBars = aidPool(aidGeo, aidMat, 64); let selPool = [selBalls, clipBalls, clipBars];
 const grow = (i, n) => { const o = selPool[i]; if (o.instanceMatrix.count >= n) return o; scene.remove(o); const m = selPool[i] = aidPool(o.geometry, o.material, Math.ceil(n*1.4)); o.dispose(); return m; };
-const AIDS = () => [moveHalo, moveDrop, moveRing, capN, capS, aimGroup, firstBar, hookBand, symGroup, twinBars, twinBalls, ...selPool];
+const AIDS = () => [pullLine, pullDot, pullEnd, moveHalo, moveDrop, moveRing, capN, capS, aimGroup, firstBar, hookBand, symGroup, twinBars, twinBalls, ...selPool];
 const selecting = () => tool.mode === 'select' && mode === 'build' && !!level.free && !clip;
 function setSel(list){ sel = new Set(list.filter(n => !n.lone)); selLone = new Set(list.filter(n => n.lone)); syncSel(); }
 const selBars = () => lone.filter(r => selLone.has(r) || r.n.some(Boolean) && r.n.every(n => !n || sel.has(n)));      // loose rods go along when all their balls do
@@ -4188,7 +4218,7 @@ $('cTurn').onclick = () => { clip.turn = (clip.turn+1)%8; checkClip(); }; $('cFl
 // ---------- the Move tool: rods pulled and pushed by hand, and rods joined without a ball ----------
 // A loose rod (`lone`) looks like any other: a and b are where its ball centres would be, n the balls it hangs on (or null), ns 1 when end a is the north pole. It is never in `rods`, so nothing that counts or scores rods sees it.
 // Two loose rods can be joined (`ties`): e and f are the ends that meet, or 2 and 2 for side by side. `tbl` is the little world that runs while something on the table moves; it is null, and costs nothing, when all is at rest.
-const LONE_MAX = 300, TUG = 0.4, HAND = 0.2, KEEP = 0.99, SPEED = 0.055, AXES = ['x','y','z'], PULL_FAR = 0.6, TIE_END = 0.5, TIE_SIDE = 0.35;
+const LONE_MAX = 300, TUG = 0.4, HAND = 0.2, KEEP = 0.99, SPEED = 0.055, AXES = ['x','y','z'], PULL_FAR = 0.6, TIE_END = 1, TIE_SIDE = 0.8, LIKE = 14;      // LIKE: how hard same poles push at a touch, in ball-weights
 let lone = [], ties = [], loneOn = 0, tbl = null, grip = null, picked = null, moveWay = 'flat';      // grip: what the hand holds; picked: the rod the buttons work on
 const point3 = p => ({ x:p.x, y:p.y, z:p.z, v:{ x:p.x, y:p.y, z:p.z } }), barsOf = d => (d?.rods?.length || 0)+(d?.loose?.length || 0);
 const moveOn = () => tool.mode === 'move' && mode === 'build' && !!level?.free && !demo && !clip && !replay && document.body.dataset.screen === 'game';
@@ -4222,7 +4252,7 @@ function endWay(r, e, out){      // the way a rod leads away from the end e
   const p = e ? r.b : r.a, q = e ? r.a : r.b, l = r.L; for (const k of AXES) out[k] = (q[k]-p[k])/l; if (r.curved) { const f = 2*Math.atan(2*SAG)-SHOULDER/2/arcOf(l).rho, c = Math.cos(f), s = Math.sin(f); for (const k of AXES) out[k] = out[k]*c+r.bulge[k]*s; } return out;
 }
 function tieUp(t, eased){
-  const { p, q, e, f } = t, P = p.fall || p.d, Q = q.fall || q.d, rp = rodRadius(p), rq = rodRadius(q); t.on = []; t.age = eased ? 0 : 1e9; t.load = t.tug = t.slip = 0; t.off = false;
+  const { p, q, e, f } = t, P = p.fall || p.d, Q = q.fall || q.d, rp = rodRadius(p), rq = rodRadius(q); t.on = []; t.age = eased ? 0 : 1e9; t.load = t.tug = t.slip = t.way = 0; t.off = false;
   // a point on a body: parameter s along it, and `u` along its bow
   const link = (s, u, v, w, want) => t.on.push({ a:P.a, b:P.b, s, u, U:p.bulge, c:Q.a, d:Q.b, t:v, v:w, V:q.bulge, want, J:new Float64Array(3) });
   if (e < 2) {
@@ -4232,13 +4262,14 @@ function tieUp(t, eased){
     const [s0, s1, t0, t1] = sideBySide(P, Q), D = rp+rq, h = Math.abs(s1-s0)*P.L, X = hyp(D, h, 0); link(s0, 0, t0, 0, D); link(s1, 0, t1, 0, D); link(s0, 0, t1, 0, X); link(s1, 0, t0, 0, X);
   }
 }
-const LEVER = 0.3;
+const LEVER = 0.5, BEND = 0.15, GRIPS = 0.7;      // rods in a row: long lever against bending, and the flat ends hold much better sideways than a ball does
 function sideBySide(P, Q){      // the stretch where two parallel bodies lie next to each other, as fractions of both
   const x = P.b.x-P.a.x, y = P.b.y-P.a.y, z = P.b.z-P.a.z, l2 = x*x+y*y+z*z, on = p => ((p.x-P.a.x)*x+(p.y-P.a.y)*y+(p.z-P.a.z)*z)/l2, u = on(Q.a), v = on(Q.b), s0 = Math.max(0, Math.min(u, v)), s1 = Math.min(1, Math.max(u, v)); return [s0, s1, (s0-u)/(v-u), (s1-u)/(v-u)];
 }
 function solveTies(){
-  for (const t of ties) {
-    if (t.off || !t.on) continue; const soft = t.age < 60, k = soft ? (t.age+1)/400 : 1;      // a new joint draws its rods into line, without a jerk
+  for (let i = 0, N = ties.length, all = N*(N > 80 ? 2 : 6); i < all; i++) {      // up and down the row a few times, so that a long one stays straight
+    const t = ties[(i/N|0)%2 ? N-1-i%N : i%N];
+    if (t.off || !t.on) continue; const soft = t.age < 60, k = soft ? (t.age+1)/1200 : 1;      // a new joint draws its rods into line, without a jerk
     for (const o of t.on) {
       const { a, b, s, c, d, t:v, U, V, J } = o, s1 = 1-s, v1 = 1-v; let x = c.x*v1+d.x*v-a.x*s1-b.x*s+V.x*o.v-U.x*o.u, y = c.y*v1+d.y*v-a.y*s1-b.y*s+V.y*o.v-U.y*o.u, z = c.z*v1+d.z*v-a.z*s1-b.z*s+V.z*o.v-U.z*o.u;
       const wa = inv(a), wb = inv(b), wc = inv(c), wd = inv(d), w = s1*s1*wa+s*s*wb+v1*v1*wc+v*v*wd; if (!w) continue; let l = k/w; if (o.want) { const D = hyp(x, y, z) || 1e-6; l *= (D-o.want)/D; } x *= l; y *= l; z *= l; J[0] += x; J[1] += y; J[2] += z;
@@ -4252,9 +4283,9 @@ function checkTies(dt){
   for (const t of ties) {
     if (t.off || !t.on) continue; const P = t.p.fall, Q = t.q.fall, side = t.e > 1; let x = 0, y = 0, z = 0; for (const { J } of t.on) { x += J[0]; y += J[1]; z += J[2]; }
     let u, v, w; if (side) { const o = t.on[0]; u = o.c.x*(1-o.t)+o.d.x*o.t-o.a.x*(1-o.s)-o.b.x*o.s; v = o.c.y*(1-o.t)+o.d.y*o.t-o.a.y*(1-o.s)-o.b.y*o.s; w = o.c.z*(1-o.t)+o.d.z*o.t-o.a.z*(1-o.s)-o.b.z*o.s; } else { const m = t.e ? -1 : 1; u = (P.a.x-P.b.x)*m; v = (P.a.y-P.b.y)*m; w = (P.a.z-P.b.z)*m; }
-    const l = hyp(u, v, w) || 1e-6; u /= l; v /= l; w /= l; const pull = x*u+y*v+z*w, slide = hyp(x-u*pull, y-v*pull, z-w*pull)*g; let bend = 0; if (!side) { const j = t.on[1].J, k = j[0]*u+j[1]*v+j[2]*w; bend = hyp(j[0]-u*k, j[1]-v*k, j[2]-w*k)*g*LEVER/Math.min(rodRadius(t.p), rodRadius(t.q)); }
+    const l = hyp(u, v, w) || 1e-6; u /= l; v /= l; w /= l; const pull = x*u+y*v+z*w, slide = hyp(x-u*pull, y-v*pull, z-w*pull)*g; let bend = 0; if (!side) { const j = t.on[1].J, k = j[0]*u+j[1]*v+j[2]*w; bend = hyp(j[0]-u*k, j[1]-v*k, j[2]-w*k)*g*LEVER*BEND/Math.min(rodRadius(t.p), rodRadius(t.q)); }
     for (const o of t.on) o.J.fill(0); const now = Math.max(0, pull*g)+bend, hold = STRENGTH*(side ? TIE_SIDE : TIE_END), hard = Math.max(0, now-t.tug), rub = Math.max(0, slide-t.slip), m = Math.min(1/inv(P.a), 1/inv(Q.a))*2, knock = JOLT*(side ? TIE_SIDE : TIE_END);
-    t.tug += (now-t.tug)*0.25; t.slip += (slide-t.slip)*0.25; t.load = t.tug+t.slip/SLIDE; if (t.load <= hold && !(simT > 0.4 && (hard*hard+rub*rub)/m > knock*knock*4)) continue;
+    t.tug += (now-t.tug)*0.25; t.slip += (slide-t.slip)*0.25; t.load = t.tug+t.slip/(side ? SLIDE*2 : GRIPS); t.way += (pull*g-t.way)*0.25; if (t.load <= hold && !(simT > 0.4 && (hard*hard+rub*rub)/m > knock*knock*4)) continue;
     t.off = gone = true; P.mates.delete(Q); Q.mates.delete(P); if (!side) { P.tied[t.e] = Q.tied[t.f] = 0; } if (!P.mates.size) P.tied = null; if (!Q.mates.size) Q.tied = null; if (allContacts) nextNear = -1; else contacts.push({ p:P, q:Q, min:rodRadius(P)+rodRadius(Q) }); sfx('snap', P, 'off');
   }
   if (gone) poleNext = 0;
@@ -4277,8 +4308,9 @@ function stopLone(){ for (const r of lone) if (r.fall) { r.fall = null; r.bulge.
 // ---- the table: a small run of the same physics on the loose pieces only, with the build standing still
 function wakeTable(){ if (mode !== 'build' || !lone.length && !grip) return; tbl ||= { balls:new Map(), live:[], look:0, fixAt:Infinity, acc:0, tight:new Map(), t:0, old:0 }; tbl.dirty = true; tbl.quiet = 0; tbl.old = 0; }
 function sleepTable(){
-  const t = tbl; if (!t) return; for (const r of lone) if (r.d) { for (const p of r.d.ends) blend(p, 1); bodyBack(r); r.d = null; r.L = dist(r.a, r.b); }
-  for (const [n, b] of t.balls) { n.x = b.p.x; n.y = Math.abs(b.p.y-R) < 0.01 && groundAt(b.p.x, b.p.z) ? R : b.p.y; n.z = b.p.z; } tbl = null; links = []; for (const q of ties) q.on = null; [...lone].forEach(joinUp); touchReflections(); updateUI();
+  const t = tbl; if (!t) return false; let again = false; for (const r of lone) if (r.d) { for (const p of r.d.ends) blend(p, 1); bodyBack(r); r.d = null; r.L = dist(r.a, r.b); }
+  for (const [n, b] of t.balls) { n.x = b.p.x; n.y = Math.abs(b.p.y-R) < 0.01 && groundAt(b.p.x, b.p.z) ? R : b.p.y; n.z = b.p.z; } for (const r of lone) for (const e of [0,1]) if (r.n[e] && dist(r.n[e], e ? r.b : r.a) > 0.1) { r.shy.push(r.n[e]); r.n[e] = null; again = true; } tbl = null; links = [];      // something in the way kept it from its ball: it lets go again
+  for (const q of ties) q.on = null; [...lone].forEach(joinUp); touchReflections(); updateUI(); return again;
 }
 // A rod with a ball at both ends, and nothing else on it, is an ordinary rod again.
 function joinUp(r){
@@ -4288,7 +4320,7 @@ function joinUp(r){
 }
 function plan(){      // who hangs on whom, what moves, and what stands still
   const t = tbl, key = rodNo+'|'+nodes.length+'|'+t.balls.size; t.dirty = false; wallAt = 18*roomK-R; for (const r of lone) { r.d ||= bodyOf(r); r.d.pole = r.metal ? NaN : r.ns; r.d.metal = r.metal; r.d.a.w = r.d.b.w = 2/rodWeight(r); }
-  if (t.key !== key) { t.key = key; t.S = rods.map(r => { const o = { a:fixed3(r.a), b:fixed3(r.b), L:r.L, curved:r.curved, metal:r.metal, bulge:r.bulge, bow:r.bow, src:r }; o.path = r.curved ? r.path.map(p => ({ ...p })) : [o.a, o.b]; return o; }); t.N = new Map(nodes.map(n => { const p = t.balls.get(n)?.p || fixed3(n); p.src = n; p.path ||= [p, p]; return [n, p]; })); for (const n of t.balls.keys()) if (!t.N.has(n)) t.balls.delete(n); t.look = 0; }
+  if (t.key !== key) { t.key = key; t.S = rods.map(r => { const o = { a:fixed3(r.a), b:fixed3(r.b), L:r.L, curved:r.curved, metal:r.metal, bulge:r.bulge, bow:r.bow, src:r }; o.path = r.curved ? r.path.map(p => ({ ...p })) : [o.a, o.b]; return o; }); for (const o of t.S) o.tips = o.metal ? [] : tipsOf(o.src).map((q,i) => Object.assign(fixed3(q), { s:q.s, n:i ? o.src.b : o.src.a })); t.N = new Map(nodes.map(n => { const p = t.balls.get(n)?.p || fixed3(n); p.src = n; p.path ||= [p, p]; return [n, p]; })); for (const n of t.balls.keys()) if (!t.N.has(n)) t.balls.delete(n); t.look = 0; }
   for (const r of lone) r.n = r.n.map(n => n && t.N.has(n) ? n : null);
   ties = ties.filter(q => lone.includes(q.p) && lone.includes(q.q) && pulls(q)); for (const q of ties) if (!q.on || q.on[0].a !== q.p.d.a || q.on[0].c !== q.q.d.a) tieUp(q); mateUp();
   const up = new Map(), top = o => { while (up.has(o)) o = up.get(o); return o; }, join = (a, b) => { a = top(a); b = top(b); if (a !== b) up.set(a, b); }; for (const q of ties) join(q.p, q.q); for (const r of lone) for (const n of r.n) if (n) join(r, n);
@@ -4308,7 +4340,7 @@ function nearTable(){      // 25 times a second: which pieces are close enough t
   for (const d of bodies) if (d.curved) pathOf(d);
   for (let i = 0; i < bodies.length; i++) {
     const d = bodies[i], on = live.has(d), rad = rodRadius(d);
-    if (on) for (const s of t.S) pair(d, s, s.src, rad+rodRadius(s));
+    if (on) for (const s of t.S) { pair(d, s, s.src, rad+rodRadius(s)); if (d.metal || !s.tips.length || !withinReach(d, s, 0.8)) continue; for (const e of [0,1]) if (!d.r.n[e] && !d.tied?.[e]) for (const q of s.tips) poles.push({ d, e, p:d.ends[e], wall:rodRadius(s), q, s:(e ? -1 : 1)*d.pole === q.s ? -1 : 1 }); }
     for (const [n, p] of t.N) { if (!on && p.pinned) continue; const x = (d.a.x+d.b.x)/2-p.x, y = (d.a.y+d.b.y)/2-p.y, z = (d.a.z+d.b.z)/2-p.z, far = d.L/2+d.bow+R+PULL_FAR+0.3; if (x*x+y*y+z*z > far*far) continue; if (d.r.n[0] !== n && d.r.n[1] !== n) pair(d, p, n, R+rad); for (const e of [0,1]) if (!d.r.n[e] && !d.tied?.[e] && d.r.n[1-e] !== n) poles.push({ d, e, p:d.ends[e], n, q:p }); }
     for (let j = 0; j < i; j++) {
       const q = bodies[j]; if (!on && !live.has(q) || !withinReach(d, q, 0.75)) continue; if (d.mates?.has(q)) continue; pair(d, q, q.r, rad+rodRadius(q)); if (d.metal && q.metal || d.r.apart === q.r || q.r.apart === d.r) { if (d.r.apart === q.r || q.r.apart === d.r) { if (closest(d, q) > rad+rodRadius(q)+0.25) { if (d.r.apart === q.r) d.r.apart = null; if (q.r.apart === d.r) q.r.apart = null; } } continue; }
@@ -4320,6 +4352,8 @@ function nearTable(){      // 25 times a second: which pieces are close enough t
   for (const [n, b] of t.balls) if (!b.p.pinned) { for (const s of t.S) pair(s, b.p, n, R+rodRadius(s)); for (const [m, p] of t.N) if (m !== n && (p.pinned || m.x < n.x)) { const x = p.x-b.p.x, y = p.y-b.p.y, z = p.z-b.p.z; if (x*x+y*y+z*z < 0.6) t.balls2.push([b.p, p]); } }
   for (const [d, q] of t.sides) sideTie(d, q);
 }
+// The poles of a rod in the build: one just off each of its balls.
+function tipsOf(r){ const s = (R+rodRadius(r))/r.L, h = r.curved ? 4*r.bow*s*(1-s) : 0, w = poleOf(r), at = (a, b) => ({ x:a.x+(b.x-a.x)*s+r.bulge.x*h, y:a.y+(b.y-a.y)*s+r.bulge.y*h, z:a.z+(b.z-a.z)*s+r.bulge.z*h }); return [Object.assign(at(r.a, r.b), { s:w }), Object.assign(at(r.b, r.a), { s:-w })]; }
 const slow = (a, b) => hyp(a.x-a.ox-b.x+b.ox, a.y-a.oy-b.y+b.oy, a.z-a.oz-b.z+b.oz)*120;
 function sideTie(d, q){      // two straight rods that lie against each other the other way round stick
   const ux = d.b.x-d.a.x, uy = d.b.y-d.a.y, uz = d.b.z-d.a.z, vx = q.b.x-q.a.x, vy = q.b.y-q.a.y, vz = q.b.z-q.a.z, c = (ux*vx+uy*vy+uz*vz)/d.L/q.L; if (Math.abs(c) < 0.985 || !d.metal && !q.metal && c*d.pole*q.pole > 0) return;
@@ -4335,23 +4369,24 @@ function roomFor2(n, d, e){      // is there room on ball n for the end e of thi
 function feelPoles(g){
   const t = tbl; let snap = null; if (!t.poles) return;
   for (const o of t.poles) {
-    const { d, e, p, n, D, q } = o, x = q.x-p.x, y = q.y-p.y, z = q.z-p.z, l2 = x*x+y*y+z*z; if (l2 > 1) continue; const l = Math.sqrt(l2) || 1e-6, gap = l-rodRadius(d)-(n ? R : rodRadius(D)); if (gap > PULL_FAR) continue;
+    const { d, e, p, n, D, q } = o, x = q.x-p.x, y = q.y-p.y, z = q.z-p.z, l2 = x*x+y*y+z*z; if (l2 > 1) continue; const l = Math.sqrt(l2) || 1e-6, gap = l-rodRadius(d)-(n ? R : o.wall || rodRadius(D)); if (gap > PULL_FAR) continue;
     if (n) { const shy = d.r.shy; if (shy.length && shy.includes(n)) { if (gap > 0.3) d.r.shy = shy.filter(m => m !== n); continue; } if (d.r.n[1-e] && Math.abs(dist(t.N.get(d.r.n[1-e]), q)-d.r.L) > 0.4) continue; }
     if (!snap && gap < CATCH) {
       if (n) { const m = d.r.n[1-e]; if ((!m || Math.abs(dist(t.N.get(m), q)-d.r.len) < 0.05) && roomFor2(n, d, e)) snap = o; }
-      else if (o.s > 0) { const u = endWay(viewOf(d), e, wayA), v = endWay(viewOf(D), o.f, wayB); if (u.x*v.x+u.y*v.y+u.z*v.z < 0.35) snap = o; }
+      else if (o.s > 0 && !o.wall) { const u = endWay(viewOf(d), e, wayA), v = endWay(viewOf(D), o.f, wayB); if (u.x*v.x+u.y*v.y+u.z*v.z < 0.35) snap = o; }
     }
-    const F = g/l*(n ? felt(gap, PULL_BALL) : o.s*felt(gap, 2.2)), a = F*inv(p), b = F*inv(q); p.ox -= x*a; p.oy -= y*a; p.oz -= z*a; q.ox += x*b; q.oy += y*b; q.oz += z*b;
+    let ease = 1; if (o.wall) { const c = t.N.get(q.n), y = c ? (hyp(c.x-p.x, c.y-p.y, c.z-p.z)-R-rodRadius(d))/0.4 : 1; if (y < 1 && !d.r.shy.includes(q.n) && roomFor2(q.n, d, e)) ease = Math.max(0, y); }      // close to a ball with room on it the steel wins
+    const F = ease*g/l*(n ? felt(gap, PULL_BALL) : (o.s > 0 ? felt(gap, 3) : -felt(gap, LIKE))), a = F*inv(p), b = F*inv(q); p.ox -= x*a; p.oy -= y*a; p.oz -= z*a; q.ox += x*b; q.oy += y*b; q.oz += z*b;
   }
   if (!snap) return; const { d, e, n, D, f } = snap; if (!n) { tieNew(d.r, e, D.r, f); return; }
-  const p = d.ends[e], q = d.ends[1-e], c = t.N.get(n), k = d.s0/(1-2*d.s0), u = d.bulge, h = d.h0; d.r.n[e] = n; d.J[e].fill(0); d.slack[e] = hyp(p.x+(p.x-q.x)*k-u.x*h-c.x, p.y+(p.y-q.y)*k-u.y*h-c.y, p.z+(p.z-q.z)*k-u.z*h-c.z); d.r.fixAt = simT+0.4; t.dirty = true; t.look = 0; t.quiet = 0; n.pop = 1; sfx('snap', n, 'on'); if (grip) grip.pulse = 1;
+  const p = d.ends[e], q = d.ends[1-e], c = t.N.get(n), k = d.s0/(1-2*d.s0), u = d.bulge, h = d.h0; d.r.n[e] = n; d.J[e].fill(0); d.slack[e] = hyp(p.x+(p.x-q.x)*k-u.x*h-c.x, p.y+(p.y-q.y)*k-u.y*h-c.y, p.z+(p.z-q.z)*k-u.z*h-c.z); d.r.fixAt = simT+Math.max(0.4, d.slack[e]*2.1+0.2); t.dirty = true; t.look = 0; t.quiet = 0; n.pop = 1; sfx('snap', n, 'on'); if (grip) grip.pulse = 1;
 }
 const wayA = {}, wayB = {}, viewOf = d => ({ a:d.a, b:d.b, L:d.L, curved:d.curved, bulge:d.bulge });
 function tableStep(h){
   const t = tbl, g = -G*h*h; simT += h; t.old += h; if (t.dirty || simT >= t.fixAt) plan(); if (simT >= t.look || t.look > simT+1) { t.look = simT+0.04; nearTable(); if (t.dirty) plan(); }
   feelPoles(g); if (t.dirty) plan(); if (grip?.on) pullHand(); if (t.dirty) plan(); let top = 0; rush = false; const live = t.live, bars = live.filter(d => !d.ball);
   for (const d of live) for (const p of d.ends) {
-    const keep = d.up ? 0.93 : KEEP; let x = (p.x-p.ox)*keep, y = (p.y-p.oy)*keep+(d.up ? 0 : G*h*h), z = (p.z-p.oz)*keep; const v = hyp(x, y, z); if (v > SPEED) { const k = SPEED/v; x *= k; y *= k; z *= k; }
+    const keep = (d.up ? 0.93 : KEEP)*(grip || t.old < 3 ? 1 : 0.88); let x = (p.x-p.ox)*keep, y = (p.y-p.oy)*keep+(d.up ? 0 : G*h*h), z = (p.z-p.oz)*keep; const v = hyp(x, y, z); if (v > SPEED) { const k = SPEED/v; x *= k; y *= k; z *= k; }
     p.v0x = p.ox = p.x; p.v0y = p.oy = p.y; p.v0z = p.oz = p.z; p.x += x; p.y += y; p.z += z;
   }
   for (const { J } of links) J.fill(0); for (const q of ties) q.age++;
@@ -4365,13 +4400,13 @@ function tableStep(h){
   for (const p of free) {      // a magnet that pulls only a little does not make a resting rod creep
     const x = p.x-p.v0x, y = p.y-p.v0y, z = p.z-p.v0z, d = x*x+y*y+z*z; if (d > (p.lazy > 24 ? 5e-8 : 9e-8)) { p.lazy = 0; continue; } if ((p.lazy = (p.lazy || 0)+1) > 24) { p.x = p.ox = p.v0x; p.y = p.oy = p.v0y; p.z = p.oz = p.v0z; }
   }
-  for (const { d, e } of links) if (d.slack[e] > 0) d.slack[e] = Math.max(0, d.slack[e]-0.001);
+  for (const { d, e } of links) if (d.slack[e] > 0) d.slack[e] = Math.max(0, d.slack[e]-0.004);
   for (const d of live) for (const p of d.ends) top = Math.max(top, hyp(p.x-p.v0x, p.y-p.v0y, p.z-p.v0z)); t.moved = top > 2e-4; t.quiet = t.moved ? 0 : t.quiet+1;
 }
 function runTable(dt){
   const t = tbl, t0 = performance.now(); t.acc = Math.min(t.acc+dt, 0.05); while (t.acc >= 1/120 && tbl === t) { t.acc -= 1/120; tableStep(1/120); if (performance.now()-t0 > 11) { t.acc = 0; break; } }
   if (tbl !== t) return; const f = t.acc*120; for (const r of lone) if (r.d) { for (const p of r.d.ends) blend(p, f); bodyBack(r); } for (const [n, b] of t.balls) { blend(b.p, f); n.x = b.p.v.x; n.y = b.p.v.y; n.z = b.p.v.z; }
-  if (t.moved) { if (lean() || frameNo%6 === 0) touchReflections(); } if (!grip && t.fixAt === Infinity && (t.quiet > 45 || !t.live.length || t.old > 25)) sleepTable();
+  if (t.moved) { if (lean() || frameNo%6 === 0) touchReflections(); } if (!grip && t.fixAt === Infinity && (t.quiet > 45 || !t.live.length || t.old > 25) && sleepTable()) wakeTable();
 }
 // ---- the hand: it pulls each piece of what it holds towards its place with a limited force, so magnets can push it aside
 const gripQ = new THREE.Quaternion(), gripV = new THREE.Vector3(), gripW = new THREE.Vector3();
@@ -4385,7 +4420,7 @@ function startGrip(o, id, e){      // o: a loose rod, a rod between two balls, o
 function beginGrip(){      // the first real move: from here on it is a step that can be undone
   const g = grip, o = g.o; if (g.began) return true; if (o.a && !o.lone) { if (lone.length >= LONE_MAX) { endGrip(); showMsg('', `${LONE_MAX} loose rods are the most this table takes`, 2200); return false; } }
   const step = blank(); step.lone ||= snapLone(); g.began = true;
-  if (o.a && !o.lone) { poleOf(o); detachRod(o); step.delR.push(o); const r = newLone(o.a, o.b, { len:o.len, curved:o.curved, color:o.color, metal:o.metal, bulge:o.bulge }, o.ns); r.shy = [o.a, o.b]; g.o = g.on = picked = r; sfx('snap', r, 'off'); }
+  if (o.a && !o.lone) { poleOf(o); detachRod(o); step.delR.push(o); for (const r of rods) r.peak = r.squeeze = undefined; const r = newLone(o.a, o.b, { len:o.len, curved:o.curved, color:o.color, metal:o.metal, bulge:o.bulge }, o.ns); r.shy = [o.a, o.b]; g.o = g.on = picked = r; sfx('snap', r, 'off'); }
   else { if (!o.a) step.lone.balls.push([o, o.x, o.y, o.z]); g.on = o; }
   wakeTable(); if (!o.a) tbl.balls.set(o, ballBody(o)); tbl.dirty = true; history.push(step); trimPanes(step); g.step = step; updateUI(); return true;
 }
@@ -4417,7 +4452,7 @@ function pullHand(){
 }
 function endGrip(cancel){
   const g = grip; if (!g) return; grip = null; controls.enabled = true; canvas.style.cursor = 'default'; if (!g.began) return;
-  if (tbl) { for (const d of g.team.keys()) for (const p of d.ends) { p.lazy = p.still = 0; const x = p.x-p.ox, y = p.y-p.oy, z = p.z-p.oz, v = hyp(x, y, z), k = v > 0.01 ? 0.01/v : 1; p.ox = p.x-x*k; p.oy = p.y-y*k; p.oz = p.z-z*k; if (!d.ball && !cancel) d.r.fixAt = simT+0.4; } tbl.dirty = true; tbl.quiet = 0; tbl.old = 0; tbl.look = 0; } updateUI();
+  if (tbl) { for (const d of g.team.keys()) for (const p of d.ends) { p.lazy = p.still = 0; const x = p.x-p.ox, y = p.y-p.oy, z = p.z-p.oz, v = hyp(x, y, z), k = v > 0.01 ? 0.01/v : 1; p.ox = p.x-x*k; p.oy = p.y-y*k; p.oz = p.z-z*k; if (!d.ball && !cancel) d.r.fixAt = Math.max(d.r.fixAt < simT+2 ? d.r.fixAt : 0, simT+0.4); } tbl.dirty = true; tbl.quiet = 0; tbl.old = 0; tbl.look = 0; } updateUI();
 }
 // ---- buttons and keys
 const turnQ = new THREE.Quaternion(), turnA = new THREE.Vector3();
@@ -4435,22 +4470,22 @@ function flipPole(){
 }
 function partRod(){ const r = picked; if (!r?.lone) return; const mine = ties.filter(t => t.p === r || t.q === r); if (!mine.length) return; const step = blank(); for (const t of mine) (t.p === r ? t.q : t.p).apart = r; ties = ties.filter(t => !mine.includes(t)); sfx('snap', r, 'off'); if (grip?.on) grip.team.clear(); commit(step); }
 function moveKey(e){
-  const k = e.key.toLowerCase(), f = e.shiftKey ? 5 : 15; if (k === 'escape') { if (!grip && !picked) return false; endGrip(); picked = null; return true; } if (!picked) return false;
-  const act = { arrowleft:() => turnGrip('y', f), arrowright:() => turnGrip('y', -f), arrowup:() => liftGrip(e.shiftKey ? 0.05 : 0.25), arrowdown:() => liftGrip(e.shiftKey ? -0.05 : -0.25), t:() => turnGrip('tilt', e.shiftKey ? -15 : 15), f:flipPole, u:partRod, enter:() => endGrip() }[k]; if (!act) return false; act(); return true;
+  const k = e.key.toLowerCase(), f = e.shiftKey ? 5 : 15; if (k === 'escape') { if (!grip && !picked) return false; endGrip(); picked = null; return true; } if (k === 'a') { addLone(); return true; } if (!picked) return false;
+  const act = { arrowleft:() => turnGrip('y', f), arrowright:() => turnGrip('y', -f), arrowup:() => liftGrip(e.shiftKey ? 0.05 : 0.25), arrowdown:() => liftGrip(e.shiftKey ? -0.05 : -0.25), t:() => turnGrip('tilt', e.shiftKey ? -15 : 15), f:flipPole, u:partRod, a:addLone, enter:() => endGrip() }[k]; if (!act) return false; act(); return true;
 }
 // Rod or ball under the pointer: a finger may miss by a little. The front one wins.
 function pieceNear(e){
-  let best = Infinity, found = null; const cam = camera.position, look = (q, d, lim, x, y, z, o) => { if (d > lim) return; const s = d/lim*0.5+hyp(x-cam.x, y-cam.y, z-cam.z)*0.8; if (s < best) { best = s; found = o; } };
-  for (const l of [rods, lone]) for (const r of l) { const p = toScreen(r.a), q = toScreen(r.b); if (p.depth > 1 || q.depth > 1) continue; const u = q.x-p.x, v = q.y-p.y, s0 = R/r.L, s = Math.max(s0, Math.min(1-s0, ((e.clientX-p.x)*u+(e.clientY-p.y)*v)/(u*u+v*v || 1))), h = r.curved ? 4*r.bow*s*(1-s) : 0, x = r.a.x+(r.b.x-r.a.x)*s+r.bulge.x*h, y = r.a.y+(r.b.y-r.a.y)*s+r.bulge.y*h, z = r.a.z+(r.b.z-r.a.z)*s+r.bulge.z*h, m = r.curved ? toScreen({ x, y, z }) : { x:p.x+u*s, y:p.y+v*s }; look(m, Math.hypot(m.x-e.clientX, m.y-e.clientY), Math.max(touchy ? 20 : 8, 0.09*pxPerUnit({ x, y, z })), x, y, z, r); }
+  let best = Infinity, found = null; const cam = camera.position, look = (q, d, lim, x, y, z, o, t=0) => { if (d > lim) return; const s = d/lim*0.5+hyp(x-cam.x, y-cam.y, z-cam.z)*0.8; if (s < best) { best = s; found = o; nearS = t; } };
+  for (const l of [rods, lone]) for (const r of l) { const A = r.fall && r.pa || r.a, B = r.fall && r.pb || r.b, p = toScreen(A), q = toScreen(B); if (p.depth > 1 || q.depth > 1) continue; const u = q.x-p.x, v = q.y-p.y, s0 = R/r.L, s = Math.max(s0, Math.min(1-s0, ((e.clientX-p.x)*u+(e.clientY-p.y)*v)/(u*u+v*v || 1))), h = r.curved ? 4*r.bow*s*(1-s) : 0, x = A.x+(B.x-A.x)*s+r.bulge.x*h, y = A.y+(B.y-A.y)*s+r.bulge.y*h, z = A.z+(B.z-A.z)*s+r.bulge.z*h, m = r.curved ? toScreen({ x, y, z }) : { x:p.x+u*s, y:p.y+v*s }; look(m, Math.hypot(m.x-e.clientX, m.y-e.clientY), Math.max(touchy ? 20 : 8, 0.09*pxPerUnit({ x, y, z })), x, y, z, r, s); }
   for (const n of nodes) { const q = toScreen(n); if (q.depth < 1) look(q, Math.hypot(q.x-e.clientX, q.y-e.clientY), Math.max(touchy ? 12 : 6, R*pxPerUnit(n)), n.x, n.y, n.z, n); } return found;
 }
 const ballStuck = n => n.base ? 'Base magnets are part of the base' : n.locked ? 'This ball is locked' : rods.some(r => r.a === n || r.b === n) ? 'This ball holds the build. Pull its rods off first' : '';
 function grabAt(e){      // true when the pointer took hold of something, so the camera stays still
-  if (grip && !grip.hover) return true; const o = pieceNear(e); if (!o || !o.a && ballStuck(o)) { return false; }
+  if (grip && !grip.hover) return true; const o = pieceNear(e); if (!o) return false; if (pullsBuild(o)) { if (grip) endGrip(); picked = null; return grabHand(o, e); } if (!o.a && ballStuck(o)) return false;
   if (grip) { if (o === grip.o || o.lone && grip.team.has(o.d)) { grip.id = e.pointerId; grip.moved = false; grip.x = e.clientX; grip.y = e.clientY; grip.last = { clientX:e.clientX, clientY:e.clientY, shiftKey:e.shiftKey }; controls.enabled = false; canvas.setPointerCapture(e.pointerId); aimGrip(); return true; } endGrip(); } startGrip(o, e.pointerId, e); return true;
 }
 function upGrip(){ const g = grip; if (g.hover) { g.id = null; controls.enabled = true; return; } if (g.moved && !g.began) endGrip(true); else endGrip(); }
-function tapMove(e){ const o = pieceNear(e); if (o && !o.a) { showMsg('', ballStuck(o) || 'Drag this ball to move it', 1800); return; } if (grip) endGrip(); picked = null; }
+function tapMove(e){ const o = pieceNear(e); if (o && !o.a) { showMsg('', o.base || o.locked ? ballStuck(o) : pullsBuild(o) ? 'Drag it to pull the build' : ballStuck(o) || 'Drag this ball to move it', 1800); return; } if (grip) endGrip(); picked = null; }
 const haloMat = new THREE.MeshBasicMaterial({ color:0x2f7df0, side:THREE.BackSide, toneMapped:false }); haloMat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position+normal*0.022;'); };
 const moveHalo = new THREE.Mesh(aidGeo, haloMat), moveDrop = new THREE.Mesh(plumb.geometry, lineMat), moveRing = new THREE.Mesh(plumbRing.geometry, lineMat); for (const m of [moveHalo, moveDrop, moveRing]) { m.visible = false; m.frustumCulled = false; scene.add(m); }
 // The poles, for all to see: a red and a blue sleeve on the ends of every magnetic rod while the tool is open.
@@ -4470,8 +4505,8 @@ function moveFrame(){
   polesOn = on; const r = on ? picked : null, bar = $('moveBar'); moveHalo.visible = !!r; bar.hidden = !on || !$('coach').hidden || !$('camPanel').hidden || !$('labPanel').hidden; const o = on && grip?.began ? grip : null;
   if (r) { const m = r.mesh.children[0]; r.mesh.updateMatrixWorld(true); moveHalo.geometry = m.geometry; m.matrixWorld.decompose(moveHalo.position, moveHalo.quaternion, moveHalo.scale); }
   const c = o && o.mid(), up = !!c && c.y > R+0.12 && groundAt(c.x, c.z); moveDrop.visible = moveRing.visible = up; if (up) { moveDrop.position.set(c.x, c.y/2, c.z); moveDrop.scale.y = c.y; moveRing.position.set(c.x, 0.012, c.z); }
-  const joined2 = !!r?.lone && ties.some(t => t.p === r || t.q === r), key = [!!r, !!r?.metal, !!o, !!o?.hover, joined2, moveWay, surfOn()].join(); if (key === moveSaid) return; moveSaid = key; bar.classList.toggle('empty', !r); $('mvFlip').disabled = !r || r.metal; $('mvPart').hidden = !joined2; $('mvDrop').hidden = !o?.hover; press2('mvWay', moveWay); $('mvWay').hidden = surfOn();
-  $('mvSay').innerHTML = !r ? '<b>Drag a rod or a loose ball.</b> Same colours push, different colours pull' : o?.hover ? 'It stays in the air until you press <b>Drop</b>. Drag it where you want it' : r.lone ? 'Bring an end close to a ball or to another rod. Let go and it drops' : 'Pull it to take it off its balls';
+  const joined2 = !!r?.lone && ties.some(t => t.p === r || t.q === r), key = [!!r, !!r?.metal, !!o, !!o?.hover, joined2, moveWay, moveHow, surfOn()].join(); if (key === moveSaid) return; moveSaid = key; bar.classList.toggle('empty', !r); $('mvFlip').disabled = !r || r.metal; $('mvPart').hidden = !joined2; $('mvDrop').hidden = !o?.hover; press2('mvWay', moveWay); press2('mvHow', moveHow); $('mvWay').hidden = surfOn() || moveHow === 'pull' && !r;
+  $('mvSay').innerHTML = !r ? moveHow === 'pull' ? '<b>Pull a ball or rod.</b> Pull harder and it breaks' : '<b>Drag a rod or a loose ball.</b> Same colours push, different colours pull' : o?.hover ? 'It stays in the air until you press <b>Drop</b>. Drag it where you want it' : r.lone ? 'Bring an end close to a ball or to another rod. Let go and it drops' : 'Pull it to take it off its balls';
 }
 { const act = { mvL:() => turnGrip('y', 15), mvR:() => turnGrip('y', -15), mvTilt:() => turnGrip('tilt', 15), mvUp:() => liftGrip(0.25), mvDown:() => liftGrip(-0.25), mvFlip:flipPole, mvPart:partRod, mvDrop:() => endGrip() };
   for (const id in act) { const b = $(id); let wait = 0; const stop = () => { clearTimeout(wait); wait = 0; }, again = () => { act[id](); wait = setTimeout(again, 130); };      // pressed, not clicked: a second finger works while the first one holds the rod
@@ -4481,8 +4516,9 @@ function moveFrame(){
 const loneView = r => { const p = {}, q = {}, s = (R+rodRadius(r))/r.L; for (const k of AXES) { p[k] = r.a[k]+(r.b[k]-r.a[k])*s; q[k] = r.b[k]+(r.a[k]-r.b[k])*s; } const o = { a:r.n[0] || p, b:r.n[1] || q, metal:r.metal, curved:false, bow:0, bulge:r.bulge }; o.L = dist(o.a, o.b); o.path = [o.a, o.b]; return o; };
 // ---- saving: loose [ax,ay,az, bx,by,bz, length, curved, colour, metal, bow x,y,z, north, ball at a, ball at b], joints [rod, end, rod, end], poles [rod, north] of the rods somebody turned
 function loneData(no){
-  const f = v => +v.toFixed(4)+0, out = {}; if (lone.length) out.loose = lone.map(r => [f(r.a.x), f(r.a.y), f(r.a.z), f(r.b.x), f(r.b.y), f(r.b.z), r.len === 1 ? 1 : f(r.len), +r.curved, r.color, +r.metal, f(r.bulge.x), f(r.bulge.y), f(r.bulge.z), r.ns, r.n[0] ? no.get(r.n[0]) ?? -1 : -1, r.n[1] ? no.get(r.n[1]) ?? -1 : -1]);
-  if (ties.length) { const at = new Map(lone.map((r,i) => [r, i])); out.joints = ties.map(t => [at.get(t.p), t.e, at.get(t.q), t.f]); } const turned = rods.flatMap((r,i) => r.turned && !r.metal ? [[i, r.ns]] : []); if (turned.length) out.poles = turned; return out;
+  const f = v => +v.toFixed(4)+0, out = {}, fast = (r, e) => r.n[e] && dist(r.n[e], e ? r.b : r.a) < 0.115, tip = (r, e) => { const a = e ? r.b : r.a, b = e ? r.a : r.b, k = R/r.len; return { x:a.x+(b.x-a.x)*k, y:a.y+(b.y-a.y)*k, z:a.z+(b.z-a.z)*k }; };      // a joint that is still closing is not written down
+  if (lone.length) out.loose = lone.map(r => [f(r.a.x), f(r.a.y), f(r.a.z), f(r.b.x), f(r.b.y), f(r.b.z), r.len === 1 ? 1 : f(r.len), +r.curved, r.color, +r.metal, f(r.bulge.x), f(r.bulge.y), f(r.bulge.z), r.ns, fast(r, 0) ? no.get(r.n[0]) ?? -1 : -1, fast(r, 1) ? no.get(r.n[1]) ?? -1 : -1]);
+  if (ties.length) { const at = new Map(lone.map((r,i) => [r, i])); const l = ties.filter(t => t.e > 1 || dist(tip(t.p, t.e), tip(t.q, t.f)) < 0.33).map(t => [at.get(t.p), t.e, at.get(t.q), t.f]); if (l.length) out.joints = l; } const turned = rods.flatMap((r,i) => r.turned && !r.metal ? [[i, r.ns]] : []); if (turned.length) out.poles = turned; return out;
 }
 function addLoose(all, data, first=0){
   const made = (data.loose || []).slice(0, LONE_MAX).map(([ax,ay,az,bx,by,bz,len,curved,color,metal,x,y,z,ns,i,j]) => { const r = newLone({ x:ax, y:ay, z:az }, { x:bx, y:by, z:bz }, { len, curved:!!curved, color, metal:!!metal, bulge:new THREE.Vector3(x, y, z) }, ns); r.n = [all[i] || null, all[j] || null]; return r; });
@@ -4494,11 +4530,141 @@ function looseOK(q, n, int, num){      // from a file or a link: everything must
     const a = r.slice(0, 3), b = r.slice(3, 6), u = hyp(r[10], r[11], r[12]); return Math.abs(gap(a, b)-r[6]) < 0.1 && u > 0.5 && !(r[14] >= 0 && (r[14] === r[15] || gap(a, balls[r[14]]) > 0.12)) && !(r[15] >= 0 && gap(b, balls[r[15]]) > 0.12); })) return false;
   const used = new Set(), tip = (r, e) => { const a = r.slice(e ? 3 : 0, e ? 6 : 3), b = r.slice(e ? 0 : 3, e ? 3 : 6); return a.map((v,k) => v+(b[k]-v)*R/r[6]); }, mid = r => [0,1,2].map(k => (r[k]+r[k+3])/2);
   if (j && (j.length > LONE_MAX*4 || !j.every(t => { if (!Array.isArray(t) || t.length !== 4 || !int(t[0],0,L.length-1) || !int(t[2],0,L.length-1) || t[0] === t[2] || !int(t[1],0,2) || !int(t[3],0,2) || (t[1] === 2) !== (t[3] === 2)) return false; const A = L[t[0]], B = L[t[2]], k = Math.min(t[0], t[2])+'&'+Math.max(t[0], t[2]); if (used.has(k)) return false; used.add(k);
-    if (t[1] === 2) return !A[7] && !B[7] && gap(mid(A), mid(B)) < 2; for (const [i, e] of [[t[0], t[1]], [t[2], t[3]]]) { const o = i+'.'+e; if (used.has(o) || L[i][14+e] >= 0) return false; used.add(o); } return gap(tip(A, t[1]), tip(B, t[3])) < 0.2; }))) return false;
+    if (t[1] === 2) return !A[7] && !B[7] && gap(mid(A), mid(B)) < 2; for (const [i, e] of [[t[0], t[1]], [t[2], t[3]]]) { const o = i+'.'+e; if (used.has(o) || L[i][14+e] >= 0) return false; used.add(o); } return gap(tip(A, t[1]), tip(B, t[3])) < 0.34; }))) return false;
   const seen = new Set(); return !p || p.length <= q.rods.length && p.every(t => Array.isArray(t) && t.length === 2 && int(t[0],0,q.rods.length-1) && Math.abs(t[1]) === 1 && !seen.has(t[0]) && !!seen.add(t[0]));
 }
 const loosePart = q => ({ ...(q.loose?.length ? { loose:q.loose } : {}), ...(q.joints?.length ? { joints:q.joints } : {}), ...(q.poles?.length ? { poles:q.poles } : {}) });
 
+
+// ---- "Add rod": a new loose rod; it goes straight on from the end of the row that was touched last
+function addLone(){
+  if (!moveOn()) return; if (grip) endGrip(); if (lone.length >= LONE_MAX) { showMsg('', `${LONE_MAX} loose rods are the most this table takes`, 2200); return; } if (tbl) sleepTable();
+  const len = SIZES[tool.size] || 1, rad = rodRadius({ metal:tool.metal }), free = (a, b) => { const o = { a, b, L:dist(a, b), curved:false, metal:tool.metal }; o.path = [a, b]; if (Math.min(a.y, b.y) < rad-0.01 && (groundAt(a.x, a.z) || groundAt(b.x, b.z)) || Math.max(Math.abs(a.x), Math.abs(b.x), Math.abs(a.z), Math.abs(b.z)) > 14) return false; const hits = q => withinReach(o, q, 0.3) && closest(o, q) < rad+rodRadius(q)-0.01; return !rods.some(hits) && !lone.some(q => !q.curved && hits({ ...q, path:[q.a, q.b] })) && !nodes.some(n => withinReach(o, { ...n, path:[n, n], a:n, b:n, L:0 }, 0.3) && closest(o, { path:[n, n], a:n, b:n, L:0 }) < R+rad-0.01); };
+  let a = null, c = null, ns = 1, tie = null; const last = lone.includes(picked) ? picked : lone.at(-1);
+  if (last && !(last.metal && tool.metal)) {      // both ends of the row, the one just added first
+    const seen = new Set([last]), l = [last]; for (const r of l) for (const t of ties) if (t.e < 2) for (const [x, y] of [[t.p, t.q], [t.q, t.p]]) if (x === r && !seen.has(y)) { seen.add(y); l.push(y); }
+    for (const r of l) for (const e of [1,0]) {
+      if (tie || r.n[e] || r.metal && tool.metal || ties.some(t => t.p === r && t.e === e || t.q === r && t.f === e)) continue; const w = endWay(r, e, {}), end = bodyOf(r).ends[e], rr = rodRadius(r), A = {}, B = {}; for (const k of AXES) { const q = end[k]-w[k]*(rr+rad); A[k] = q+w[k]*(R+rad); B[k] = A[k]-w[k]*len; }
+      if (!free(Object.assign({}, A, { x:A.x-w.x*0.32, y:A.y-w.y*0.32, z:A.z-w.z*0.32 }), B)) continue; a = A; c = B; ns = r.metal ? 1 : e ? r.ns : -r.ns; tie = [r, e];
+    }
+  }
+  if (!a) { const X = Math.round(controls.target.x), Z = Math.round(controls.target.z); for (let i = 0; i < 400 && !a; i++) { const k = i%20, x = X-len/2+((i/20|0)%2 ? -1 : 1)*Math.ceil((i/20|0)/2)*2, z = Z+1.5+(k%2 ? -1 : 1)*Math.ceil(k/2)*0.8, A = { x, y:rad, z }, B = { x:x+len, y:rad, z }; if (groundAt(x, z) && groundAt(x+len, z) && free(A, B)) { a = A; c = B; } } if (!a) { showMsg('', 'There is no room for a rod here', 1800); return; } }
+  const step = blank(); step.lone ||= snapLone(); const r = newLone(a, c, { len, curved:false, color:nextColor(tool.color), metal:tool.metal, bulge:bulgeFor(a, c) }, ns); picked = r; history.push(step); trimPanes(step); if (tie) { ties.push({ p:tie[0], e:tie[1], q:r, f:0, on:null }); if (tie[0].n.some(Boolean)) r.fixAt = 0; } wakeTable(); sfx('snap', r, 'on'); updateUI();
+}
+$('mvAdd').onclick = addLone;
+// ---------- the hand in the real physics: pull a ball or a rod of a standing build until it bends, tips or breaks ----------
+// The hand holds one point of one piece. Each step it wants to bring that point a little nearer to the pointer, with no more force than HAND_PULL allows: soft close by, far stronger than a magnet when the pointer is far away.
+// On a small screen, or close by, the same way over the screen pulls as hard (`zoom`).
+// It is one more thing to solve between the rods, so a piece that suddenly comes free moves on by one small step and never shoots off. Without a hand (`tow` is null) nothing here runs.
+const HAND_TOP = 1500, HAND_PULL = x => Math.min(HAND_TOP, 6+15*x+15*x*x), HAND_STEP = 0.045, HAND_GROW = 7;      // ball-weights; the longest move in a step; how many ball-weights the pull may grow in a step
+let tow = null, yanked = false, freedAt = 0, settled = false, moveHow = 'pull', nearS = 0.5, handShown = false, handKey = '', echo = false;      // yanked: a hand has touched this test; nearS: where along the rod the pointer is
+const handOn = () => mode === 'test' && !demo && !lab && !watch && !replay && !!level && (level.free || !!level.land) && !level.fun && !level.kind && !land?.film && document.body.dataset.screen === 'game';
+const holdsRods = n => rods.some(r => r.a === n || r.b === n);
+const pullsBuild = o => moveHow === 'pull' && !o.lone && (o.a || holdsRods(o));
+const spotOf = (o, s, out) => {      // the held point as it is drawn
+  if (!o.a) { out.x = o.v.x; out.y = o.v.y; out.z = o.v.z; return out; } const a = o.fall && o.pa || o.a.v, b = o.fall && o.pb || o.b.v, h = o.curved ? 4*o.bow*s*(1-s) : 0; for (const k of AXES) out[k] = a[k]+(b[k]-a[k])*s+o.bulge[k]*h; return out;
+};
+function grabHand(o, e){      // in a test every piece can be held, also one that broke off; before it the physics starts with the first real move
+  if (!o || !o.a && inv(o) === 0) return false; if (tow) tow = null;
+  const p = spotOf(o, nearS, {}), n = camera.getWorldDirection(new THREE.Vector3()); tow = { o, s:nearS, id:e.pointerId, x:e.clientX, y:e.clientY, at:{ clientX:e.clientX, clientY:e.clientY }, n, p, to:{ ...p }, off:{ x:0, y:0, z:0 }, cap:0, J:[0,0,0], a:null, b:null, r:null, t:0, k:0, bow:[0,0,0], want:[0,0,0], zoom:Math.max(1, 9*pxPerUnit(p)/Math.min(innerWidth, innerHeight)), began:false, gone:false, no:e.pointerId, hot:0 };
+  setRay(e); if (ray.ray.intersectPlane(plane.setFromNormalAndCoplanarPoint(gripV.copy(n), gripW.set(p.x, p.y, p.z)), hit)) for (const k of AXES) tow.off[k] = p[k]-hit[k]; controls.enabled = false; canvas.setPointerCapture(e.pointerId); return true;
+}
+function pullTo(e){
+  const h = tow; h.at = { clientX:e.clientX, clientY:e.clientY }; if (!h.began) {
+    if (Math.hypot(e.clientX-h.x, e.clientY-h.y) < (touchy ? 9 : 5)) return; if (mode === 'build') { tow = null; toggleTest(); if (mode !== 'test') { controls.enabled = true; return; } tow = h; }
+    h.began = true; settled = false; if (level.land && !yanked && !won && landWhole()) showMsg('', 'You used your hand, so this test does not count', 2600); yanked = true; asleep = false; restT = 0; if (quick) quick.next = -1; else nextNear = -1; canvas.style.cursor = 'grabbing'; updateUI();
+  }
+  setRay(e); if (!ray.ray.intersectPlane(plane.setFromNormalAndCoplanarPoint(gripV.copy(h.n), gripW.set(h.p.x, h.p.y, h.p.z)), hit)) return;
+  for (const k of AXES) h.to[k] = hit[k]+h.off[k]; const l = hyp(h.to.x, 0, h.to.z), far = wallAt-1; if (l > far) { h.to.x *= far/l; h.to.z *= far/l; } h.to.y = Math.max(h.to.y > -0.5 && groundAt(h.to.x, h.to.z) ? 0.1 : FLOOR+0.1, h.to.y);
+}
+function endHand(now){      // the pull fades in a tenth of a second, so letting go is no knock
+  const h = tow; if (!h || h.gone) { if (now) tow = null; return; } controls.enabled = true; canvas.style.cursor = 'default'; h.id = null; freedAt = simT; if (now || !h.began || mode !== 'test') { tow = null; return; } h.gone = true; h.fade = h.cap/12;
+}
+function pinch(e){      // a second finger: this is a zoom, so the first one goes to the camera as well
+  const h = tow; endHand(); echo = true; try { canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId:h.no, pointerType:'touch', isPrimary:true, bubbles:true, cancelable:true, button:0, buttons:1, ...h.at, pageX:h.at.clientX, pageY:h.at.clientY })); } catch(e) {} echo = false;
+}
+function handPush(first){      // called between the rods and the contacts of both engines
+  const h = tow, Q = quick; if (!h.began) return;
+  if (first) {
+    const o = h.o, d = o.fall, j = d?.bridge; h.r = null; if (!o.a) { h.a = h.b = o; h.t = 0; } else if (!d || j) { h.r = j || o; h.a = h.r.a; h.b = h.r.b; h.t = h.s; } else { h.a = d.a; h.b = d.b; h.t = clamp01((h.s-d.s0)/(1-2*d.s0)); }
+    const { a, b, t } = h, u = 1-t, f = o.a && o.curved ? 4*(h.r ? o.bow : d.bow)*t*u : 0, w = h.want; let l = 0, i = 0, v = 0; for (const k of AXES) { const q = f*(f ? o.bulge[k] : 0), p = a['v0'+k]*u+b['v0'+k]*t, x = h.to[k]-p-q; h.bow[i] = q; w[i] = x; l += x*x; const m = (Q ? Q.X[a.qi*3+i] : a[k])*u+(Q ? Q.X[b.qi*3+i] : b[k])*t-p; v += m*m; h.J[i++] = 0; }
+    l = Math.sqrt(l); const go = l > 1e-9 ? Math.min(0.15, HAND_STEP/l) : 0; i = 0; for (const k of AXES) { w[i] = a['v0'+k]*u+b['v0'+k]*t+w[i]*go; i++; }
+    const px = a.v0x*u+b.v0x*t, py = a.v0y*u+b.v0y*t, low = (py > -0.2 && groundAt(px, a.v0z*u+b.v0z*t) ? 0 : FLOOR)+(o.a ? rodRadius(o) : R); if (w[1] < low) w[1] = Math.min(low, py+HAND_STEP);      // never pressed into the table
+    if (h.gone) { h.cap -= h.fade; if (h.cap <= 0.5 || h.fade <= 0) { tow = null; return; } } else { const c = HAND_PULL(l*h.zoom); h.cap += Math.max(-4*HAND_GROW, Math.min(HAND_GROW, c-h.cap)); }
+    { const D = Q ? Q.X : 0, V = Q ? Q.V : 0, top = 0.0136; if (Q) { for (let i = 0, N = Q.np*3; i < N; i += 3) { const x = D[i]-V[i], z = D[i+2]-V[i+2]; if (x*x+z*z > top) { D[i] -= x*0.04; D[i+2] -= z*0.04; } } } else { const calm = n => { const x = n.x-n.v0x, z = n.z-n.v0z; if (x*x+z*z > top) { n.x -= x*0.04; n.z -= z*0.04; } }; for (const n of nodes) calm(n); for (const d of debris) if (!d.bridge) { calm(d.a); calm(d.b); } } }      // a chain swung round by hand does not whip faster and faster
+    restT = 0; if (++h.k%6 === 0 && v > 1e-4) { if (Q) Q.next = Math.min(Q.next, simT); else nextNear = Math.min(nextNear, simT); }      // it moves: look for neighbours more often
+  }
+  const { a, b, t, J, want } = h, u = 1-t, wa = inv(a), wb = inv(b), w = a === b ? wa : u*u*wa+t*t*wb; if (!w) { if (first && h.r) { const f = h.cap*-G/14400/(hyp(h.to.x-h.p.x, h.to.y-h.p.y, h.to.z-h.p.z) || 1); lean2(h.r, t, (h.to.x-h.p.x)*f, (h.to.y-h.p.y)*f, (h.to.z-h.p.z)*f); } return; }      // between two locked balls it can only slip off
+  let x, y, z; const A = a.qi*3, B = b.qi*3, X = Q?.X; if (Q) { x = X[A]*u+X[B]*t; y = X[A+1]*u+X[B+1]*t; z = X[A+2]*u+X[B+2]*t; } else { x = a.x*u+b.x*t; y = a.y*u+b.y*t; z = a.z*u+b.z*t; }
+  let i = J[0]+(want[0]-x)/w, j = J[1]+(want[1]-y)/w, k = J[2]+(want[2]-z)/w; const l = Math.sqrt(i*i+j*j+k*k), top = h.cap*-G/14400; if (l > top) { const c = top/l; i *= c; j *= c; k *= c; }
+  x = i-J[0]; y = j-J[1]; z = k-J[2]; J[0] = i; J[1] = j; J[2] = k; if (h.r) lean2(h.r, t, x, y, z);      // a rod that is pulled sideways slides on its balls
+  if (a === b) { if (Q) { X[A] += x*wa; X[A+1] += y*wa; X[A+2] += z*wa; } else { a.x += x*wa; a.y += y*wa; a.z += z*wa; } return; }
+  const p = u*wa, q = t*wb; if (Q) { X[A] += x*p; X[A+1] += y*p; X[A+2] += z*p; X[B] += x*q; X[B+1] += y*q; X[B+2] += z*q; } else { a.x += x*p; a.y += y*p; a.z += z*p; b.x += x*q; b.y += y*q; b.z += z*q; }
+}
+// ---- the line from the piece to the pointer, in the colours of the stress view
+const pullMat = new THREE.MeshBasicMaterial({ color:0x1fa34a, depthTest:false, transparent:true, opacity:0.95, toneMapped:false }), pullLine = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8), pullMat), pullDot = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), pullMat), pullEnd = new THREE.Mesh(pullDot.geometry, pullMat); for (const m of [pullLine, pullDot, pullEnd]) { m.visible = false; m.frustumCulled = false; m.renderOrder = 9; scene.add(m); }
+function hardest(){      // how near the hardest-working joint is to letting go: 0 to 1
+  let v = 0; for (const r of rods) if (!r.broken && r.now > v) v = r.now; for (const o of bridges) if (o.now > v) v = o.now; for (const k of links) if (!k.d.slack[k.e] && k.d.load/STRENGTH > v) v = k.d.load/STRENGTH; for (const t of ties) if (t.on && !t.off) v = Math.max(v, t.load/(STRENGTH*(t.e > 1 ? TIE_SIDE : TIE_END))); return Math.min(1, v);
+}
+const HUES = [0x1fa34a, 0xf2c40f, 0xd81e1e].map(c => new THREE.Color(c)), handHue = v => { v = Math.max(0, Math.min(1, v))*2; return stressC.copy(HUES[v < 1 ? 0 : 1]).lerp(HUES[v < 1 ? 1 : 2], v < 1 ? v : v-1); };
+const handP = {};
+function drawHand(){
+  if (tow && mode === 'test' && !handOn()) endHand(true); const h = tow, on = !!h && h.began && !h.gone; pullLine.visible = pullDot.visible = pullEnd.visible = on;
+  if (on) {
+    const p = spotOf(h.o, h.s, handP), t = h.to, l = dist(p, t), a = pxPerUnit(p), b = pxPerUnit(t), w = 1.6/Math.max(1, Math.min(a, b)); pullDot.position.set(p.x, p.y, p.z); pullDot.scale.setScalar(4/a); pullEnd.position.set(t.x, t.y, t.z); pullEnd.scale.setScalar(6/b);
+    pullLine.visible = l > 0.02; if (pullLine.visible) { pullLine.position.set((p.x+t.x)/2, (p.y+t.y)/2, (p.z+t.z)/2); pullLine.quaternion.setFromUnitVectors(Y, gripV.set(t.x-p.x, t.y-p.y, t.z-p.z).divideScalar(l)); pullLine.scale.set(w, l, w); }
+    h.hot = Math.max(hardest(), h.hot*0.93); pullMat.color.copy(handHue(h.hot));
+  }
+  const show = mode === 'test' && yanked && !!level.free && !lab && document.body.dataset.screen === 'game', bar = $('moveBar'); if (!show && !handShown) return;
+  if (show !== handShown) { handShown = show; handKey = moveSaid = ''; bar.classList.toggle('after', show); if (!show) { if (!moveOn()) bar.hidden = true; $('mvSay').innerHTML = ''; return; } }
+  if (show) { bar.hidden = !$('camPanel').hidden || !$('labPanel').hidden; if (frameNo%10 && handKey) return; const why = keepWhy(), key = why+'|'; if (key === handKey) return; handKey = key; $('mvKeep').disabled = !!why; $('mvSay').innerHTML = tow && !tow.gone ? 'Pull harder and it breaks. The line turns red just before' : why ? `Pull again, or put it back. ${why}` : 'Pull again, put it back, or keep the new shape'; }
+}
+// ---- keep what is left: the present places and the joints that still hold become the build
+function keepWhy(){
+  if (tow && !tow.gone) return 'Let go first'; const all = debris.length+lone.filter(r => !r.fall).length; if (all-bridges.length > LONE_MAX) return `Keeping works with up to ${LONE_MAX} loose rods`;
+  if (!settled && !asleep && simT-freedAt < 5 && (nodes.some(n => speedOf(n) > 0.6) || debris.some(d => !d.bridge && speedOf(d.a) > 0.6))) return 'Keeping works once it stands still'; settled = true; return '';
+}
+function keepNow(){
+  if (mode !== 'test' || !yanked || !level.free || keepWhy()) return; tow = null;
+  const at = nodes.map(n => [n.x, n.y, n.z]), end = (d, e) => { const p = d.ends[e], q = d.ends[1-e], k = d.s0/(1-2*d.s0), o = {}; for (const x of AXES) o[x] = p[x]-(q[x]-p[x])*k-(d.h0 ? d.bulge[x]*d.h0 : 0); return o; };
+  const was = r => { const d = r.fall; return { r, bulge:r.bulge.clone(), broken:!!d, both:!!d?.bridge, n:d ? [...d.n] : null, ab:d ? d.bridge ? d.n.map(n => ({ x:n.x, y:n.y, z:n.z })) : [end(d, 0), end(d, 1)] : null, ns:d && d.pole === d.pole ? d.pole : r.ns || 1 }; };
+  const R1 = rods.map(was), L1 = lone.map(was), off = ties.filter(t => t.off), glass = panes.filter(p => p.fall || p.gone || p.crack); toggleTest(); if (mode !== 'build') return;
+  const step = blank(); step.lone = snapLone(); step.shape = { n:nodes.map(n => [n, n.x, n.y, n.z]), r:rods.map(r => [r, r.L, r.bulge.clone()]) }; step.delP = glass; panes = panes.filter(p => !glass.includes(p));
+  nodes.forEach((n,i) => { [n.x, n.y, n.z] = at[i]; }); for (const o of [...R1, ...L1]) o.r.bulge.copy(o.bulge);
+  const near = (n, p) => n && dist(n, p) < 0.1 ? n : null, len = (p, q, l) => { const d = dist(p, q) || 1e-6, k = (l/d-1)/2; for (const x of AXES) { const v = (q[x]-p[x])*k; p[x] -= v; q[x] += v; } };
+  const lay = (r, o) => { const [p, q] = o.ab, n = [near(o.n[0], p), near(o.n[1], q)]; if (n[0] && n[0] === n[1]) n[1] = null; [p, q].forEach((v, e) => { const m = n[e]; if (m && !n[1-e]) { const w = e ? p : q, x = m.x-v.x, y = m.y-v.y, z = m.z-v.z; v.x += x; v.y += y; v.z += z; w.x += x; w.y += y; w.z += z; } }); if (!n[0] && !n[1]) len(p, q, r.len); else if (!(n[0] && n[1])) { const f = n[0] ? p : q, g = n[0] ? q : p, k = r.len/(dist(f, g) || 1e-6); for (const x of AXES) g[x] = f[x]+(g[x]-f[x])*k; } return { p, q, n }; };
+  const loose = []; for (const o of R1) if (o.broken) { const { r } = o; detachRod(r); step.delR.push(r); r.look1 = { len:r.len, curved:r.curved, color:r.color, metal:r.metal, bulge:o.bulge.clone() }; loose.push(o); }
+  for (const o of loose) { const { r } = o, look = r.look1; delete r.look1; if (o.both && !connected(...o.n)) { const q = addRod(o.n[0], o.n[1], look); q.L = r.L; q.ns = o.ns; q.turned = true; step.addR.push(q); continue; } if (o.both) o.n = [o.n[0], null]; const { p, q, n } = lay(r, o), l = newLone(p, q, look, o.ns); l.n = n; }
+  for (const o of L1) { const { r } = o; if (!o.broken) continue; const { p, q, n } = lay(r, o); for (const x of AXES) { r.a[x] = p[x]; r.b[x] = q[x]; } r.n = n; } ties = ties.filter(t => !off.includes(t));
+  for (let i = 0; i < 60; i++) for (const r of rods) separate(r.a, r.b, r.L, dist(r.a, r.b) || 1e-6);      // the last bit of stretch goes out of the rods
+  for (const r of rods) { r.L = dist(r.a, r.b); if (r.curved) { r.bow = SAG*r.L; squareBow(r); } r.peak = r.squeeze = undefined; } picked = null; commit(step);
+  const good = () => !!cleanDesign({ name:'x', where:'world', when:0, thumb:'', data:JSON.parse(JSON.stringify(snapshotNow())) }); let ok = good(); if (!ok) { ties = []; for (const r of lone) r.n = [null, null]; tbl = null; wakeTable(); ok = good(); }
+  if (!ok) { undo(); showMsg('', 'This shape can not be kept, so it is back as it was', 2600); return; } for (const n of nodes) for (const x of AXES) n.v[x] = n[x]; paneNo++; touchReflections(); saveWorld(); showMsg('', 'Kept. Undo brings the old shape back', 1800);
+}
+function backShape(s){ for (const [n, x, y, z] of s.n) { n.x = x; n.y = y; n.z = z; } const at = new Map(s.r.map(([r], i) => [r, i])); for (const [r, l, u] of s.r) { r.L = l; r.bow = r.curved ? SAG*l : 0; r.bulge.copy(u); } rods.sort((p, q) => at.get(p)-at.get(q)); rodNo++; touchReflections(); }
+for (const b of $('mvHow').children) b.onclick = () => { if (grip) endGrip(); picked = null; moveHow = b.dataset.v; moveSaid = ''; b.blur(); };
+$('mvBack').onclick = () => { if (mode === 'test') toggleTest(); $('mvBack').blur(); }; $('mvKeep').onclick = () => { keepNow(); $('mvKeep').blur(); };
+
+
+// ---- poles while a hand is at work: rods of the build push and pull the piece in the hand and the loose ends (without a hand, or loose rods, nothing here runs)
+let builtNear = [], builtNext = 0, builtMine = null;
+function findBuilt(){
+  builtNear = []; const C = PULL_FAR+0.2, G = new Map(), key = (i, j, k) => (i+2048)*16777216+(j+2048)*4096+k+2048, F = v => Math.floor(v/C), mine = [], o = tow?.began && !tow.gone ? tow.o : null, own = new Set(o ? o.a ? o.fall ? [] : [o] : rods.filter(r => r.a === o || r.b === o) : []);
+  for (const d of debris) if (!d.bridge && !d.metal) for (const e of [0,1]) if (!d.n[e] && !d.tied?.[e]) mine.push({ d, e, s:e ? -d.pole : d.pole }); if (!mine.length && !own.size) return;
+  const tips = r => { const s = (R+rodRadius(r))/r.L, w = poleOf(r); return [{ r, a:r.a, b:r.b, t:s, s:w, w:rodRadius(r) }, { r, a:r.b, b:r.a, t:s, s:-w, w:rodRadius(r) }]; };
+  for (const r of own) if (!r.metal && !r.broken) mine.push(...tips(r));
+  const at = q => q.d ? q.d.ends[q.e] : { x:q.a.x+(q.b.x-q.a.x)*q.t, y:q.a.y+(q.b.y-q.a.y)*q.t, z:q.a.z+(q.b.z-q.a.z)*q.t };
+  for (const r of rods) if (!r.metal && !r.broken && !own.has(r)) for (const q of tips(r)) { const p = at(q), k = key(F(p.x), F(p.y), F(p.z)), g = G.get(k); if (g) g.push(q); else G.set(k, [q]); }
+  for (const o of mine) { const p = at(o), i = F(p.x), j = F(p.y), k = F(p.z), touch = n => o.d ? o.d.n[0] === n || o.d.n[1] === n : o.a === n || o.b === n; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const q of G.get(key(i+a, j+b, k+c)) || []) if (!touch(q.a) && !touch(q.b)) builtNear.push([o, q]); }
+}
+function feelBuilt(dt){
+  const who = tow?.began && !tow.gone ? tow.o : null; if (simT >= builtNext || simT < builtNext-1 || who !== builtMine) { builtMine = who; builtNext = simT+0.05; findBuilt(); } const g = -G*dt*dt, push = (n, w, x, y, z) => { const k = w*inv(n); if (k) { n.ox -= x*k; n.oy -= y*k; n.oz -= z*k; } };
+  for (const [o, q] of builtNear) {
+    if (q.r.broken || o.r?.broken || o.d && (o.d.bridge || o.d.n[o.e])) continue; const e = o.d?.ends[o.e], u = 1-(o.t || 0), v = 1-q.t, px = e ? e.x : o.a.x*u+o.b.x*o.t, py = e ? e.y : o.a.y*u+o.b.y*o.t, pz = e ? e.z : o.a.z*u+o.b.z*o.t;
+    let x = q.a.x*v+q.b.x*q.t-px, y = q.a.y*v+q.b.y*q.t-py, z = q.a.z*v+q.b.z*q.t-pz; const l = hyp(x, y, z) || 1e-6, gap = l-q.w-(o.d ? rodRadius(o.d) : o.w); if (gap > PULL_FAR) continue; const f = g/l*(o.s === q.s ? -felt(gap, LIKE*1.5) : felt(gap, 3)); x *= f; y *= f; z *= f;
+    if (e) push(e, 1, x, y, z); else { push(o.a, u, x, y, z); push(o.b, o.t, x, y, z); } push(q.a, v, -x, -y, -z); push(q.b, q.t, -x, -y, -z);
+  }
+}
 // ---------- share link ----------
 // The whole build travels inside the link, packed after the # sign, so nothing is uploaded anywhere.
 const LINK_ROOM = 8000, UNPACK_MAX = 8e6;
@@ -5299,7 +5465,7 @@ function frame(now){
   if (lone.length || grip) drawLone(f);
   if (!still) for (const n of nodes) placeBlob(n.blob, n.v.x, n.v.y, n.v.z);
   for (const s of stars) { s.children[0].rotation.y = now/1400; s.children[1].rotation.y = Math.atan2(camera.position.x-s.position.x, camera.position.z-s.position.z); }
-  runStress(now); runMood(); drawFlying(dt); drawGlass(dt); { const news = lean() && sortDetail(); if (!still || news) drawBatches(); if (!still) { drawBlobs(); drawFew(); } } runWatch(dt); runSwing(dt); placeSheet(); drawWind(dt); drawLab(dt, now); drawWeights(); funFrame(dt, now); guideFrame(dt); aimFrame(); moveFrame(); drawSym(); drawSel(); runReplay(dt); runCamera(dt); runRec(dt);
+  runStress(now); runMood(); drawFlying(dt); drawGlass(dt); { const news = lean() && sortDetail(); if (!still || news) drawBatches(); if (!still) { drawBlobs(); drawFew(); } } runWatch(dt); runSwing(dt); placeSheet(); drawWind(dt); drawLab(dt, now); drawWeights(); funFrame(dt, now); guideFrame(dt); aimFrame(); moveFrame(); drawHand(); drawSym(); drawSel(); runReplay(dt); runCamera(dt); runRec(dt);
   controls.update(); { const k = roomFor(); if (k > roomK*1.2) setRoom(k/1.1); }
   drewLast = worthDrawing(now); if (!drewLast) { requestAnimationFrame(frame); return; } drawnAt = now; sun.shadow.radius = sharp ? 1 : look().taps;
   const thrifty = adaptive && !rec && !lean(); if (thrifty) shadeNews(); else shadeDue = !lean(); updateReflections();
